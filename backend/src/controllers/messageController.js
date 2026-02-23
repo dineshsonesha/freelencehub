@@ -1,0 +1,101 @@
+const messageService = require('../services/messageService');
+
+class MessageController {
+  async sendMessage(req, res) {
+    try {
+      const result = await messageService.sendMessage(req.user.userId, req.body);
+      res.status(201).json({
+        success: true,
+        data: result
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+
+  async getMessagesByTask(req, res) {
+    try {
+      const result = await messageService.getMessagesByTask(
+        req.params.taskId,
+        req.user.userId
+      );
+      res.status(200).json({
+        success: true,
+        data: result
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+
+  async getConversations(req, res) {
+    try {
+      const result = await messageService.getConversations(req.user.userId);
+      res.status(200).json({
+        success: true,
+        data: result
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+
+  async getConversationsByUser(req, res) {
+    try {
+      const result = await messageService.getConversationsByUser(req.user.userId);
+      res.status(200).json({
+        success: true,
+        data: result
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+
+  async getUnreadCount(req, res) {
+    try {
+      const result = await messageService.getUnreadCount(req.user.userId);
+      res.status(200).json({
+        success: true,
+        data: { unreadCount: result }
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+
+  async markAsRead(req, res) {
+    try {
+      const result = await messageService.markAsRead(
+        req.params.id,
+        req.user.userId
+      );
+      res.status(200).json({
+        success: true,
+        data: result
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+}
+
+module.exports = new MessageController();

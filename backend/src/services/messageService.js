@@ -1,0 +1,235 @@
+const Message = require('../models/Message');
+const Task = require('../models/Task');
+const User = require('../models/User');
+const Proposal = require('../models/Proposal');
+
+class MessageService {
+  async isAdmin(userId) {
+    const user = await User.findById(userId).select('role');
+    const role = (user?.role ?? '').toString().trim().toUpperCase();
+    return role === 'ADMIN';
+  }
+
+  // If a task has no developerId but has an accepted proposal, heal the task
+  async _ensureDeveloper(task) {
+    if (task.developerId) return task;
+    const accepted = await Proposal.findOne({ taskId: task._id, status: 'ACCEPTED' });
+    if (accepted) {
+      task.developerId       = accepted.developerId;
+      task.acceptedBidAmount = task.acceptedBidAmount || accepted.bidAmount;
+      task.acceptedProposalId = task.acceptedProposalId || accepted._id;
+      await task.save();
+    }
+    return task;
+  }
+
+  async sendMessage(senderId, messageData) {
+    const { taskId, receiverId, message } = messageData;
+
+    // Verify task exists and ensure developerId is populated
+    let task = await Task.findById(taskId);
+    if (!task) throw new Error('Task not found');
+    task = await this._ensureDeveloper(task);
+
+    // Verify sender is part of the task
+    if (
+      task.clientId.toString() !== senderId.toString() &&
+      (!task.developerId || task.developerId.toString() !== senderId.toString())
+    ) {
+      throw new Error('You are not authorized to send messages for this task');
+    }
+
+    // Verify receiver is part of the task
+    if (
+      task.clientId.toString() !== receiverId.toString() &&
+      (!task.developerId || task.developerId.toString() !== receiverId.toString())
+    ) {
+      throw new Error('Receiver is not part of this task');
+    }
+
+    const newMessage = await Message.create({
+      taskId,
+      senderId,
+      receiverId,
+      message,
+      isRead: false
+    });
+
+    return await newMessage.populate([
+      { path: 'senderId', select: 'name email' },
+      { path: 'receiverId', select: 'name email' }
+    ]);
+  }
+
+  async getMessagesByTask(taskId, userId) {
+    const admin = await this.isAdmin(userId);
+
+    // Verify user is part of the task (heal missing developerId first)
+    let task = await Task.findById(taskId);
+    if (!task) throw new Error('Task not found');
+    task = await this._ensureDeveloper(task);
+
+    if (!admin) {
+      if (
+        task.clientId.toString() !== userId.toString() &&
+        (!task.developerId || task.developerId.toString() !== userId.toString())
+      ) {
+        throw new Error('You are not authorized to view messages for this task');
+      }
+    }
+
+    const messages = await Message.find({ taskId })
+      .populate('senderId', 'name email')
+      .populate('receiverId', 'name email')
+      .sort({ createdAt: 1 });
+
+    // Mark messages as read where user is receiver (skip for admin monitoring)
+    if (!admin) {
+      await Message.updateMany(
+        { taskId, receiverId: userId, isRead: false },
+        { isRead: true }
+      );
+    }
+
+    return messages;
+  }
+
+  async getConversations(userId) {
+    const admin = await this.isAdmin(userId);
+
+    // Get tasks for the requesting user (admin sees all)
+    const tasksQuery = admin
+      ? {}
+      : { $or: [{ clientId: userId }, { developerId: userId }] };
+
+    const tasks = await Task.find(tasksQuery).populate('clientId developerId', 'name email');
+
+    // Get latest message for each task
+    const conversations = await Promise.all(
+      tasks.map(async (task) => {
+        const lastMessage = await Message.findOne({ taskId: task._id })
+          .sort({ createdAt: -1 })
+          .populate('senderId', 'name');
+
+        const unreadCount = admin
+          ? 0
+          : await Message.countDocuments({
+              taskId: task._id,
+              receiverId: userId,
+              isRead: false
+            });
+
+        return {
+          task,
+          lastMessage,
+          unreadCount
+        };
+      })
+    );
+
+    return conversations.sort((a, b) => {
+      const aDate = a.lastMessage ? a.lastMessage.createdAt : a.task.createdAt;
+      const bDate = b.lastMessage ? b.lastMessage.createdAt : b.task.createdAt;
+      return bDate - aDate;
+    });
+  }
+
+  async getConversationsByUser(userId) {
+    const admin = await this.isAdmin(userId);
+    if (admin) {
+      return [];
+    }
+
+    const tasks = await Task.find({ $or: [{ clientId: userId }, { developerId: userId }] })
+      .populate('clientId developerId', 'name email role')
+      .sort({ createdAt: -1 });
+
+    const grouped = new Map();
+
+    for (const task of tasks) {
+      const isClient = task.clientId?._id?.toString() === userId.toString();
+      const counterpart = isClient ? task.developerId : task.clientId;
+      if (!counterpart?._id) continue;
+
+      const counterpartId = counterpart._id.toString();
+      const lastMessage = await Message.findOne({ taskId: task._id })
+        .sort({ createdAt: -1 })
+        .populate('senderId', 'name email');
+
+      const unreadCount = await Message.countDocuments({
+        taskId: task._id,
+        receiverId: userId,
+        isRead: false,
+      });
+
+      if (!grouped.has(counterpartId)) {
+        grouped.set(counterpartId, {
+          counterpart: {
+            _id: counterpart._id,
+            name: counterpart.name,
+            email: counterpart.email,
+            role: counterpart.role,
+          },
+          tasks: [],
+          unreadCount: 0,
+          lastMessage: null,
+          lastTaskId: null,
+        });
+      }
+
+      const existing = grouped.get(counterpartId);
+      existing.tasks.push({
+        _id: task._id,
+        title: task.title,
+        status: task.status,
+      });
+      existing.unreadCount += unreadCount;
+
+      if (lastMessage) {
+        const currentLast = existing.lastMessage?.createdAt
+          ? new Date(existing.lastMessage.createdAt).getTime()
+          : 0;
+        const incoming = new Date(lastMessage.createdAt).getTime();
+        if (!existing.lastMessage || incoming > currentLast) {
+          existing.lastMessage = lastMessage;
+          existing.lastTaskId = task._id;
+        }
+      } else if (!existing.lastTaskId) {
+        existing.lastTaskId = task._id;
+      }
+    }
+
+    return [...grouped.values()].sort((a, b) => {
+      const aDate = a.lastMessage?.createdAt ? new Date(a.lastMessage.createdAt).getTime() : 0;
+      const bDate = b.lastMessage?.createdAt ? new Date(b.lastMessage.createdAt).getTime() : 0;
+      return bDate - aDate;
+    });
+  }
+
+  async getUnreadCount(userId) {
+    const count = await Message.countDocuments({
+      receiverId: userId,
+      isRead: false
+    });
+
+    return count;
+  }
+
+  async markAsRead(messageId, userId) {
+    const message = await Message.findById(messageId);
+    if (!message) {
+      throw new Error('Message not found');
+    }
+
+    if (message.receiverId.toString() !== userId.toString()) {
+      throw new Error('You can only mark your own messages as read');
+    }
+
+    message.isRead = true;
+    await message.save();
+
+    return message;
+  }
+}
+
+module.exports = new MessageService();

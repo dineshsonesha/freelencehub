@@ -1,0 +1,121 @@
+const userService = require('../services/userService');
+
+class UserController {
+  async register(req, res) {
+    try {
+      const result = await userService.register(req.body);
+      res.status(201).json({
+        success: true,
+        data: result
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+
+  async login(req, res) {
+    try {
+      const { email, password } = req.body;
+      const result = await userService.login(email, password);
+      res.status(200).json({
+        success: true,
+        data: result
+      });
+    } catch (error) {
+      res.status(401).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+
+  async googleLogin(req, res) {
+    try {
+      const { idToken, role, phone } = req.body;
+      const result = await userService.loginWithGoogle({ idToken, role, phone });
+      res.status(200).json({
+        success: true,
+        data: result
+      });
+    } catch (error) {
+      res.status(401).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+
+  async getProfile(req, res) {
+    try {
+      const result = await userService.getUserById(req.user.userId);
+      res.status(200).json({
+        success: true,
+        data: result
+      });
+    } catch (error) {
+      res.status(404).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+
+  async getUserById(req, res) {
+    try {
+      const result = await userService.getUserById(req.params.id);
+      res.status(200).json({
+        success: true,
+        data: result
+      });
+    } catch (error) {
+      res.status(404).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+
+  async updateProfile(req, res) {
+    try {
+      const result = await userService.updateProfile(req.user.userId, req.body);
+      res.status(200).json({
+        success: true,
+        data: result
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+
+  async getAllUsers(req, res) {
+    try {
+      const result = await userService.getAllUsers();
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async getAllDevelopers(req, res) {
+    try {
+      const result = await userService.getAllDevelopers();
+      res.status(200).json({
+        success: true,
+        data: result
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+}
+
+module.exports = new UserController();
