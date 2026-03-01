@@ -1,0 +1,62 @@
+import {
+  DashboardOutlined,
+  WorkOutlined,
+  PersonOutlined,
+  MessageOutlined,
+  ShoppingCartOutlined,
+  AccountBalanceWalletOutlined,
+  StorefrontOutlined,
+  SettingsOutlined,
+  ListAltOutlined,
+  AddCircleOutlined,
+  PeopleOutlined,
+  BarChartOutlined,
+  GavelOutlined,
+  MonetizationOnOutlined,
+  AssignmentOutlined,
+  FindInPageOutlined,
+  LightbulbOutlined,
+  SensorsOutlined,
+  DescriptionOutlined,
+} from '@mui/icons-material';
+
+export const clientNav = [
+  { label: 'Dashboard', path: '/client/dashboard', icon: DashboardOutlined },
+  { label: 'Post a Job', path: '/client/post-job', icon: AddCircleOutlined },
+  { label: 'My Jobs', path: '/client/my-jobs', icon: WorkOutlined },
+  { label: 'All Proposals', path: '/client/all-proposals', icon: ListAltOutlined },
+  { label: 'Messages', path: '/client/messages', icon: MessageOutlined, badge: 3 },
+  { label: 'Marketplace', path: '/client/marketplace', icon: StorefrontOutlined },
+  { label: 'My Purchases', path: '/client/purchases', icon: ShoppingCartOutlined },
+  { label: 'Wallet', path: '/client/wallet', icon: AccountBalanceWalletOutlined },
+  { label: 'Profile', path: '/client/profile', icon: PersonOutlined },
+  { label: 'Settings', path: '/client/settings', icon: SettingsOutlined },
+];
+
+export const developerNav = [
+  { label: 'Dashboard', path: '/developer/dashboard', icon: DashboardOutlined },
+  { label: 'Find Jobs', path: '/developer/find-jobs', icon: FindInPageOutlined },
+  { label: 'My Proposals', path: '/developer/my-proposals', icon: DescriptionOutlined },
+  { label: 'Active Projects', path: '/developer/active-projects', icon: AssignmentOutlined },
+  { label: 'Post Project', path: '/developer/post-project', icon: AddCircleOutlined },
+  { label: 'Messages', path: '/developer/messages', icon: MessageOutlined, badge: 2 },
+  { label: 'Marketplace', path: '/developer/marketplace', icon: StorefrontOutlined },
+  { label: 'My Purchases', path: '/developer/purchases', icon: ShoppingCartOutlined },
+  { label: 'Wallet', path: '/developer/wallet', icon: AccountBalanceWalletOutlined },
+  { label: 'AI Tools', path: '/developer/ai-tools', icon: LightbulbOutlined },
+  { label: 'Status', path: '/developer/status', icon: SensorsOutlined },
+  { label: 'Profile', path: '/developer/profile', icon: PersonOutlined },
+  { label: 'Settings', path: '/developer/settings', icon: SettingsOutlined },
+];
+
+export const adminNav = [
+  { label: 'Dashboard', path: '/admin/dashboard', icon: DashboardOutlined },
+  { label: 'Commission', path: '/admin/commission', icon: MonetizationOnOutlined },
+  { label: 'Disputes', path: '/admin/disputes', icon: GavelOutlined },
+  { label: 'Manage Users', path: '/admin/users', icon: PeopleOutlined },
+  { label: 'Monitor Projects', path: '/admin/projects', icon: AssignmentOutlined },
+  { label: 'Monitor Tasks', path: '/admin/tasks', icon: WorkOutlined },
+  { label: 'Messages', path: '/admin/messages', icon: MessageOutlined },
+  { label: 'Stats & Analytics', path: '/admin/stats', icon: BarChartOutlined },
+  { label: 'Settings', path: '/admin/settings', icon: SettingsOutlined },
+];
