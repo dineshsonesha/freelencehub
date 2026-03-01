@@ -11,6 +11,7 @@ import {
   FiCode,
   FiSettings,
   FiShoppingBag,
+  FiAlertTriangle,
 } from "react-icons/fi";
 import { HiChevronDoubleLeft, HiChevronDoubleRight } from "react-icons/hi";
 
@@ -36,6 +37,7 @@ export default function AdminNavbar({ isMobileOpen, setIsMobileOpen }) {
     { path: "/admin/manage-developer", icon: <FiCode size={20} />,        label: "Manage Developer" },
     { path: "/admin/tasks",      icon: <FiBriefcase size={20} />,   label: "Monitor Tasks" },
     { path: "/admin/purchases",  icon: <FiShoppingBag size={20} />, label: "Purchases" },
+    { path: "/admin/disputes",   icon: <FiAlertTriangle size={20} />, label: "Disputes" },
     { path: "/admin/messages",   icon: <FiMessageSquare size={20}/>, label: "Message" },
   ];
 

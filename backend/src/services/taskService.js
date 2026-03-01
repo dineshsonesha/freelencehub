@@ -105,16 +105,17 @@ class TaskService {
 
   async assignDeveloper(taskId, developerId, clientId) {
     const task = await Task.findById(taskId);
-    if (!task) {
-      throw new Error('Task not found');
-    }
+    if (!task) throw new Error('Task not found');
 
     if (task.clientId.toString() !== clientId.toString()) {
       throw new Error('Only the task owner can assign a developer');
     }
 
+    // Strict status enforcement — only PAYMENT_HELD is accepted
     if (task.status !== 'PAYMENT_HELD') {
-      throw new Error('Task must be in PAYMENT_HELD status to assign developer');
+      const err = new Error(`assign-developer requires task status PAYMENT_HELD (current: ${task.status})`);
+      err.statusCode = 400;
+      throw err;
     }
 
     const developer = await User.findById(developerId);
@@ -125,7 +126,6 @@ class TaskService {
     task.developerId = developerId;
     task.status = 'IN_PROGRESS';
     await task.save();
-
     return task;
   }
 
@@ -137,12 +137,40 @@ class TaskService {
       throw new Error('Only the assigned developer can submit this task');
     }
 
-    const allowed = ['PAYMENT_HELD', 'IN_PROGRESS'];
-    if (!allowed.includes(task.status)) {
-      throw new Error(`Task must be in PAYMENT_HELD or IN_PROGRESS status to submit (current: ${task.status})`);
+    // Accept submission from PAYMENT_HELD (work started but not formally transitioned)
+    // or IN_PROGRESS (explicitly started). Both mean the developer is working on it.
+    if (!['PAYMENT_HELD', 'IN_PROGRESS'].includes(task.status)) {
+      const err = new Error(`submit-task requires task status PAYMENT_HELD or IN_PROGRESS (current: ${task.status})`);
+      err.statusCode = 400;
+      throw err;
     }
 
     task.status = 'SUBMITTED';
+    await task.save();
+    return task;
+  }
+
+  async raiseDispute(taskId, userId) {
+    const task = await Task.findById(taskId);
+    if (!task) throw new Error('Task not found');
+
+    // Only the client or assigned developer can raise a dispute
+    const isClient    = task.clientId.toString() === userId.toString();
+    const isDeveloper = task.developerId && task.developerId.toString() === userId.toString();
+    if (!isClient && !isDeveloper) {
+      const err = new Error('Only the task client or assigned developer can raise a dispute');
+      err.statusCode = 403;
+      throw err;
+    }
+
+    // Strict status enforcement — only IN_PROGRESS is accepted
+    if (task.status !== 'IN_PROGRESS') {
+      const err = new Error(`raise-dispute requires task status IN_PROGRESS (current: ${task.status})`);
+      err.statusCode = 400;
+      throw err;
+    }
+
+    task.status = 'DISPUTED';
     await task.save();
     return task;
   }

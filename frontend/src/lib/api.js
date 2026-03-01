@@ -36,13 +36,19 @@ export const authApi = {
   register: (data)  => api.postPublic('/users/register', data),
   login:    (data)  => api.postPublic('/users/login',    data),
   googleLogin: (data) => api.postPublic('/users/google', data),
+  me:       ()      => api.get('/users/me'),
   profile:  ()      => api.get('/users/profile'),
+  addPhone: (phone) => api.post('/users/add-phone', { phone }),
+  verifyPhone: (phone, otp) => api.post('/users/verify-phone', { phone, otp }),
+  sendVerificationEmail: () => api.post('/users/send-verification-email', {}),
+  verifyEmail: (token)      => api.postPublic('/users/verify-email', { token }),
 };
 
 // ── Users ──────────────────────────────────────────────────────────────────
 export const usersApi = {
   getAll:       ()       => api.get('/users'),
   getById:      (id)     => api.get(`/users/${id}`),
+  getProfile:   ()       => api.get('/users/profile'),
   update:       (data)   => api.put('/users/profile', data),
   getDevelopers:()       => api.get('/users/developers'),
 };
@@ -89,7 +95,7 @@ export const projectsApi = {
   update:   (id, data) => api.put(`/projects/${id}`, data),
   delete:   (id)   => api.delete(`/projects/${id}`),
   adminGetAll: ()  => api.get('/projects/admin/all'),
-  adminSetApproval: (id, status) => api.patch(`/projects/admin/${id}/approval`, { status }),
+  adminSetApproval: (id, status, reason) => api.patch(`/projects/admin/${id}/approval`, { status, reason }),
 };
 
 // ── Wallet ───────────────────────────────────────────────────────────────
@@ -97,7 +103,7 @@ export const walletApi = {
   get:                ()           => api.get('/wallet'),
   addFunds:           (amount)     => api.post('/wallet/add-funds', { amount }),
   holdEscrow:         (taskId)     => api.post('/wallet/hold-escrow', { taskId }),
-  adminReleaseEscrow: (taskId)     => api.post('/wallet/admin-release-escrow', { taskId }),
+  adminReleaseEscrow: (taskId, reason) => api.post('/wallet/admin-release-escrow', { taskId, reason }),
   refundEscrow:       (taskId)     => api.post('/wallet/refund-escrow', { taskId }),
   purchaseProject:    (projectId)  => api.post('/wallet/purchase-project', { projectId }),
   withdraw:           (amount)     => api.post('/wallet/withdraw', { amount }),
@@ -151,5 +157,12 @@ export const purchasesApi = {
   // Admin
   adminGetAll:    ()           => api.get('/marketplace/admin/purchases'),
   adminDeliver:   (id, data)   => api.post(`/marketplace/admin/purchases/${id}/deliver`, data),
-  adminRelease:   (id)         => api.post(`/marketplace/admin/purchases/${id}/release`, {}),
+  adminRelease:   (id, reason) => api.post(`/marketplace/admin/purchases/${id}/release`, { reason }),
+};
+
+// ── Disputes ─────────────────────────────────────────────────────────────────
+export const disputesApi = {
+  getAll:        ()                     => api.get('/disputes'),
+  raise:         (taskId)               => api.post(`/disputes/${taskId}/raise`, {}),
+  resolve:       (taskId, data)         => api.post(`/disputes/${taskId}/resolve`, data),
 };

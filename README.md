@@ -39,6 +39,9 @@ See [ARCHITECTURE.md](./docs/ARCHITECTURE.md) for complete documentation includi
 - Payment/escrow logic
 - Frontend architecture
 
+Additional flow reference:
+- [LOGIC-FLOW-PATHS.md](./docs/LOGIC-FLOW-PATHS.md) - End-to-end role-based logic paths for freelance and marketplace modules
+
 ## 🛠️ Tech Stack
 
 **Backend**

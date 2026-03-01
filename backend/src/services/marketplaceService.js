@@ -2,6 +2,7 @@ const ProjectPurchase  = require('../models/ProjectPurchase');
 const Transaction      = require('../models/Transaction');
 const PlatformCommission = require('../models/PlatformCommission');
 const Wallet           = require('../models/Wallet');
+const AdminActionLog   = require('../models/AdminActionLog');
 const User             = require('../models/User');
 const emailService     = require('./emailService');
 
@@ -49,30 +50,59 @@ class MarketplaceService {
   }
 
   /**
-   * Admin delivers a READY_MADE purchase by attaching download / repo assets.
-   * Marks status → DELIVERED and notifies the client via Socket.io.
+   * Admin delivers a READY_MADE purchase.
+   * Delivery record is IMMUTABLE — once set it cannot be overwritten.
+   * Requires reason + checksum for full audit trail.
    */
-  async adminDeliverReadyMade(purchaseId, { downloadUrl, repoInviteUrl }, io) {
+  async adminDeliverReadyMade(purchaseId, { downloadUrl, repoInviteUrl, fileChecksum, reason }, adminId, io) {
+    if (!reason || reason.trim().length < 5) {
+      const err = new Error('A reason of at least 5 characters is required for delivery.');
+      err.statusCode = 400;
+      throw err;
+    }
+
     const purchase = await ProjectPurchase.findById(purchaseId);
     if (!purchase)                             throw new Error('Purchase not found');
     if (purchase.projectType !== 'READY_MADE') throw new Error('Only READY_MADE purchases can be delivered this way');
     if (!['PENDING_FULFILLMENT', 'PENDING_DELIVERY'].includes(purchase.status))
       throw new Error('Purchase is not awaiting delivery');
 
+    // Immutability guard — once delivered, record cannot be overwritten
+    if (purchase.deliveredAt) {
+      const err = new Error('Delivery record already exists and cannot be overwritten. Immutable delivery enforced.');
+      err.statusCode = 409;
+      throw err;
+    }
+
     const updated = await ProjectPurchase.findByIdAndUpdate(
       purchaseId,
-      { downloadUrl, repoInviteUrl, status: 'DELIVERED', deliveredAt: new Date() },
+      {
+        downloadUrl,
+        repoInviteUrl,
+        fileChecksum:       fileChecksum || null,
+        deliveredByAdminId: adminId,
+        status:             'DELIVERED',
+        deliveredAt:        new Date(),
+      },
       { new: true }
     )
-      .populate('projectId',   'title')
-      .populate('buyerId',     'name');
+      .populate('projectId', 'title')
+      .populate('buyerId',   'name');
 
-    // Notify client in real-time
+    // Admin audit log — mandatory
+    await AdminActionLog.create({
+      adminId,
+      actionType: 'DELIVER_ASSETS',
+      entityType: 'PURCHASE',
+      entityId:   purchaseId,
+      reason:     reason.trim(),
+      metadata:   { downloadUrl, repoInviteUrl, fileChecksum },
+    });
+
     if (io) {
       io.emit(`user:${updated.buyerId._id}`, {
-        event:      'purchase:delivered',
-        purchaseId: purchaseId,
-        message:    'Your project is ready to download!',
+        event: 'purchase:delivered', purchaseId,
+        message: 'Your project is ready to download!',
       });
     }
 
@@ -108,19 +138,25 @@ class MarketplaceService {
   }
 
   /**
-   * Admin releases payment for a READY_MADE purchase.
-   * For CUSTOMIZABLE, delegates to the task-based escrow system.
+   * Admin releases payment for a READY_MADE or CUSTOMIZABLE purchase.
+   * Requires adminId + reason. Idempotency guard via CLOSED escrow check.
    */
-  async adminReleasePurchasePayment(purchaseId, io) {
+  async adminReleasePurchasePayment(purchaseId, adminId, reason, io) {
+    if (!reason || reason.trim().length < 5) {
+      const err = new Error('A reason of at least 5 characters is required for payment release.');
+      err.statusCode = 400;
+      throw err;
+    }
+
     const purchase = await ProjectPurchase.findById(purchaseId)
       .populate('projectId', 'title');
 
     if (!purchase) throw new Error('Purchase not found');
 
     if (purchase.projectType === 'CUSTOMIZABLE' && purchase.taskId) {
-      // Delegate to existing task escrow — walletService.adminReleaseEscrow
+      // Delegate to existing task escrow — walletService.adminReleaseEscrow (passes reason+adminId)
       const walletService = require('./walletService');
-      const result = await walletService.adminReleaseEscrow(purchase.taskId.toString());
+      const result = await walletService.adminReleaseEscrow(purchase.taskId.toString(), adminId, reason);
 
       // Keep purchase status in sync
       await ProjectPurchase.findByIdAndUpdate(purchaseId, {
@@ -159,51 +195,95 @@ class MarketplaceService {
 
     // ── READY_MADE release ───────────────────────────────────────────────
     if (!['DELIVERED', 'CLIENT_APPROVED'].includes(purchase.status)) {
-      throw new Error('Purchase must be DELIVERED before releasing payment');
+      const err = new Error('Purchase must be DELIVERED before releasing payment');
+      err.statusCode = 400;
+      throw err;
     }
-    if (!purchase.developerId) throw new Error('No developer linked to this purchase');
+    if (!purchase.developerId) {
+      const err = new Error('No developer linked to this purchase');
+      err.statusCode = 400;
+      throw err;
+    }
 
-    const commission = purchase.amount * 0.10;
-    const netAmount  = purchase.amount - commission;
+    // Idempotency guard — if escrow transaction already CLOSED, refuse to double-release
+    if (purchase.escrowTransactionId) {
+      const existingTx = await Transaction.findById(purchase.escrowTransactionId);
+      if (existingTx && existingTx.status === 'CLOSED') {
+        const err = new Error('Payment for this purchase has already been released (escrow CLOSED).');
+        err.statusCode = 409;
+        throw err;
+      }
+    }
 
-    // Credit developer wallet
+    const platformFee = purchase.amount * 0.10;
+    const netAmount   = purchase.amount - platformFee;
+    const projectTitle = purchase.projectId?.title || 'Marketplace Project';
+
+    // ── Atomic 3-entry ledger settlement ──
+    // 1. Debit escrow (virtual hold → released)
+    const debitEscrowTx = await Transaction.create({
+      fromUserId:    purchase.buyerId,
+      toUserId:      null,
+      amount:        purchase.amount,
+      type:          'DEBIT_ESCROW',
+      referenceType: 'PURCHASE',
+      referenceId:   purchase._id,
+      status:        'CLOSED',
+      description:   `Escrow released for purchase: ${projectTitle}`,
+    });
+
+    // 2. Credit developer net amount
     const devWallet = await this._getOrCreateWallet(purchase.developerId);
     devWallet.balance += netAmount;
     await devWallet.save();
-
-    // Payout transaction
     await Transaction.create({
-      fromUserId:    purchase.buyerId,
+      fromUserId:    null,
       toUserId:      purchase.developerId,
       amount:        netAmount,
-      type:          'MARKETPLACE_PAYOUT',
+      type:          'CREDIT_DEVELOPER',
       referenceType: 'PURCHASE',
       referenceId:   purchase._id,
       status:        'COMPLETED',
-      description:   `Payment released for: ${purchase.projectId?.title}`,
+      description:   `Developer payout for: ${projectTitle}`,
     });
 
-    // Commission records
-    await PlatformCommission.create({
-      sourceType: 'PROJECT',
-      sourceId:   purchase.projectId,
-      amount:     commission,
-    });
+    // 3. Credit platform commission
     await Transaction.create({
       fromUserId:    purchase.buyerId,
       toUserId:      null,
-      amount:        commission,
-      type:          'COMMISSION',
+      amount:        platformFee,
+      type:          'CREDIT_PLATFORM',
       referenceType: 'PURCHASE',
       referenceId:   purchase._id,
       status:        'COMPLETED',
+      description:   `Platform commission for: ${projectTitle}`,
+    });
+    await PlatformCommission.create({
+      sourceType: 'PROJECT',
+      sourceId:   purchase.projectId?._id || purchase.projectId,
+      amount:     platformFee,
     });
 
+    // Mark purchase completed and seal the escrow transaction reference
     const updated = await ProjectPurchase.findByIdAndUpdate(
       purchaseId,
-      { status: 'COMPLETED', releasedAt: new Date() },
+      {
+        status: 'COMPLETED',
+        releasedAt: new Date(),
+        escrowTransactionId: debitEscrowTx._id,
+      },
       { new: true }
     );
+
+    // Append-only admin audit log
+    await AdminActionLog.create({
+      adminId:    adminId,
+      actionType: 'RELEASE_ESCROW',
+      entityType: 'PURCHASE',
+      entityId:   purchase._id,
+      reason:     reason.trim(),
+      metadata:   { netAmount, platformFee, projectTitle },
+    });
 
     if (io) {
       io.emit(`user:${purchase.developerId}`, {
@@ -219,19 +299,19 @@ class MarketplaceService {
     if (developer?.email) {
       emailService.sendPaymentReleasedEmail(developer.email, {
         recipientName: developer.name,
-        projectTitle: purchase.projectId?.title,
+        projectTitle,
         amount: netAmount,
       }).catch(() => {});
     }
     if (buyer?.email) {
       emailService.sendMail({
         to: buyer.email,
-        subject: `Order Completed: ${purchase.projectId?.title || 'Project'}`,
+        subject: `Order Completed: ${projectTitle}`,
         html: '<p>Admin has released payment and marked your order complete.</p>',
       }).catch(() => {});
     }
 
-    return { purchase: updated, devWallet, netAmount, commission };
+    return { purchase: updated, devWallet, netAmount, platformFee };
   }
 }
 

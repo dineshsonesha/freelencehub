@@ -136,6 +136,24 @@ class TaskController {
     }
   }
 
+  async raiseDispute(req, res) {
+    try {
+      const task = await taskService.raiseDispute(req.params.id, req.user.userId);
+      const io = req.app.get('io');
+      if (io) {
+        io.emit('admin_notification', {
+          type:    'DISPUTE_RAISED',
+          taskId:  task._id,
+          userId:  req.user.userId,
+          message: `Dispute raised on task "${task.title}"`,
+        });
+      }
+      res.status(200).json({ success: true, data: task });
+    } catch (error) {
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+  }
+
   async deleteTask(req, res) {
     try {
       const result = await taskService.deleteTask(req.params.id, req.user.userId);

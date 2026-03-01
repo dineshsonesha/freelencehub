@@ -13,6 +13,15 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser]       = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const normalizeUserRole = useCallback((rawUser) => {
+    if (!rawUser) return rawUser;
+    const role = (rawUser.role || '').toString().toUpperCase();
+    if (role === 'FREELANCER') {
+      return { ...rawUser, role: 'DEVELOPER' };
+    }
+    return rawUser;
+  }, []);
+
   const logout = useCallback(() => {
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('user');
@@ -38,10 +47,10 @@ export const AuthProvider = ({ children }) => {
       const token = sessionStorage.getItem('token');
       if (!token) { setLoading(false); return; }
       try {
-        const res = await authApi.profile();
+        const res = await authApi.me();
         if (res.success && res.data) {
-          // getUserById returns { user, profile } — extract just the user object
-          const userData = res.data.user || res.data;
+          // /me returns normalized user + profile completion metadata
+          const userData = normalizeUserRole(res.data.user || res.data);
           setUser(userData);
         } else {
           logout();
@@ -53,19 +62,29 @@ export const AuthProvider = ({ children }) => {
       }
     };
     init();
-  }, [logout]);
+  }, [logout, normalizeUserRole]);
 
   const login = (userData, token) => {
+    const normalizedUser = normalizeUserRole(userData);
     sessionStorage.setItem('token', token);
-    sessionStorage.setItem('user', JSON.stringify(userData));
+    sessionStorage.setItem('user', JSON.stringify(normalizedUser));
     // Ensure legacy storage doesn't override other tabs
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    setUser(userData);
+    setUser(normalizedUser);
+  };
+
+  // Patch specific fields on the in-memory user (e.g. after profile picture update)
+  const updateUser = (partialUser) => {
+    setUser(prev => {
+      const updated = { ...prev, ...partialUser };
+      sessionStorage.setItem('user', JSON.stringify(updated));
+      return updated;
+    });
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, isAuthenticated: !!user }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, updateUser, isAuthenticated: !!user }}>
       {children}
     </AuthContext.Provider>
   );

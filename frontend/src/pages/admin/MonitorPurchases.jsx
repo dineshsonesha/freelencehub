@@ -66,6 +66,15 @@ export default function MonitorPurchases() {
             <label class="block text-xs font-semibold text-slate-500 mb-1">GitHub Repo Invite URL (optional)</label>
             <input id="swal-repoUrl" class="swal2-input !mt-0 w-full" placeholder="https://github.com/..." value="${prefillRepo}" />
           </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">File Checksum (SHA-256, optional — for integrity proof)</label>
+            <input id="swal-checksum" class="swal2-input !mt-0 w-full" placeholder="e.g. sha256:abc123..." />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Delivery Reason / Note <span class="text-red-500">*</span></label>
+            <textarea id="swal-reason" class="swal2-textarea !mt-0 w-full" rows="2"
+              placeholder="e.g. All deliverables verified; sending repo access and ZIP"></textarea>
+          </div>
         </div>`,
       confirmButtonText:  'Mark as Delivered',
       showCancelButton:    true,
@@ -76,13 +85,19 @@ export default function MonitorPurchases() {
         if (prefillRepo) document.getElementById('swal-repoUrl').value = prefillRepo;
       },
       preConfirm: () => {
-        const dlUrl   = document.getElementById('swal-dlUrl')?.value?.trim();
-        const repoUrl = document.getElementById('swal-repoUrl')?.value?.trim();
+        const dlUrl      = document.getElementById('swal-dlUrl')?.value?.trim();
+        const repoUrl    = document.getElementById('swal-repoUrl')?.value?.trim();
+        const checksum   = document.getElementById('swal-checksum')?.value?.trim();
+        const reason     = document.getElementById('swal-reason')?.value?.trim();
         if (!dlUrl && !repoUrl) {
           Swal.showValidationMessage('At least one URL is required');
           return false;
         }
-        return { downloadUrl: dlUrl, repoInviteUrl: repoUrl };
+        if (!reason || reason.length < 5) {
+          Swal.showValidationMessage('A delivery reason (min 5 chars) is required');
+          return false;
+        }
+        return { downloadUrl: dlUrl, repoInviteUrl: repoUrl, fileChecksum: checksum, reason };
       },
     });
     if (!value) return;
@@ -106,18 +121,34 @@ export default function MonitorPurchases() {
     const fee    = Math.round(amount * 0.1);
     const pay    = amount - fee;
 
-    const confirm = await Swal.fire({
+    const { value } = await Swal.fire({
       icon: 'question', title: 'Release Payment to Developer?',
-      html: `Amount: <b>₹${amount?.toLocaleString()}</b><br>
-             Platform fee (10%): <b>₹${fee?.toLocaleString()}</b><br>
-             Developer receives: <b>₹${pay?.toLocaleString()}</b>`,
-      confirmButtonText: 'Release Payment', showCancelButton:true, confirmButtonColor:'#059669',
+      html: `
+        <p class="text-sm text-slate-600 mb-3">
+          Amount: <b>₹${amount?.toLocaleString()}</b><br/>
+          Platform fee (10%): <b>₹${fee?.toLocaleString()}</b><br/>
+          Developer receives: <b>₹${pay?.toLocaleString()}</b>
+        </p>
+        <label class="block text-left text-xs font-semibold text-slate-500 mb-1">Reason for release <span class="text-red-500">*</span></label>
+        <textarea id="swal-reason" class="swal2-textarea !mt-0 w-full text-sm" rows="2"
+          placeholder="e.g. Delivery confirmed and client has received access"></textarea>`,
+      confirmButtonText: 'Release Payment',
+      showCancelButton:  true,
+      confirmButtonColor: '#059669',
+      preConfirm: () => {
+        const reason = document.getElementById('swal-reason')?.value?.trim();
+        if (!reason || reason.length < 5) {
+          Swal.showValidationMessage('A reason (min 5 chars) is required');
+          return false;
+        }
+        return reason;
+      },
     });
-    if (!confirm.isConfirmed) return;
+    if (!value) return;
 
     setActionId(p._id);
     try {
-      await purchasesApi.adminRelease(p._id);
+      await purchasesApi.adminRelease(p._id, value);
       await load();
       Swal.fire({ icon:'success', title:'Payment Released!',
         text:`₹${pay?.toLocaleString()} sent to developer.`, timer:2500,

@@ -3,8 +3,8 @@ const mongoose = require('mongoose');
 const userSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: [true, 'Name is required'],
-    trim: true
+    trim: true,
+    default: '',
   },
   email: {
     type: String,
@@ -14,38 +14,97 @@ const userSchema = new mongoose.Schema({
     trim: true,
     match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email']
   },
-  phone: {
+  // authProvider is defined BEFORE password so the required function can read `this.authProvider`
+  authProvider: {
     type: String,
-    required: function requiredPhone() { return this.authProvider !== 'GOOGLE'; },
-    trim: true
+    enum: {
+      values: ['LOCAL', 'GOOGLE'],
+      message: '`{VALUE}` is not a valid authProvider',
+    },
+    default: 'LOCAL',
+    // Normalise casing from the outside world (e.g. 'google' → 'GOOGLE')
+    set: (v) => (v ? v.toString().toUpperCase() : 'LOCAL'),
   },
   password: {
     type: String,
-    required: function requiredPassword() { return this.authProvider !== 'GOOGLE'; },
-    minlength: [6, 'Password must be at least 6 characters']
+    required: function requiredPassword() {
+      const provider = (this.authProvider || this.get?.('authProvider') || '').toUpperCase();
+      return provider !== 'GOOGLE';
+    },
+    minlength: [6, 'Password must be at least 6 characters'],
   },
-  authProvider: {
+  role: {
     type: String,
-    enum: ['LOCAL', 'GOOGLE'],
-    default: 'LOCAL',
+    enum: {
+      values: ['CLIENT', 'DEVELOPER', 'ADMIN'],
+      message: '{VALUE} is not a valid role',
+    },
+    required: [true, 'Role is required'],
+    // Normalise casing (e.g. 'client' → 'CLIENT', 'freelancer' → 'DEVELOPER')
+    set: (v) => {
+      if (!v) return v;
+      const upper = v.toString().trim().toUpperCase();
+      if (upper === 'FREELANCER') return 'DEVELOPER';
+      return upper;
+    },
+  },
+  phone: {
+    type: String,
+    trim: true,
+  },
+  phoneVerified: {
+    type: Boolean,
+    default: false,
   },
   googleId: {
     type: String,
     unique: true,
     sparse: true,
   },
-  role: {
+  profilePicture: {
     type: String,
-    enum: {
-      values: ['CLIENT', 'DEVELOPER', 'ADMIN'],
-      message: '{VALUE} is not a valid role'
-    },
-    required: [true, 'Role is required']
+    trim: true,
+    default: '',
   },
-  createdAt: {
+  emailVerified: {
+    type: Boolean,
+    default: false,
+  },
+  isActive: {
+    type: Boolean,
+    default: true,
+  },
+  phoneOtpHash: {
+    type: String,
+    select: false,
+  },
+  phoneOtpExpiresAt: {
     type: Date,
-    default: Date.now
+    select: false,
+  },
+  emailVerificationToken: {
+    type: String,
+    select: false,
+  },
+  emailVerificationExpires: {
+    type: Date,
+    select: false,
+  },
+}, {
+  timestamps: true,
+});
+
+// Normalise enum fields before validation — more reliable than schema setters
+// in all Mongoose versions.
+userSchema.pre('validate', function (next) {
+  if (this.authProvider) {
+    this.authProvider = this.authProvider.toString().toUpperCase();
   }
+  if (this.role) {
+    const r = this.role.toString().trim().toUpperCase();
+    this.role = r === 'FREELANCER' ? 'DEVELOPER' : r;
+  }
+  next();
 });
 
 // Index for better query performance

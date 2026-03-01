@@ -26,15 +26,21 @@ class MessageService {
   async sendMessage(senderId, messageData) {
     const { taskId, receiverId, message } = messageData;
 
-    // Verify task exists and ensure developerId is populated
-    let task = await Task.findById(taskId);
+    const task = await Task.findById(taskId);
     if (!task) throw new Error('Task not found');
-    task = await this._ensureDeveloper(task);
+
+    // Hard reject if task lacks a developer — never auto-heal silently
+    if (!task.developerId) {
+      const err = new Error('Task has no assigned developer. Messaging is unavailable until a developer is assigned. An admin may need to repair this task.');
+      err.statusCode = 422;
+      console.error(`[MessageService] INTEGRITY ERROR: task ${taskId} has no developerId. Silent heal is forbidden. Sender: ${senderId}`);
+      throw err;
+    }
 
     // Verify sender is part of the task
     if (
       task.clientId.toString() !== senderId.toString() &&
-      (!task.developerId || task.developerId.toString() !== senderId.toString())
+      task.developerId.toString() !== senderId.toString()
     ) {
       throw new Error('You are not authorized to send messages for this task');
     }
@@ -42,21 +48,17 @@ class MessageService {
     // Verify receiver is part of the task
     if (
       task.clientId.toString() !== receiverId.toString() &&
-      (!task.developerId || task.developerId.toString() !== receiverId.toString())
+      task.developerId.toString() !== receiverId.toString()
     ) {
       throw new Error('Receiver is not part of this task');
     }
 
     const newMessage = await Message.create({
-      taskId,
-      senderId,
-      receiverId,
-      message,
-      isRead: false
+      taskId, senderId, receiverId, message, isRead: false
     });
 
     return await newMessage.populate([
-      { path: 'senderId', select: 'name email' },
+      { path: 'senderId',   select: 'name email' },
       { path: 'receiverId', select: 'name email' }
     ]);
   }
@@ -64,26 +66,31 @@ class MessageService {
   async getMessagesByTask(taskId, userId) {
     const admin = await this.isAdmin(userId);
 
-    // Verify user is part of the task (heal missing developerId first)
-    let task = await Task.findById(taskId);
+    const task = await Task.findById(taskId);
     if (!task) throw new Error('Task not found');
-    task = await this._ensureDeveloper(task);
+
+    // Hard reject if task lacks a developer (no silent heal)
+    if (!admin && !task.developerId) {
+      const err = new Error('Task has no assigned developer. An admin may need to repair this task record.');
+      err.statusCode = 422;
+      console.error(`[MessageService] INTEGRITY ERROR: task ${taskId} has no developerId on getMessages. userId: ${userId}`);
+      throw err;
+    }
 
     if (!admin) {
       if (
         task.clientId.toString() !== userId.toString() &&
-        (!task.developerId || task.developerId.toString() !== userId.toString())
+        task.developerId.toString() !== userId.toString()
       ) {
         throw new Error('You are not authorized to view messages for this task');
       }
     }
 
     const messages = await Message.find({ taskId })
-      .populate('senderId', 'name email')
+      .populate('senderId',   'name email')
       .populate('receiverId', 'name email')
       .sort({ createdAt: 1 });
 
-    // Mark messages as read where user is receiver (skip for admin monitoring)
     if (!admin) {
       await Message.updateMany(
         { taskId, receiverId: userId, isRead: false },

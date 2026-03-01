@@ -1,6 +1,7 @@
 const Project = require('../models/Project');
 const ProjectPurchase = require('../models/ProjectPurchase');
 const User = require('../models/User');
+const AdminActionLog = require('../models/AdminActionLog');
 const { validateTags } = require('../constants/techTags');
 
 class ProjectService {
@@ -68,10 +69,17 @@ class ProjectService {
       .sort({ createdAt: -1 });
   }
 
-  async adminSetProjectApproval(projectId, status) {
+  async adminSetProjectApproval(projectId, status, adminId, reason) {
     const allowed = ['ACTIVE', 'REJECTED', 'DISABLED'];
     if (!allowed.includes(status)) {
-      throw new Error(`Invalid approval status. Allowed: ${allowed.join(', ')}`);
+      const err = new Error(`Invalid approval status. Allowed: ${allowed.join(', ')}`);
+      err.statusCode = 400;
+      throw err;
+    }
+    if (!reason || reason.trim().length < 5) {
+      const err = new Error('A reason of at least 5 characters is required for project approval changes.');
+      err.statusCode = 400;
+      throw err;
     }
 
     const project = await Project.findById(projectId);
@@ -79,6 +87,16 @@ class ProjectService {
 
     project.status = status;
     await project.save();
+
+    await AdminActionLog.create({
+      adminId,
+      actionType: 'APPROVE_PROJECT',
+      entityType: 'PROJECT',
+      entityId:   project._id,
+      reason:     reason.trim(),
+      metadata:   { newStatus: status, projectTitle: project.title },
+    });
+
     return project;
   }
 

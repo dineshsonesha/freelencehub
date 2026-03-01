@@ -18,14 +18,19 @@ const projectPurchaseSchema = new mongoose.Schema({
     default: 'PENDING_FULFILLMENT',
   },
 
+  // Escrow idempotency
+  escrowTransactionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Transaction', default: null },
+
   // Customizable: linked task
   taskId: { type: mongoose.Schema.Types.ObjectId, ref: 'Task', default: null },
 
-  // Ready-made: delivery assets (admin fills these in)
-  downloadUrl:   { type: String, default: null },
-  repoInviteUrl: { type: String, default: null },
-  deliveredAt:   { type: Date,   default: null },
-  releasedAt:    { type: Date,   default: null },
+  // Ready-made: immutable delivery record (never overwritten after first write)
+  downloadUrl:       { type: String, default: null },
+  repoInviteUrl:     { type: String, default: null },
+  fileChecksum:      { type: String, default: null },  // hash of delivered asset
+  deliveredByAdminId:{ type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  deliveredAt:       { type: Date,   default: null },
+  releasedAt:        { type: Date,   default: null },
 
   purchaseDate: { type: Date, default: Date.now },
   createdAt:    { type: Date, default: Date.now },

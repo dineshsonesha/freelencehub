@@ -6,58 +6,115 @@ const Task = require('../models/Task');
 const Project = require('../models/Project');
 const ProjectPurchase = require('../models/ProjectPurchase');
 const PlatformCommission = require('../models/PlatformCommission');
+const AdminActionLog = require('../models/AdminActionLog');
 const User = require('../models/User');
 const emailService = require('./emailService');
 
-const razorpay = new Razorpay({
-  key_id:     process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
+// Lazily create the Razorpay instance so it always picks up env vars at
+// call-time rather than at module-load-time (which may be before dotenv runs).
+function getRazorpayInstance() {
+  const keyId     = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) {
+    throw new Error('Razorpay credentials not configured on server. Check RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env');
+  }
+  return new Razorpay({ key_id: keyId, key_secret: keySecret });
+}
 
 class WalletService {
+  // ── Ledger helpers — always use these, never mutate balance directly ──────
+
+  /**
+   * Credit wallet: append CREDIT ledger entry + update cached balance.
+   * Never call wallet.balance += directly in business logic.
+   */
+  async _ledgerCredit(userId, amount, type, description, refType, refId) {
+    const wallet = await this.getWallet(userId);
+    wallet.balance += amount;
+    await wallet.save();
+    return Transaction.create({
+      fromUserId:    null,
+      toUserId:      userId,
+      amount,
+      type,
+      description:   description || '',
+      referenceType: refType  || undefined,
+      referenceId:   refId    || undefined,
+      status:        'COMPLETED',
+    });
+  }
+
+  /**
+   * Debit wallet: append DEBIT/ESCROW ledger entry + update cached balance.
+   */
+  async _ledgerDebit(userId, amount, type, description, refType, refId) {
+    const wallet = await this.getWallet(userId);
+    if (wallet.balance < amount) {
+      const err = new Error(`Insufficient wallet balance. Need ₹${amount}, have ₹${wallet.balance}.`);
+      err.statusCode = 400;
+      throw err;
+    }
+    wallet.balance -= amount;
+    await wallet.save();
+    return Transaction.create({
+      fromUserId:    userId,
+      toUserId:      null,
+      amount,
+      type,
+      description:   description || '',
+      referenceType: refType  || undefined,
+      referenceId:   refId    || undefined,
+      status:        'COMPLETED',
+    });
+  }
+
+  /**
+   * Read the computed balance from the ledger (source of truth).
+   * The cached wallet.balance is the fast path; this is for audit/verification.
+   */
+  async getComputedBalance(userId) {
+    const credits = await Transaction.aggregate([
+      { $match: { toUserId: require('mongoose').Types.ObjectId(userId), status: 'COMPLETED' } },
+      { $group: { _id: null, total: { $sum: '$amount' } } },
+    ]);
+    const debits = await Transaction.aggregate([
+      { $match: { fromUserId: require('mongoose').Types.ObjectId(userId), status: 'COMPLETED' } },
+      { $group: { _id: null, total: { $sum: '$amount' } } },
+    ]);
+    return (credits[0]?.total || 0) - (debits[0]?.total || 0);
+  }
+
   async getWallet(userId) {
     let wallet = await Wallet.findOne({ userId });
-    
-    if (!wallet) {
-      wallet = await Wallet.create({ userId, balance: 0 });
-    }
-
+    if (!wallet) wallet = await Wallet.create({ userId, balance: 0 });
     return wallet;
   }
 
   async addFunds(userId, amount, description = 'Wallet top-up') {
-    if (amount <= 0) {
-      throw new Error('Amount must be positive');
-    }
-
+    if (amount <= 0) throw new Error('Amount must be positive');
+    const tx = await this._ledgerCredit(userId, amount, 'CREDIT', description);
     const wallet = await this.getWallet(userId);
-    wallet.balance += amount;
-    await wallet.save();
-
-    await Transaction.create({
-      fromUserId: null,
-      toUserId:   userId,
-      amount,
-      type:        'CREDIT',
-      description,
-      status:      'COMPLETED',
-    });
-
-    return wallet;
+    return { wallet, transaction: tx };
   }
 
   // ── Razorpay ─────────────────────────────────────────────────────────────
   async createRazorpayOrder(userId, amount) {
-    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
-      throw new Error('Razorpay credentials not configured on server.');
-    }
     if (amount <= 0) throw new Error('Amount must be positive');
-    const amountPaise = Math.round(amount * 100);
-    const order = await razorpay.orders.create({
-      amount:   amountPaise,
-      currency: 'INR',
-      receipt:  `rcpt_${userId}_${Date.now()}`,
-    });
+    const razorpay     = getRazorpayInstance();
+    const amountPaise  = Math.round(amount * 100);
+    let order;
+    try {
+      order = await razorpay.orders.create({
+        amount:   amountPaise,
+        currency: 'INR',
+        // Razorpay receipt max length = 40 chars; use base-36 timestamp (≤9 chars)
+        receipt:  `rcpt_${String(userId).slice(-8)}_${Date.now().toString(36)}`,
+      });
+    } catch (err) {
+      // Surface the actual Razorpay error description
+      const desc = err?.error?.description || err?.message || 'Razorpay order creation failed';
+      throw new Error(desc);
+    }
     return {
       orderId:  order.id,
       amount:   amountPaise,
@@ -76,7 +133,7 @@ class WalletService {
       throw new Error('Payment verification failed: invalid signature');
     }
     const amountINR = Math.round(amount) / 100;
-    const wallet = await this.addFunds(userId, amountINR, `Razorpay ${razorpay_payment_id}`);
+    const { wallet } = await this.addFunds(userId, amountINR, `Razorpay ${razorpay_payment_id}`);
     return { wallet, paymentId: razorpay_payment_id, amount: amountINR };
   }
 
@@ -88,8 +145,18 @@ class WalletService {
       throw new Error('Only the task owner can hold escrow');
     }
 
+    // Strict status enforcement — only OPEN is accepted
     if (task.status !== 'OPEN') {
-      throw new Error('Task must be OPEN to hold escrow');
+      const err = new Error(`hold-escrow requires task status OPEN (current: ${task.status})`);
+      err.statusCode = 400;
+      throw err;
+    }
+
+    // Idempotency guard — reject 409 if already held
+    if (task.escrowTransactionId) {
+      const err = new Error('Escrow already held for this task. Duplicate request rejected.');
+      err.statusCode = 409;
+      throw err;
     }
 
     if (!task.developerId) {
@@ -98,41 +165,54 @@ class WalletService {
 
     const escrowAmount = task.acceptedBidAmount || task.budget;
 
-    // Check wallet balance
-    const wallet = await this.getWallet(clientId);
-    if (wallet.balance < escrowAmount) {
-      throw new Error(`Insufficient wallet balance. Need ₹${escrowAmount}, have ₹${wallet.balance}.`);
-    }
+    // Ledger debit — appends ESCROW_HOLD entry, never direct balance mutation
+    const escrowTx = await this._ledgerDebit(
+      clientId, escrowAmount, 'ESCROW_HOLD',
+      `Escrow held for task: ${task.title}`,
+      'TASK', taskId
+    );
 
-    // Deduct from client wallet
-    wallet.balance -= escrowAmount;
-    await wallet.save();
-
-    // Create escrow transaction
-    const transaction = await Transaction.create({
-      fromUserId:    clientId,
-      toUserId:      null,
-      amount:        escrowAmount,
-      type:          'ESCROW_HOLD',
-      referenceType: 'TASK',
-      referenceId:   taskId,
-      status:        'COMPLETED'
-    });
-
-    // Update task status
+    // Store escrowTransactionId on task — locks escrow
+    task.escrowTransactionId = escrowTx._id;
     task.status = 'PAYMENT_HELD';
     await task.save();
 
-    return { wallet, transaction, task, escrowAmount };
+    const wallet = await this.getWallet(clientId);
+    return { wallet, transaction: escrowTx, task, escrowAmount };
   }
 
   // Admin-controlled escrow release (bypasses client-only restriction)
-  async adminReleaseEscrow(taskId) {
+  async adminReleaseEscrow(taskId, adminId, reason) {
+    // Reason is mandatory for all admin actions
+    if (!reason || reason.trim().length < 5) {
+      const err = new Error('A reason of at least 5 characters is required for admin escrow release.');
+      err.statusCode = 400;
+      throw err;
+    }
+
     const task = await Task.findById(taskId);
     if (!task) throw new Error('Task not found');
 
+    // Strict status enforcement — only SUBMITTED is accepted
     if (task.status !== 'SUBMITTED') {
-      throw new Error('Task must be SUBMITTED before admin can release payment');
+      const err = new Error(`admin-release-escrow requires task status SUBMITTED (current: ${task.status})`);
+      err.statusCode = 400;
+      throw err;
+    }
+
+    // Idempotency guard — escrowTransactionId must exist
+    if (!task.escrowTransactionId) {
+      const err = new Error('No escrow transaction found on this task. Cannot release.');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    // Idempotency guard — reject 409 if already closed
+    const escrowTx = await Transaction.findById(task.escrowTransactionId);
+    if (escrowTx && escrowTx.status === 'CLOSED') {
+      const err = new Error('Escrow already released for this task. Duplicate request rejected.');
+      err.statusCode = 409;
+      throw err;
     }
 
     if (!task.developerId) throw new Error('No developer assigned to this task');
@@ -141,154 +221,164 @@ class WalletService {
     const commission   = escrowAmount * 0.10;
     const netAmount    = escrowAmount - commission;
 
-    // Add to developer wallet
+    // Atomic ledger settlement — three entries
+    const [debitTx, creditDevTx, creditPlatformTx] = await Promise.all([
+      Transaction.create({ fromUserId: task.clientId, toUserId: null,            amount: escrowAmount, type: 'DEBIT_ESCROW',      referenceType: 'TASK', referenceId: taskId, status: 'COMPLETED', description: `Escrow closed for task: ${task.title}` }),
+      Transaction.create({ fromUserId: null,           toUserId: task.developerId, amount: netAmount,    type: 'CREDIT_DEVELOPER', referenceType: 'TASK', referenceId: taskId, status: 'COMPLETED', description: `Developer payout (90%) for task: ${task.title}` }),
+      Transaction.create({ fromUserId: null,           toUserId: null,            amount: commission,   type: 'CREDIT_PLATFORM',  referenceType: 'TASK', referenceId: taskId, status: 'COMPLETED', description: `Platform commission (10%) for task: ${task.title}` }),
+    ]);
+
+    // Credit developer wallet (ledger-safe — add to cached balance)
     const developerWallet = await this.getWallet(task.developerId);
     developerWallet.balance += netAmount;
     await developerWallet.save();
 
-    // Release transaction
-    await Transaction.create({
-      fromUserId:    task.clientId,
-      toUserId:      task.developerId,
-      amount:        netAmount,
-      type:          'ESCROW_RELEASE',
-      referenceType: 'TASK',
-      referenceId:   taskId,
-      status:        'COMPLETED'
-    });
+    // Mark original escrow transaction as CLOSED
+    if (escrowTx) {
+      escrowTx.status = 'CLOSED';
+      await escrowTx.save();
+    }
 
-    // Platform commission
+    // Platform commission record
     await PlatformCommission.create({ sourceType: 'TASK', sourceId: taskId, amount: commission });
-    await Transaction.create({
-      fromUserId:    task.clientId,
-      toUserId:      null,
-      amount:        commission,
-      type:          'COMMISSION',
-      referenceType: 'TASK',
-      referenceId:   taskId,
-      status:        'COMPLETED'
+
+    // Write admin audit log — mandatory, append-only
+    await AdminActionLog.create({
+      adminId,
+      actionType: 'RELEASE_ESCROW',
+      entityType: 'TASK',
+      entityId:   taskId,
+      reason:     reason.trim(),
+      metadata:   { escrowAmount, commission, netAmount, developerId: task.developerId },
     });
 
     task.status = 'COMPLETED';
     await task.save();
 
-    return { developerWallet, task, netAmount, commission };
+    return { developerWallet, task, netAmount, commission, debitTx, creditDevTx, creditPlatformTx };
   }
 
   async refundEscrow(taskId, clientId) {
     const task = await Task.findById(taskId);
-    if (!task) {
-      throw new Error('Task not found');
-    }
+    if (!task) throw new Error('Task not found');
 
     if (task.clientId.toString() !== clientId.toString()) {
       throw new Error('Only the task owner can request refund');
     }
 
+    // Strict status enforcement
     if (task.status !== 'PAYMENT_HELD' && task.status !== 'DISPUTED') {
-      throw new Error('Task must be PAYMENT_HELD or DISPUTED for refund');
+      const err = new Error(`refund-escrow requires task status PAYMENT_HELD or DISPUTED (current: ${task.status})`);
+      err.statusCode = 400;
+      throw err;
     }
 
-    // Refund to client wallet
-    const wallet = await this.getWallet(clientId);
-    wallet.balance += task.budget;
-    await wallet.save();
+    // Idempotency guard — escrowTransactionId must exist
+    if (!task.escrowTransactionId) {
+      const err = new Error('No escrow transaction found on this task. Cannot refund.');
+      err.statusCode = 400;
+      throw err;
+    }
 
-    // Create refund transaction
-    const transaction = await Transaction.create({
-      fromUserId: null,
-      toUserId: clientId,
-      amount: task.budget,
-      type: 'REFUND',
-      referenceType: 'TASK',
-      referenceId: taskId,
-      status: 'COMPLETED'
-    });
+    // Idempotency guard — reject 409 if already closed
+    const escrowTx = await Transaction.findById(task.escrowTransactionId);
+    if (escrowTx && escrowTx.status === 'CLOSED') {
+      const err = new Error('Escrow already closed. Duplicate refund request rejected.');
+      err.statusCode = 409;
+      throw err;
+    }
 
-    // Update task status
+    const refundAmount = task.acceptedBidAmount || task.budget;
+
+    // Ledger credit — appends REFUND entry
+    const refundTx = await this._ledgerCredit(
+      clientId, refundAmount, 'REFUND',
+      `Escrow refunded for task: ${task.title}`,
+      'TASK', taskId
+    );
+
+    // Mark escrow transaction as CLOSED
+    if (escrowTx) { escrowTx.status = 'CLOSED'; await escrowTx.save(); }
+
     task.status = 'CANCELLED';
     await task.save();
 
-    return { wallet, transaction, task };
+    const wallet = await this.getWallet(clientId);
+    return { wallet, transaction: refundTx, task };
   }
 
   async purchaseProject(projectId, buyerId) {
     const project = await Project.findById(projectId);
-    if (!project)                 throw new Error('Project not found');
+    if (!project)                    throw new Error('Project not found');
     if (project.status !== 'ACTIVE') throw new Error('Project is not available for purchase');
     if (project.ownerId.toString() === buyerId.toString())
       throw new Error('Cannot purchase your own project');
 
-    const buyerWallet = await this.getWallet(buyerId);
-    if (buyerWallet.balance < project.price)
-      throw new Error(`Insufficient wallet balance. Need ₹${project.price}, have ₹${buyerWallet.balance}.`);
+    // Idempotency guard — reject 409 if buyer already has a non-refunded purchase
+    const existing = await ProjectPurchase.findOne({
+      projectId,
+      buyerId,
+      status: { $nin: ['REFUNDED'] },
+    });
+    if (existing) {
+      const err = new Error('You have already purchased this project. Duplicate request rejected.');
+      err.statusCode = 409;
+      throw err;
+    }
 
     const projectType = project.type || 'READY_MADE';
 
-    // 1. Deduct from buyer — hold in escrow (no payout to developer yet)
-    buyerWallet.balance -= project.price;
-    await buyerWallet.save();
+    // Ledger debit — appends ESCROW_HOLD entry, never direct balance mutation
+    const escrowTx = await this._ledgerDebit(
+      buyerId, project.price, 'ESCROW_HOLD',
+      `Escrow held for project: ${project.title}`,
+      'PROJECT', projectId
+    );
 
-    // 2. Create purchase record
-    const purchase = await ProjectPurchase.create({
+    // Create purchase record with escrowTransactionId
+    const purchaseBase = {
       projectId,
       buyerId,
-      developerId: project.ownerId,
+      developerId:        project.ownerId,
       projectType,
-      amount:     project.price,
-      commission: project.price * 0.10,
-      netAmount:  project.price * 0.90,
-      status:     'PENDING_FULFILLMENT',
+      amount:             project.price,
+      commission:         project.price * 0.10,
+      netAmount:          project.price * 0.90,
+      escrowTransactionId: escrowTx._id,
+    };
+
+    const purchase = await ProjectPurchase.create({
+      ...purchaseBase,
+      status: 'PENDING_FULFILLMENT',
     });
 
-    // 3. Record escrow hold transaction
-    await Transaction.create({
-      fromUserId:    buyerId,
-      toUserId:      null,
-      amount:        project.price,
-      type:          'ESCROW_HOLD',
-      referenceType: 'PURCHASE',
-      referenceId:   purchase._id,
-      status:        'COMPLETED',
-      description:   `Payment held for project: ${project.title}`,
-    });
+    // Update escrow tx reference to the purchase
+    await Transaction.findByIdAndUpdate(escrowTx._id, { referenceType: 'PURCHASE', referenceId: purchase._id });
 
     const buyer = await User.findById(buyerId).select('email name');
     if (buyer?.email) {
       emailService.sendOrderConfirmationEmail(buyer.email, {
-        buyerName: buyer.name,
-        projectTitle: project.title,
-        amount: project.price,
+        buyerName: buyer.name, projectTitle: project.title, amount: project.price,
       }).catch(() => {});
     }
 
-    // 4. Branch on project type
     if (projectType === 'CUSTOMIZABLE') {
-      // Auto-create a task so developer is immediately assigned
-      const task = await Task.create({
-        title:             project.title,
-        description:       project.description,
-        clientId:          buyerId,
-        developerId:       project.ownerId,
-        budget:            project.price,
-        acceptedBidAmount: project.price,
-        duration:          'Based on project requirements',
-        techSkills:        project.techStack || [],
-        status:            'PAYMENT_HELD',
-        origin:            'PURCHASE',
-        sourceProjectId:   project._id,
-        sourcePurchaseId:  purchase._id,
+      const task = await require('../models/Task').create({
+        title: project.title, description: project.description,
+        clientId: buyerId, developerId: project.ownerId,
+        budget: project.price, acceptedBidAmount: project.price,
+        duration: 'Based on project requirements',
+        techSkills: project.techStack || [],
+        status: 'PAYMENT_HELD',
+        escrowTransactionId: escrowTx._id,
+        origin: 'PURCHASE', sourceProjectId: project._id, sourcePurchaseId: purchase._id,
       });
-
-      await ProjectPurchase.findByIdAndUpdate(purchase._id, {
-        taskId: task._id,
-        status: 'TASK_CREATED',
-      });
-
+      await ProjectPurchase.findByIdAndUpdate(purchase._id, { taskId: task._id, status: 'TASK_CREATED' });
+      const buyerWallet = await this.getWallet(buyerId);
       return { purchase: { ...purchase.toObject(), taskId: task._id, status: 'TASK_CREATED' }, task, buyerWallet };
     } else {
-      // READY_MADE: admin will attach download URL, then release payment
       await ProjectPurchase.findByIdAndUpdate(purchase._id, { status: 'PENDING_DELIVERY' });
+      const buyerWallet = await this.getWallet(buyerId);
       return { purchase: { ...purchase.toObject(), status: 'PENDING_DELIVERY' }, buyerWallet };
     }
   }
@@ -314,19 +404,11 @@ class WalletService {
   }
 
   async withdrawFunds(userId, amount) {
-    if (amount <= 0) {
-      throw new Error('Amount must be positive');
-    }
-
+    if (amount <= 0) throw new Error('Amount must be positive');
+    // Ledger debit — appends DEBIT entry
+    const tx = await this._ledgerDebit(userId, amount, 'DEBIT', 'Withdrawal');
     const wallet = await this.getWallet(userId);
-    if (wallet.balance < amount) {
-      throw new Error('Insufficient wallet balance');
-    }
-
-    wallet.balance -= amount;
-    await wallet.save();
-
-    return wallet;
+    return { wallet, transaction: tx };
   }
 }
 

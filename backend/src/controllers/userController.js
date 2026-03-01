@@ -34,8 +34,8 @@ class UserController {
 
   async googleLogin(req, res) {
     try {
-      const { idToken, role, phone } = req.body;
-      const result = await userService.loginWithGoogle({ idToken, role, phone });
+      const { idToken, role } = req.body;
+      const result = await userService.loginWithGoogle({ idToken, role });
       res.status(200).json({
         success: true,
         data: result
@@ -114,6 +114,54 @@ class UserController {
         success: false,
         error: error.message
       });
+    }
+  }
+
+  async me(req, res) {
+    try {
+      const result = await userService.getMe(req.user.userId);
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      res.status(404).json({ success: false, error: error.message });
+    }
+  }
+
+  async addPhone(req, res) {
+    try {
+      const { phone } = req.body;
+      const result = await userService.addPhone(req.user.userId, phone);
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      res.status(400).json({ success: false, error: error.message });
+    }
+  }
+
+  async verifyPhone(req, res) {
+    try {
+      const { phone, otp } = req.body;
+      const result = await userService.verifyPhone(req.user.userId, phone, otp);
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      res.status(400).json({ success: false, error: error.message });
+    }
+  }
+
+  async sendVerificationEmail(req, res) {
+    try {
+      const result = await userService.sendVerificationEmail(req.user.userId);
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      res.status(400).json({ success: false, error: error.message });
+    }
+  }
+
+  async verifyEmail(req, res) {
+    try {
+      const { token } = req.body;
+      const result = await userService.verifyEmail(token);
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      res.status(400).json({ success: false, error: error.message });
     }
   }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { tasksApi, walletApi, reviewsApi } from '../../lib/api';
-import { Briefcase, Users, DollarSign, Loader2, Trash2, MessageSquare, CreditCard, CheckCircle, Star } from 'lucide-react';
+import { tasksApi, walletApi, reviewsApi, disputesApi } from '../../lib/api';
+import { Briefcase, Users, DollarSign, Loader2, Trash2, MessageSquare, CreditCard, CheckCircle, Star, AlertTriangle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import Swal from 'sweetalert2';
@@ -10,11 +10,13 @@ const STATUS_COLOR = {
   OPEN:'bg-blue-100 text-blue-700', PAYMENT_HELD:'bg-amber-100 text-amber-700',
   IN_PROGRESS:'bg-indigo-100 text-indigo-700', SUBMITTED:'bg-purple-100 text-purple-700',
   COMPLETED:'bg-green-100 text-green-700', CANCELLED:'bg-red-100 text-red-700',
+  DISPUTED:'bg-rose-100 text-rose-700', REFUNDED:'bg-slate-100 text-slate-600',
 };
 const STATUS_LABEL = {
   OPEN: 'Open', PAYMENT_HELD: 'Paid • In Progress',
   IN_PROGRESS: 'In Progress', SUBMITTED: 'Awaiting Approval',
   COMPLETED: 'Completed', CANCELLED: 'Cancelled',
+  DISPUTED: 'Disputed', REFUNDED: 'Refunded',
 };
 
 export default function MyJobs() {
@@ -128,6 +130,27 @@ export default function MyJobs() {
     catch (e) { Swal.fire({ icon: 'error', title: 'Delete Failed', text: e.message }); }
   };
 
+  const raiseDispute = async (task) => {
+    const confirm = await Swal.fire({
+      icon: 'warning',
+      title: 'Raise a Dispute?',
+      html: `<p class="text-sm text-slate-600">This will escalate <b>${task.title.slice(0, 50)}</b> to admin review. Use this only if the issue cannot be resolved directly with the developer.</p>`,
+      confirmButtonText: 'Raise Dispute',
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+    });
+    if (!confirm.isConfirmed) return;
+    setActionId(task._id);
+    try {
+      await disputesApi.raise(task._id);
+      await load();
+      Swal.fire({ icon: 'info', title: 'Dispute Raised', text: 'Admin has been notified and will review the case.', timer: 3000, showConfirmButton: false, toast: true, position: 'top-end' });
+    } catch (e) {
+      Swal.fire({ icon: 'error', title: 'Failed', text: e.message });
+    }
+    setActionId(null);
+  };
+
   if (loading) return (
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex items-center justify-between"><Skeleton className="h-8 w-32"/><Skeleton className="h-10 w-32"/></div>
@@ -208,6 +231,13 @@ export default function MyJobs() {
                     <button onClick={requestCompletion}
                       className="flex items-center gap-1 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-lg transition-colors">
                       <CheckCircle className="w-3.5 h-3.5"/>Approve Work (Admin Release)
+                    </button>
+                  )}
+                  {/* Raise Dispute — only when IN_PROGRESS */}
+                  {task.status === 'IN_PROGRESS' && (
+                    <button onClick={() => raiseDispute(task)} disabled={actionId===task._id}
+                      className="flex items-center gap-1 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-lg transition-colors disabled:opacity-60">
+                      {actionId===task._id?<Loader2 className="w-3.5 h-3.5 animate-spin"/>:<AlertTriangle className="w-3.5 h-3.5"/>}Dispute
                     </button>
                   )}
                   {/* Write Review — COMPLETED tasks */}

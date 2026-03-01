@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { projectsApi } from '../../lib/api';
-import { Loader2, PlusSquare, Code2, Download, Wrench, Globe, Github, Lock, Tag, X } from 'lucide-react';
+import { Loader2, PlusSquare, Code2, Download, Wrench, Globe, Github, Lock, Tag, X, Image } from 'lucide-react';
 import { TECH_TAGS } from '../../constants/techTags';
 import Swal from 'sweetalert2';
 
@@ -19,8 +19,17 @@ export default function PostProject() {
   });
   const [loading, setLoading] = useState(false);
   const [techPicker, setTechPicker] = useState('');
+  const [imageInput, setImageInput] = useState('');
+  const [images, setImages] = useState([]);
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
   const isReady = form.type === 'READY_MADE';
+
+  const addImage = () => {
+    const url = imageInput.trim();
+    if (!url) return;
+    setImages(prev => prev.includes(url) ? prev : [...prev, url]);
+    setImageInput('');
+  };
 
   const addTech = () => {
     if (!techPicker) return;
@@ -63,6 +72,7 @@ export default function PostProject() {
         category:    form.category,
         type:        form.type,
         techStack:   form.techStack,
+        ...(images.length > 0            && { images }),
         ...(form.githubLink    && { githubLink:    form.githubLink    }),
         ...(form.demoLink      && { demoLink:      form.demoLink      }),
         ...(form.downloadUrl   && { downloadUrl:   form.downloadUrl   }),
@@ -195,6 +205,42 @@ export default function PostProject() {
                 <p className="text-xs text-slate-400">No tech tags selected yet.</p>
               )}
             </div>
+          </div>
+
+          {/* Public preview links */}
+          <div>
+            <p className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <Image className="w-4 h-4 text-slate-400"/> Project Images
+              <span className="font-normal text-slate-400 text-xs">(screenshot/preview URLs — optional)</span>
+            </p>
+            <div className="flex gap-2">
+              <input
+                type="url"
+                value={imageInput}
+                onChange={e => setImageInput(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addImage())}
+                placeholder="https://i.imgur.com/screenshot.png"
+                className="flex-1 px-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all shadow-sm"
+              />
+              <button type="button" onClick={addImage}
+                disabled={!imageInput.trim()}
+                className="px-4 py-3 rounded-xl border border-purple-300 bg-purple-50 text-purple-700 text-sm font-semibold hover:bg-purple-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                Add
+              </button>
+            </div>
+            {images.length > 0 && (
+              <div className="mt-3 grid grid-cols-3 gap-3">
+                {images.map((url, i) => (
+                  <div key={i} className="relative group rounded-xl overflow-hidden border border-slate-200 aspect-video">
+                    <img src={url} alt={`preview-${i}`} className="w-full h-full object-cover" onError={e => { e.target.style.display='none'; }}/>
+                    <button type="button" onClick={() => setImages(prev => prev.filter((_, idx) => idx !== i))}
+                      className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                      <X className="w-3 h-3"/>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Public preview links */}

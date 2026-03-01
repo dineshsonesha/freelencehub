@@ -49,27 +49,31 @@ class MarketplaceController {
   // ── ADMIN: deliver ready-made assets ─────────────────────────────────────
   async adminDeliverReadyMade(req, res) {
     try {
-      const { downloadUrl, repoInviteUrl } = req.body;
+      const { downloadUrl, repoInviteUrl, fileChecksum, reason } = req.body;
       const io = req.app.get('io');
       const purchase = await marketplaceService.adminDeliverReadyMade(
-        req.params.id, { downloadUrl, repoInviteUrl }, io
+        req.params.id,
+        { downloadUrl, repoInviteUrl, fileChecksum, reason },
+        req.user.userId,
+        io
       );
       res.json({ success: true, data: purchase });
     } catch (e) {
-      res.status(400).json({ success: false, error: e.message });
+      res.status(e.statusCode || 400).json({ success: false, error: e.message });
     }
   }
 
   // ── ADMIN: release payment ────────────────────────────────────────────────
   async adminReleasePurchasePayment(req, res) {
     try {
+      const { reason } = req.body;
       const io = req.app.get('io');
       const result = await marketplaceService.adminReleasePurchasePayment(
-        req.params.id, io
+        req.params.id, req.user.userId, reason, io
       );
       res.json({ success: true, data: result });
     } catch (e) {
-      res.status(400).json({ success: false, error: e.message });
+      res.status(e.statusCode || 400).json({ success: false, error: e.message });
     }
   }
 }

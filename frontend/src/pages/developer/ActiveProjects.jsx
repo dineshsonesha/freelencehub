@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { tasksApi } from '../../lib/api';
-import { FolderOpen, DollarSign, User, Clock, Briefcase, MessageSquare, CheckCircle, Loader2 } from 'lucide-react';
+import { tasksApi, disputesApi } from '../../lib/api';
+import { FolderOpen, DollarSign, User, Clock, Briefcase, MessageSquare, CheckCircle, Loader2, AlertTriangle } from 'lucide-react';
 import { Skeleton } from '../../components/ui/skeleton';
 import { EmptyState } from '../../components/ui/empty-state';
 import { useNavigate } from 'react-router-dom';
@@ -11,18 +11,23 @@ const STATUS = {
   SUBMITTED:'bg-purple-100 text-purple-700 border-purple-200',
   PAYMENT_HELD:'bg-amber-100 text-amber-700 border-amber-200', 
   COMPLETED:'bg-emerald-100 text-emerald-700 border-emerald-200',
+  DISPUTED:'bg-rose-100 text-rose-700 border-rose-200',
+  REFUNDED:'bg-slate-100 text-slate-500 border-slate-200',
 };
 const STATUS_LABEL = {
   PAYMENT_HELD: 'Paid • Ready to Start',
   IN_PROGRESS:  'In Progress',
   SUBMITTED:    'Submitted for Review',
   COMPLETED:    'Completed',
+  DISPUTED:     'Disputed',
+  REFUNDED:     'Refunded',
 };
 
 export default function ActiveProjects() {
   const [tasks, setTasks]         = useState([]);
   const [loading, setLoading]     = useState(true);
   const [submittingId, setSubmittingId] = useState(null);
+  const [actionId, setActionId]   = useState(null);
   const navigate = useNavigate();
 
   const load = () => tasksApi.getMyAssigned().then(r=>setTasks(r.data||[])).catch(console.error).finally(()=>setLoading(false));
@@ -31,7 +36,7 @@ export default function ActiveProjects() {
   const submitWork = async (taskId) => {
     const confirm = await Swal.fire({
       icon: 'question', title: 'Submit Work for Review?',
-      html: 'The client will be notified to review and approve your submission. Once approved, payment is released to you.',
+      html: 'The client will be notified to review your submission. An admin will then verify and release the payment to your wallet.',
       confirmButtonText: 'Submit Work', showCancelButton: true, confirmButtonColor: '#7c3aed',
     });
     if (!confirm.isConfirmed) return;
@@ -44,6 +49,27 @@ export default function ActiveProjects() {
       Swal.fire({ icon: 'error', title: 'Submission Failed', text: e.message });
     }
     setSubmittingId(null);
+  };
+
+  const raiseDispute = async (task) => {
+    const confirm = await Swal.fire({
+      icon: 'warning',
+      title: 'Raise a Dispute?',
+      html: `<p class="text-sm text-slate-600">Raising a dispute will escalate task <b>${task.title.slice(0,50)}</b> to an admin for review. Use this only if you cannot resolve the issue directly.</p>`,
+      confirmButtonText: 'Raise Dispute',
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+    });
+    if (!confirm.isConfirmed) return;
+    setActionId(task._id);
+    try {
+      await disputesApi.raise(task._id);
+      await load();
+      Swal.fire({ icon: 'info', title: 'Dispute Raised', text: 'Admin has been notified and will review the case.', timer: 3000, showConfirmButton: false, toast: true, position: 'top-end' });
+    } catch (e) {
+      Swal.fire({ icon: 'error', title: 'Failed', text: e.message });
+    }
+    setActionId(null);
   };
 
   return (
@@ -131,6 +157,14 @@ export default function ActiveProjects() {
                         className="flex items-center gap-1 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60">
                         {submittingId === task._id ? <Loader2 className="w-3.5 h-3.5 animate-spin"/> : <CheckCircle className="w-3.5 h-3.5"/>}
                         Submit Work
+                      </button>
+                    )}
+                    {/* Raise Dispute — only when IN_PROGRESS */}
+                    {task.status === 'IN_PROGRESS' && (
+                      <button onClick={() => raiseDispute(task)} disabled={actionId === task._id}
+                        className="flex items-center gap-1 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-lg transition-colors disabled:opacity-60">
+                        {actionId === task._id ? <Loader2 className="w-3.5 h-3.5 animate-spin"/> : <AlertTriangle className="w-3.5 h-3.5"/>}
+                        Dispute
                       </button>
                     )}
                   </div>

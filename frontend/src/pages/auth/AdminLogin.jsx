@@ -31,7 +31,7 @@ export default function AdminLogin() {
         timerProgressBar: true,
       });
 
-      navigate('/admin', { replace: true });
+      navigate('/dashboard/admin', { replace: true });
     } catch (err) { 
       Swal.fire({
         icon: 'error',

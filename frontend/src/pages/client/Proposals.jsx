@@ -1,10 +1,27 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { proposalsApi, tasksApi, walletApi } from '../../lib/api';
-import { CheckCircle, XCircle, Loader2, User, DollarSign, Clock, ChevronLeft, FileText, MessageSquare, CreditCard, CircleDot } from 'lucide-react';
+import { CheckCircle, XCircle, Loader2, User, DollarSign, Clock, ChevronLeft, FileText, MessageSquare, CreditCard, CircleDot, Zap, ShieldCheck } from 'lucide-react';
 import { Skeleton } from '../../components/ui/skeleton';
 import { EmptyState } from '../../components/ui/empty-state';
 import Swal from 'sweetalert2';
+
+const loadRazorpayScript = () =>
+  new Promise(resolve => {
+    if (window.Razorpay) return resolve(true);
+    const s = document.createElement('script');
+    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    s.onload  = () => resolve(true);
+    s.onerror = () => resolve(false);
+    document.body.appendChild(s);
+  });
+
+const RazorpayLogo = ({ size = 16 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+    <rect width="32" height="32" rx="6" fill="#072654"/>
+    <path d="M8 24L13.5 8H20.5C23.5 8 25 9.8 24.2 12.5L22.5 18C21.9 20 20.2 21.5 18 21.5H14L12 24H8ZM14.5 18.5H17.5C18.5 18.5 19.3 17.9 19.6 17L21.2 12C21.5 11 21 10.5 20 10.5H17L14.5 18.5Z" fill="white"/>
+  </svg>
+);
 
 // Workflow steps shown below task header
 const STEPS = [
@@ -65,38 +82,103 @@ export default function Proposals() {
       const balance    = walletData?.data?.balance ?? 0;
       const bidAmount  = task?.acceptedBidAmount ?? task?.budget ?? 0;
 
-      if (balance < bidAmount) {
-        const res = await Swal.fire({
-          icon: 'warning',
-          title: 'Insufficient Balance',
-          html: `Your wallet has <b>₹${balance.toLocaleString()}</b> but this project costs <b>₹${bidAmount.toLocaleString()}</b>.<br><br>Add funds to your wallet to continue.`,
-          confirmButtonText: 'Add Funds to Wallet',
+      /* ── Sufficient wallet balance → confirm and pay ─────────────────── */
+      if (balance >= bidAmount) {
+        const confirm = await Swal.fire({
+          icon: 'question',
+          title: 'Fund Project Escrow',
+          html: `
+            <p>Pay <strong>₹${bidAmount.toLocaleString()}</strong> from your wallet to start this project?</p>
+            <p class="text-sm text-slate-500 mt-2">The payment is held securely by the admin and released to the developer only after <strong>you approve</strong> the completed work. A 10% platform fee is deducted on release.</p>
+            <div class="mt-3 flex items-center justify-center gap-1.5 text-xs text-emerald-600">
+              <svg width="14" height="14" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="6" fill="#059669"/><path d="M8 22l6-13h5c2.5 0 3.8 1.5 3.2 3.8L20.8 17c-.5 1.7-1.9 3-3.8 3H13l-1.7 2H8zm5.5-4.5h2.5c.8 0 1.5-.5 1.7-1.2l1.4-4.2c.2-.8-.2-1.1-1-1.1h-2.3l-2.3 6.5z" fill="white"/></svg>
+              Wallet balance: ₹${balance.toLocaleString()}
+            </div>
+          `,
+          confirmButtonText: 'Yes, Pay from Wallet',
           showCancelButton: true,
           confirmButtonColor: '#059669',
         });
-        if (res.isConfirmed) navigate('/client/wallet');
+        if (!confirm.isConfirmed) { setPayingId(null); return; }
+        await walletApi.holdEscrow(proposalTaskId);
+        await reload();
+        Swal.fire({
+          icon: 'success', title: 'Payment Sent!',
+          html: `<p>₹${bidAmount.toLocaleString()} is now held securely by the admin.</p><p class="text-sm text-slate-500 mt-1">The developer can now start working. You can chat with them below.</p>`,
+          confirmButtonText: 'Open Chat', confirmButtonColor: '#059669',
+          showCancelButton: true, cancelButtonText: 'Later',
+        }).then(r => { if (r.isConfirmed) navigate(`/client/messages/task/${proposalTaskId}`); });
         return;
       }
 
-      const confirm = await Swal.fire({
-        icon: 'question',
-        title: 'Pay for Project',
-        html: `<p>Pay <strong>₹${bidAmount.toLocaleString()}</strong> to start this project?</p>
-               <p class="text-sm text-slate-500 mt-2">The payment is held by the admin and released to the developer only after you approve the completed work. A 10% platform fee is deducted on release.</p>`,
-        confirmButtonText: 'Yes, Pay Now',
+      /* ── Insufficient balance → offer Razorpay inline payment ─────────── */
+      const shortfall = bidAmount - balance;
+      const choice = await Swal.fire({
+        icon: 'warning',
+        title: 'Insufficient Wallet Balance',
+        html: `
+          <p>Your wallet has <strong>₹${balance.toLocaleString()}</strong> but this project costs <strong>₹${bidAmount.toLocaleString()}</strong>.</p>
+          <p class="text-sm text-slate-500 mt-1">You need ₹${shortfall.toLocaleString()} more. Pay the full amount directly via Razorpay.</p>
+        `,
+        confirmButtonText: '⚡ Pay ₹' + bidAmount.toLocaleString() + ' via Razorpay',
+        showDenyButton: true,
+        denyButtonText: 'Top-up Wallet Instead',
         showCancelButton: true,
-        confirmButtonColor: '#059669',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#4f46e5',
+        denyButtonColor: '#059669',
       });
-      if (!confirm.isConfirmed) return;
 
-      await walletApi.holdEscrow(proposalTaskId);
-      await reload();
-      Swal.fire({ icon: 'success', title: 'Payment Sent!',
-        html: `<p>₹${bidAmount.toLocaleString()} is now held by the admin securely.</p><p class="text-sm text-slate-500 mt-1">The developer can now start working and you can chat.</p>`,
-        confirmButtonText: 'Open Chat', confirmButtonColor: '#059669', showCancelButton: true, cancelButtonText: 'Later',
+      if (choice.isDenied) { navigate('/client/wallet'); setPayingId(null); return; }
+      if (!choice.isConfirmed) { setPayingId(null); return; }
+
+      /* ── Open Razorpay for the full bid amount ─────────────────────────── */
+      const loaded = await loadRazorpayScript();
+      if (!loaded) throw new Error('Failed to load Razorpay SDK. Check your internet connection.');
+
+      const { data: order } = await walletApi.createOrder(bidAmount);
+
+      await new Promise((resolve, reject) => {
+        const rzp = new window.Razorpay({
+          key:         order.keyId,
+          amount:      order.amount,
+          currency:    order.currency,
+          order_id:    order.orderId,
+          name:        'FreelancePortal',
+          description: `Fund escrow for: ${task?.title || 'Project'}`,
+          image:       'https://i.imgur.com/n5tjHFD.png',
+          theme:       { color: '#4f46e5' },
+          handler: async (response) => {
+            try {
+              /* 1. Verify + credit wallet */
+              await walletApi.verifyPayment({
+                razorpay_order_id:   response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature:  response.razorpay_signature,
+                amount:              order.amount,
+              });
+              /* 2. Immediately hold escrow */
+              await walletApi.holdEscrow(proposalTaskId);
+              await reload();
+              resolve();
+            } catch (err) { reject(err); }
+          },
+          modal: { ondismiss: () => reject(new Error('Payment cancelled')) },
+        });
+        rzp.open();
+      });
+
+      Swal.fire({
+        icon: 'success', title: 'Payment Successful!',
+        html: `<p>₹${bidAmount.toLocaleString()} paid via Razorpay and held securely in escrow.</p><p class="text-sm text-slate-500 mt-1">The developer can now start working. Chat with them below.</p>`,
+        confirmButtonText: 'Open Chat', confirmButtonColor: '#059669',
+        showCancelButton: true, cancelButtonText: 'Later',
       }).then(r => { if (r.isConfirmed) navigate(`/client/messages/task/${proposalTaskId}`); });
+
     } catch (e) {
-      Swal.fire({ icon: 'error', title: 'Payment Failed', text: e.message, confirmButtonColor: '#059669' });
+      if (e.message !== 'Payment cancelled') {
+        Swal.fire({ icon: 'error', title: 'Payment Failed', text: e.message, confirmButtonColor: '#059669' });
+      }
     } finally { setPayingId(null); }
   };
 
@@ -258,11 +340,17 @@ export default function Proposals() {
                   ) : (
                     <div className="flex flex-col gap-2 w-full md:w-auto">
                       {p.status === 'ACCEPTED' && task?.status === 'OPEN' && (
-                        <button onClick={() => holdEscrow(taskId)} disabled={payingId === taskId}
-                          className="flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition-all shadow-sm disabled:opacity-60">
-                          {payingId === taskId ? <Loader2 className="w-4 h-4 animate-spin"/> : <CreditCard className="w-4 h-4"/>}
-                          Pay for Project
-                        </button>
+                        <div className="flex flex-col gap-1.5">
+                          <button onClick={() => holdEscrow(taskId)} disabled={payingId === taskId}
+                            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-all shadow-sm disabled:opacity-60">
+                            {payingId === taskId
+                              ? <Loader2 className="w-4 h-4 animate-spin"/>
+                              : <><Zap className="w-4 h-4"/> Fund Escrow</>}
+                          </button>
+                          <p className="flex items-center justify-center gap-1 text-[10px] text-slate-400">
+                            <ShieldCheck className="w-3 h-3 text-emerald-500"/> Razorpay secured
+                          </p>
+                        </div>
                       )}
                       {p.status === 'ACCEPTED' && task?.status !== 'OPEN' && (
                         <button onClick={() => navigate(`/client/messages/task/${taskId}`)}

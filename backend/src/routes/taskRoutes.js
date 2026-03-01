@@ -15,7 +15,8 @@ router.get('/my-assigned', taskController.getMyAssignedTasks);
 router.get('/:id', taskController.getTaskById);
 router.put('/:id/status',  taskController.updateTaskStatus);
 router.put('/:id/assign',  taskController.assignDeveloper);
-router.put('/:id/submit',  roleCheck('DEVELOPER'), taskController.submitTask);
-router.delete('/:id',      taskController.deleteTask);
+router.put('/:id/submit',   roleCheck('DEVELOPER'), taskController.submitTask);
+router.post('/:id/dispute', taskController.raiseDispute);
+router.delete('/:id',       taskController.deleteTask);
 
 module.exports = router;

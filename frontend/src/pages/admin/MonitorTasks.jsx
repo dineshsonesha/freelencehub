@@ -1,17 +1,27 @@
 import { useEffect, useState } from 'react';
-import { tasksApi, walletApi } from '../../lib/api';
-import { Search, Briefcase, DollarSign, Loader2 } from 'lucide-react';
+import { tasksApi, walletApi, disputesApi } from '../../lib/api';
+import { Search, Briefcase, DollarSign, Loader2, AlertTriangle, Scale } from 'lucide-react';
 import Swal from 'sweetalert2';
 
 const STATUS_COLOR = {
-  OPEN:'bg-blue-100 text-blue-700', PAYMENT_HELD:'bg-amber-100 text-amber-700',
-  IN_PROGRESS:'bg-indigo-100 text-indigo-700', SUBMITTED:'bg-purple-100 text-purple-700',
-  COMPLETED:'bg-green-100 text-green-700', CANCELLED:'bg-red-100 text-red-700',
+  OPEN:         'bg-blue-100 text-blue-700',
+  PAYMENT_HELD: 'bg-amber-100 text-amber-700',
+  IN_PROGRESS:  'bg-indigo-100 text-indigo-700',
+  SUBMITTED:    'bg-purple-100 text-purple-700',
+  COMPLETED:    'bg-green-100 text-green-700',
+  CANCELLED:    'bg-red-100 text-red-700',
+  DISPUTED:     'bg-rose-100 text-rose-700',
+  REFUNDED:     'bg-slate-100 text-slate-600',
 };
 const STATUS_LABEL = {
-  OPEN: 'Open', PAYMENT_HELD: 'Paid • In Progress',
-  IN_PROGRESS: 'In Progress', SUBMITTED: 'Awaiting Approval',
-  COMPLETED: 'Completed', CANCELLED: 'Cancelled',
+  OPEN:         'Open',
+  PAYMENT_HELD: 'Paid • In Progress',
+  IN_PROGRESS:  'In Progress',
+  SUBMITTED:    'Awaiting Approval',
+  COMPLETED:    'Completed',
+  CANCELLED:    'Cancelled',
+  DISPUTED:     'Disputed',
+  REFUNDED:     'Refunded',
 };
 
 export default function MonitorTasks() {
@@ -19,30 +29,99 @@ export default function MonitorTasks() {
   const [loading, setLoading]     = useState(true);
   const [search, setSearch]       = useState('');
   const [filter, setFilter]       = useState('ALL');
-  const [releasingId, setReleasingId] = useState(null);
+  const [actionId, setActionId]   = useState(null);
 
-  const load = () => tasksApi.getAll().then(r=>setTasks(r.data||[])).catch(console.error).finally(()=>setLoading(false));
+  const load = () =>
+    tasksApi.getAll().then(r => setTasks(r.data || [])).catch(console.error).finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
 
   const adminRelease = async (task) => {
     const bid = task.acceptedBidAmount || task.budget;
     const fee = Math.round(bid * 0.1);
     const pay = bid - fee;
-    const confirm = await Swal.fire({
-      icon: 'question', title: 'Release Payment to Developer?',
-      html: `<b>₹${bid?.toLocaleString()}</b> held in escrow.<br>Platform fee (10%): <b>₹${fee?.toLocaleString()}</b><br>Developer receives: <b>₹${pay?.toLocaleString()}</b>`,
-      confirmButtonText: 'Release Payment', showCancelButton: true, confirmButtonColor: '#059669',
+    const { value } = await Swal.fire({
+      icon: 'question',
+      title: 'Release Payment to Developer?',
+      html: `
+        <p class="text-sm text-slate-600 mb-3">
+          <b>₹${bid?.toLocaleString()}</b> held in escrow.<br/>
+          Platform fee (10%): <b>₹${fee?.toLocaleString()}</b><br/>
+          Developer receives: <b>₹${pay?.toLocaleString()}</b>
+        </p>
+        <label class="block text-left text-xs font-semibold text-slate-500 mb-1">Reason for release <span class="text-red-500">*</span></label>
+        <textarea id="swal-reason" class="swal2-textarea !mt-0 w-full text-sm" rows="2"
+          placeholder="e.g. Work verified and approved by admin"></textarea>`,
+      confirmButtonText: 'Release Payment',
+      showCancelButton: true,
+      confirmButtonColor: '#059669',
+      preConfirm: () => {
+        const reason = document.getElementById('swal-reason')?.value?.trim();
+        if (!reason || reason.length < 5) {
+          Swal.showValidationMessage('Please provide a reason (min 5 characters)');
+          return false;
+        }
+        return reason;
+      },
     });
-    if (!confirm.isConfirmed) return;
-    setReleasingId(task._id);
+    if (!value) return;
+    setActionId(task._id);
     try {
-      await walletApi.adminReleaseEscrow(task._id);
+      await walletApi.adminReleaseEscrow(task._id, value);
       await load();
       Swal.fire({ icon: 'success', title: 'Payment Released!', text: `₹${pay?.toLocaleString()} sent to developer.`, timer: 2500, showConfirmButton: false, toast: true, position: 'top-end' });
     } catch (e) {
       Swal.fire({ icon: 'error', title: 'Release Failed', text: e.message });
     }
-    setReleasingId(null);
+    setActionId(null);
+  };
+
+  const adminResolveDispute = async (task) => {
+    const bid = task.acceptedBidAmount || task.budget;
+    const { value } = await Swal.fire({
+      title: 'Resolve Dispute',
+      html: `
+        <p class="text-sm text-slate-500 mb-3">Escrow: <b>₹${bid?.toLocaleString()}</b></p>
+        <label class="block text-left text-xs font-semibold text-slate-500 mb-1">Resolution Type <span class="text-red-500">*</span></label>
+        <select id="swal-res-type" class="swal2-select !mt-0 w-full text-sm">
+          <option value="">— select —</option>
+          <option value="REFUND_CLIENT">Refund Client (full refund, no platform cut)</option>
+          <option value="RELEASE_DEVELOPER">Release to Developer (standard 10% fee)</option>
+          <option value="SPLIT">Split (specify developer %, 10% platform fee applies)</option>
+        </select>
+        <div id="swal-split-wrap" class="hidden mt-2">
+          <label class="block text-left text-xs font-semibold text-slate-500 mb-1">Developer Share % (of amount after 10% fee)</label>
+          <input id="swal-split-pct" class="swal2-input !mt-0 w-full" type="number" min="0" max="100" value="50" placeholder="50"/>
+        </div>
+        <label class="block text-left text-xs font-semibold text-slate-500 mt-3 mb-1">Admin Reason <span class="text-red-500">*</span></label>
+        <textarea id="swal-reason" class="swal2-textarea !mt-0 w-full text-sm" rows="2"
+          placeholder="Explain how the dispute was resolved…"></textarea>`,
+      confirmButtonText: 'Resolve Dispute',
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+      didOpen: () => {
+        document.getElementById('swal-res-type').addEventListener('change', (e) => {
+          document.getElementById('swal-split-wrap').classList.toggle('hidden', e.target.value !== 'SPLIT');
+        });
+      },
+      preConfirm: () => {
+        const resolutionType = document.getElementById('swal-res-type')?.value;
+        const reason         = document.getElementById('swal-reason')?.value?.trim();
+        const splitPercent   = Number(document.getElementById('swal-split-pct')?.value || 50);
+        if (!resolutionType) { Swal.showValidationMessage('Select a resolution type'); return false; }
+        if (!reason || reason.length < 5) { Swal.showValidationMessage('Reason must be at least 5 characters'); return false; }
+        return { resolutionType, reason, splitPercent };
+      },
+    });
+    if (!value) return;
+    setActionId(task._id);
+    try {
+      await disputesApi.resolve(task._id, value);
+      await load();
+      Swal.fire({ icon: 'success', title: 'Dispute Resolved!', text: `Resolution: ${value.resolutionType}`, timer: 2500, showConfirmButton: false, toast: true, position: 'top-end' });
+    } catch (e) {
+      Swal.fire({ icon: 'error', title: 'Resolution Failed', text: e.message });
+    }
+    setActionId(null);
   };
 
   const filtered = tasks.filter(t =>
@@ -62,7 +141,7 @@ export default function MonitorTasks() {
             className="w-full pl-9 pr-3 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"/>
         </div>
         <div className="flex gap-2 flex-wrap">
-          {['ALL','OPEN','PAYMENT_HELD','IN_PROGRESS','SUBMITTED','COMPLETED','CANCELLED'].map(s=>(
+          {['ALL','OPEN','PAYMENT_HELD','IN_PROGRESS','SUBMITTED','DISPUTED','COMPLETED','CANCELLED','REFUNDED'].map(s=>(
             <button key={s} onClick={()=>setFilter(s)}
               className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors ${filter===s?'bg-blue-600 text-white':'bg-white border border-slate-300 text-slate-600 hover:bg-slate-50'}`}>
               {s.replace(/_/g,' ')}
@@ -87,29 +166,41 @@ export default function MonitorTasks() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filtered.map(t => (
-                  <tr key={t._id} className="hover:bg-slate-50">
-                    <td className="px-6 py-3 font-medium text-slate-800 max-w-xs truncate">{t.title}</td>
-                    <td className="px-6 py-3 text-slate-500">{t.clientId?.name || '—'}</td>
-                    <td className="px-6 py-3 text-slate-500">{t.developerId?.name || '—'}</td>
-                    <td className="px-6 py-3 text-emerald-600 font-semibold">₹{(t.acceptedBidAmount || t.budget)?.toLocaleString()}</td>
-                    <td className="px-6 py-3">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${STATUS_COLOR[t.status]||'bg-slate-100 text-slate-600'}`}>
-                        {STATUS_LABEL[t.status] || t.status?.replace(/_/g,' ')}
-                      </span>
-                    </td>
-                    <td className="px-6 py-3 text-slate-500 max-w-xs truncate">{t.techSkills?.join(', ') || '—'}</td>
-                    <td className="px-6 py-3">
-                      {t.status === 'SUBMITTED' && (
-                        <button onClick={() => adminRelease(t)} disabled={releasingId === t._id}
-                          className="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 whitespace-nowrap">
-                          {releasingId === t._id ? <Loader2 className="w-3.5 h-3.5 animate-spin"/> : <DollarSign className="w-3.5 h-3.5"/>}
-                          Release Payment
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {filtered.map(t => {
+                  const busy = actionId === t._id;
+                  return (
+                    <tr key={t._id} className="hover:bg-slate-50">
+                      <td className="px-6 py-3 font-medium text-slate-800 max-w-xs truncate">{t.title}</td>
+                      <td className="px-6 py-3 text-slate-500">{t.clientId?.name || '—'}</td>
+                      <td className="px-6 py-3 text-slate-500">{t.developerId?.name || '—'}</td>
+                      <td className="px-6 py-3 text-emerald-600 font-semibold">₹{(t.acceptedBidAmount || t.budget)?.toLocaleString()}</td>
+                      <td className="px-6 py-3">
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${STATUS_COLOR[t.status]||'bg-slate-100 text-slate-600'}`}>
+                          {STATUS_LABEL[t.status] || t.status?.replace(/_/g,' ')}
+                        </span>
+                      </td>
+                      <td className="px-6 py-3 text-slate-500 max-w-xs truncate">{t.techSkills?.join(', ') || '—'}</td>
+                      <td className="px-6 py-3">
+                        <div className="flex flex-wrap gap-2">
+                          {t.status === 'SUBMITTED' && (
+                            <button onClick={() => adminRelease(t)} disabled={busy}
+                              className="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 whitespace-nowrap">
+                              {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin"/> : <DollarSign className="w-3.5 h-3.5"/>}
+                              Release Payment
+                            </button>
+                          )}
+                          {t.status === 'DISPUTED' && (
+                            <button onClick={() => adminResolveDispute(t)} disabled={busy}
+                              className="flex items-center gap-1 px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 whitespace-nowrap">
+                              {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin"/> : <Scale className="w-3.5 h-3.5"/>}
+                              Resolve Dispute
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

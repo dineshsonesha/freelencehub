@@ -5,6 +5,9 @@ import ProtectedRoute from './utils/ProtectedRoute';
 // Auth
 import AuthPage   from './pages/auth/AuthPage';
 import AdminLogin from './pages/auth/AdminLogin';
+import CompleteProfile from './pages/auth/CompleteProfile';
+import VerifyEmailPending from './pages/auth/VerifyEmailPending';
+import VerifyEmail from './pages/auth/VerifyEmail';
 
 // Layouts
 import ClientLayout    from './layouts/ClientLayout';
@@ -61,6 +64,7 @@ import TaskMessaging from './pages/TaskMessaging';
 
 // Shared
 import NotFound from './pages/NotFound';
+import PublicDeveloperProfile from './pages/developer/PublicDeveloperProfile';
 
 // Wallets
 import ClientWallet from './pages/client/Wallet';
@@ -71,12 +75,34 @@ import PurchaseDetail from './pages/client/PurchaseDetail';
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <AuthProvider>
         <Routes>
           {/* Public */}
           <Route path="/auth"        element={<AuthPage />} />
           <Route path="/admin/login" element={<AdminLogin />} />
+          {/* Email verification (public — token from email link) */}
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          {/* Email verification pending (auth required) */}
+          <Route
+            path="/verify-email-pending"
+            element={
+              <ProtectedRoute allowedRoles={['CLIENT', 'DEVELOPER']}>
+                <VerifyEmailPending />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/complete-profile"
+            element={
+              <ProtectedRoute allowedRoles={['CLIENT', 'DEVELOPER']}>
+                <CompleteProfile />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/dashboard/client" element={<Navigate to="/client" replace />} />
+          <Route path="/dashboard/freelancer" element={<Navigate to="/developer" replace />} />
+          <Route path="/dashboard/admin" element={<Navigate to="/admin" replace />} />
           <Route path="/"            element={<Navigate to="/auth" replace />} />
 
           {/* ── Client ──────────────────────────────────────────────────── */}
@@ -151,6 +177,7 @@ export default function App() {
             <Route path="settings"     element={<AdminSettings />} />
             <Route path="stats"        element={<AdminStats />} />
             <Route path="dispute"      element={<DisputeSummary />} />
+            <Route path="disputes"     element={<DisputeSummary />} />
           </Route>
 
           {/* ── Marketplace (client & developer) ────────────────────────── */}
@@ -164,6 +191,18 @@ export default function App() {
           >
             <Route index                     element={<Projects />} />
             <Route path="project/:projectId" element={<ProjectDetails />} />
+          </Route>
+
+          {/* ── Public Profiles ─────────────────────────────────────────── */}
+          <Route
+            path="/developer/:id"
+            element={
+              <ProtectedRoute allowedRoles={['CLIENT', 'DEVELOPER', 'ADMIN']}>
+                <RoleBasedLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<PublicDeveloperProfile />} />
           </Route>
 
           {/* 404 */}

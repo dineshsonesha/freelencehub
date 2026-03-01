@@ -17,6 +17,7 @@ const reviewRoutes      = require('./src/routes/reviewRoutes');
 const messageRoutes     = require('./src/routes/messageRoutes');
 const aiRoutes          = require('./src/routes/aiRoutes');
 const marketplaceRoutes = require('./src/routes/marketplaceRoutes');
+const disputeRoutes     = require('./src/routes/disputeRoutes');
 
 // Initialize Express app
 const app    = express();
@@ -113,6 +114,7 @@ app.get('/', (req, res) => {
 
 // ── API routes ─────────────────────────────────────────────────────────────
 app.use('/api/users',       userRoutes);
+app.use('/api/auth',        userRoutes);
 app.use('/api/tasks',       taskRoutes);
 app.use('/api/proposals',   proposalRoutes);
 app.use('/api/projects',    projectRoutes);
@@ -121,6 +123,7 @@ app.use('/api/reviews',     reviewRoutes);
 app.use('/api/messages',    messageRoutes);
 app.use('/api/ai',          aiRoutes);
 app.use('/api/marketplace', marketplaceRoutes);
+app.use('/api/disputes',    disputeRoutes);
 
 // ── 404 handler ────────────────────────────────────────────────────────────
 app.use((req, res) => {
@@ -132,6 +135,14 @@ app.use(errorHandler);
 
 // ── Start server ───────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 5000;
+server.on('error', (error) => {
+  if (error?.code === 'EADDRINUSE') {
+    console.error(`[Server] Port ${PORT} is already in use. Stop the existing process or change PORT in backend/.env.`);
+    process.exit(1);
+  }
+  throw error;
+});
+
 server.listen(PORT, () => {
   console.log(`[Server] FreelanceHub API running on port ${PORT}`);
   console.log(`[Server] Socket.io enabled`);

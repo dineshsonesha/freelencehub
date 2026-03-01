@@ -155,6 +155,20 @@ Required variables in `.env`:
 - `MONGODB_URI` - MongoDB connection string
 - `JWT_SECRET` - Secret key for JWT tokens
 - `NODE_ENV` - Environment (development/production)
+- `TWILIO_ACCOUNT_SID` - Twilio Account SID (for phone OTP)
+- `TWILIO_AUTH_TOKEN` - Twilio Auth Token
+- `TWILIO_VERIFY_SID` - Twilio Verify Service SID
+
+### Twilio Trial Note
+
+If you are using a Twilio **trial** account, OTP SMS can only be sent to verified destination numbers.
+If you get this error:
+
+`The phone number is unverified. Trial accounts cannot send messages to unverified numbers...`
+
+verify the destination number at:
+
+`https://twilio.com/user/account/phone-numbers/verified`
 
 ## Technologies
 

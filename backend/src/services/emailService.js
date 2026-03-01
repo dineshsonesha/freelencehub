@@ -43,6 +43,41 @@ class EmailService {
     return { sent: true };
   }
 
+  async sendVerificationEmail(email, { name, verificationUrl }) {
+    return this.sendMail({
+      to: email,
+      subject: 'Verify your WorkSphere email address',
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;">
+          <div style="text-align:center;margin-bottom:28px;">
+            <div style="display:inline-block;background:#4f46e5;border-radius:12px;padding:10px 18px;">
+              <span style="color:#fff;font-size:20px;font-weight:700;letter-spacing:0.5px;">WorkSphere</span>
+            </div>
+          </div>
+          <h2 style="color:#1e293b;font-size:22px;margin-bottom:8px;">Verify your email address</h2>
+          <p style="color:#475569;font-size:15px;line-height:1.6;margin-bottom:28px;">
+            Hi ${name || 'there'}, click the button below to verify your email and activate your account.
+            This link expires in <strong>24 hours</strong>.
+          </p>
+          <div style="text-align:center;margin-bottom:28px;">
+            <a href="${verificationUrl}"
+               style="display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;
+                      font-size:15px;font-weight:600;padding:13px 32px;border-radius:8px;">
+              Verify Email Address
+            </a>
+          </div>
+          <p style="color:#94a3b8;font-size:13px;">
+            If you didn&apos;t create a WorkSphere account, you can safely ignore this email.
+          </p>
+          <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;">
+          <p style="color:#cbd5e1;font-size:12px;text-align:center;">
+            Or copy this link: <a href="${verificationUrl}" style="color:#818cf8;">${verificationUrl}</a>
+          </p>
+        </div>
+      `,
+    });
+  }
+
   async sendWelcomeEmail(email, name) {
     return this.sendMail({
       to: email,

@@ -153,11 +153,13 @@ class ProjectController {
 
   async adminSetProjectApproval(req, res) {
     try {
-      const { status } = req.body;
-      const project = await projectService.adminSetProjectApproval(req.params.id, status);
+      const { status, reason } = req.body;
+      const project = await projectService.adminSetProjectApproval(
+        req.params.id, status, req.user.userId, reason
+      );
       res.status(200).json({ success: true, data: project });
     } catch (error) {
-      res.status(400).json({ success: false, error: error.message });
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
     }
   }
 }

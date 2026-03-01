@@ -52,6 +52,12 @@ const taskSchema = new mongoose.Schema({
     ref: 'Proposal',
     default: null
   },
+  // Escrow idempotency — set on hold, cleared on release/refund
+  escrowTransactionId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Transaction',
+    default: null
+  },
   // Marketplace purchase origin
   origin:          { type: String, enum: ['POSTED', 'PURCHASE'], default: 'POSTED' },
   sourceProjectId: { type: mongoose.Schema.Types.ObjectId, ref: 'Project',         default: null },

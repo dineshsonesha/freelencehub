@@ -19,16 +19,10 @@ class WalletController {
   async addFunds(req, res) {
     try {
       const { amount } = req.body;
-      const wallet = await walletService.addFunds(req.user.userId, amount);
-      res.status(200).json({
-        success: true,
-        data: wallet
-      });
+      const result = await walletService.addFunds(req.user.userId, amount);
+      res.status(200).json({ success: true, data: result });
     } catch (error) {
-      res.status(400).json({
-        success: false,
-        error: error.message
-      });
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
     }
   }
 
@@ -53,24 +47,26 @@ class WalletController {
       }
       res.status(200).json({ success: true, data: result });
     } catch (error) {
-      res.status(400).json({ success: false, error: error.message });
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
     }
   }
 
   async adminReleaseEscrow(req, res) {
     try {
-      const { taskId } = req.body;
-      const result = await walletService.adminReleaseEscrow(taskId);
+      const { taskId, reason } = req.body;
+      if (!reason || reason.trim().length < 5) {
+        return res.status(400).json({ success: false, error: 'A reason of at least 5 characters is required.' });
+      }
+      const result = await walletService.adminReleaseEscrow(taskId, req.user.userId, reason);
       const io = req.app.get('io');
       if (io) {
         io.to(`task:${taskId}`).emit('payment_released', {
-          taskId,
-          message: 'Admin has approved and released your payment. Project complete!',
+          taskId, message: 'Admin has approved and released your payment. Project complete!',
         });
       }
       res.status(200).json({ success: true, data: result });
     } catch (error) {
-      res.status(400).json({ success: false, error: error.message });
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
     }
   }
 
@@ -78,15 +74,9 @@ class WalletController {
     try {
       const { taskId } = req.body;
       const result = await walletService.refundEscrow(taskId, req.user.userId);
-      res.status(200).json({
-        success: true,
-        data: result
-      });
+      res.status(200).json({ success: true, data: result });
     } catch (error) {
-      res.status(400).json({
-        success: false,
-        error: error.message
-      });
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
     }
   }
 
@@ -94,15 +84,9 @@ class WalletController {
     try {
       const { projectId } = req.body;
       const result = await walletService.purchaseProject(projectId, req.user.userId);
-      res.status(200).json({
-        success: true,
-        data: result
-      });
+      res.status(200).json({ success: true, data: result });
     } catch (error) {
-      res.status(400).json({
-        success: false,
-        error: error.message
-      });
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
     }
   }
 
@@ -133,10 +117,10 @@ class WalletController {
   async withdrawFunds(req, res) {
     try {
       const { amount } = req.body;
-      const wallet = await walletService.withdrawFunds(req.user.userId, amount);
-      res.status(200).json({ success: true, data: wallet });
+      const result = await walletService.withdrawFunds(req.user.userId, amount);
+      res.status(200).json({ success: true, data: result });
     } catch (error) {
-      res.status(400).json({ success: false, error: error.message });
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
     }
   }
 
@@ -147,6 +131,7 @@ class WalletController {
       const data = await walletService.createRazorpayOrder(req.user.userId, Number(amount));
       res.status(200).json({ success: true, data });
     } catch (error) {
+      console.error('[Razorpay] createOrder error:', error.message);
       res.status(400).json({ success: false, error: error.message });
     }
   }
@@ -156,6 +141,7 @@ class WalletController {
       const result = await walletService.verifyAndCreditWallet(req.user.userId, req.body);
       res.status(200).json({ success: true, data: result });
     } catch (error) {
+      console.error('[Razorpay] verifyPayment error:', error.message);
       res.status(400).json({ success: false, error: error.message });
     }
   }
