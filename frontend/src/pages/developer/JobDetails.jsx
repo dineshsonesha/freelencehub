@@ -35,7 +35,7 @@ export default function JobDetails() {
           text: 'The client will review your proposal and get back to you.',
           confirmButtonColor: '#9333ea',
         }).then(() => {
-          navigate('/developer/proposals');
+          navigate('/developer/my-proposals');
         });
       }
     } catch (err) { 

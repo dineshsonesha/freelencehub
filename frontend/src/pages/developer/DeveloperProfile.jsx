@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { usersApi, reviewsApi } from '../../lib/api';
+import { usersApi } from '../../lib/api';
 import {
   Loader2, Save, Mail, Phone, MapPin, Camera, Edit3, X,
-  Github, Globe, Briefcase, Code2, CheckCircle2, Star, DollarSign,
+  Github, Globe, Briefcase, Code2, CheckCircle2, DollarSign,
   Calendar, Linkedin, Award, GraduationCap, Clock, TrendingUp, Target, Shield
 } from 'lucide-react';
 
@@ -11,7 +11,6 @@ export default function DeveloperProfile() {
   const { user, updateUser } = useAuth();
   const [profile, setProfile] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
-  const [ratingData, setRatingData] = useState(null);
   const [tabValue, setTabValue] = useState(0);
   
   // Edit states
@@ -55,16 +54,6 @@ export default function DeveloperProfile() {
         setAvailabilityValue(profileData.availability || 'Available');
         setSkillsText((profileData.skills || []).join(', '));
         setPicUrl(userData.profilePicture || '');
-        
-        // Try to fetch ratings, but don't fail if it errors
-        reviewsApi.getDevRating(user.id)
-          .then((ratingRes) => {
-            setRatingData(ratingRes?.data || null);
-          })
-          .catch((err) => {
-            console.log('No ratings yet:', err.message);
-            setRatingData(null);
-          });
       })
       .catch((err) => {
         console.error('Error fetching profile:', err);
@@ -171,8 +160,6 @@ export default function DeveloperProfile() {
     );
   }
 
-  const avgRating = ratingData ? Number(ratingData.averageRating || 0) : 0;
-  const totalReviews = ratingData ? Number(ratingData.totalReviews || 0) : 0;
   const memberSince = profile?.createdAt
     ? new Date(profile.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
     : 'N/A';
@@ -269,27 +256,6 @@ export default function DeveloperProfile() {
                 <Code2 className="w-3.5 h-3.5"/> Developer
               </span>
             </div>
-
-            {/* Rating */}
-            {avgRating > 0 && (
-              <div className="flex items-center justify-center gap-2 mb-4">
-                <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      className={`w-4 h-4 ${
-                        star <= Math.round(avgRating)
-                          ? 'fill-amber-400 text-amber-400'
-                          : 'fill-slate-200 text-slate-200'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <span className="text-sm font-semibold text-slate-600">
-                  {avgRating.toFixed(1)} ({totalReviews} reviews)
-                </span>
-              </div>
-            )}
 
             {/* Hourly Rate (Editable) */}
             <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl p-4 mb-4 border border-emerald-200">

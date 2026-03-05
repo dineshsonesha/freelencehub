@@ -58,10 +58,10 @@ const taskSchema = new mongoose.Schema({
     ref: 'Transaction',
     default: null
   },
-  // Marketplace purchase origin
-  origin:          { type: String, enum: ['POSTED', 'PURCHASE'], default: 'POSTED' },
-  sourceProjectId: { type: mongoose.Schema.Types.ObjectId, ref: 'Project',         default: null },
-  sourcePurchaseId:{ type: mongoose.Schema.Types.ObjectId, ref: 'ProjectPurchase',  default: null },
+  // Monitoring tracking
+  lastReportAt:     { type: Date, default: null },
+  inactivityFlagged:{ type: Boolean, default: false },
+  disputeReason:    { type: String, default: '' },
   createdAt: {
     type: Date,
     default: Date.now

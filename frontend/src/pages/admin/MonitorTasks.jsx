@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { tasksApi, walletApi, disputesApi } from '../../lib/api';
 import { Search, Briefcase, DollarSign, Loader2, AlertTriangle, Scale } from 'lucide-react';
 import Swal from 'sweetalert2';
@@ -25,6 +26,7 @@ const STATUS_LABEL = {
 };
 
 export default function MonitorTasks() {
+  const navigate                  = useNavigate();
   const [tasks, setTasks]         = useState([]);
   const [loading, setLoading]     = useState(true);
   const [search, setSearch]       = useState('');
@@ -182,6 +184,10 @@ export default function MonitorTasks() {
                       <td className="px-6 py-3 text-slate-500 max-w-xs truncate">{t.techSkills?.join(', ') || '—'}</td>
                       <td className="px-6 py-3">
                         <div className="flex flex-wrap gap-2">
+                          <button onClick={() => navigate(`/admin/tasks/${t._id}/arbitration`)}
+                            className="flex items-center gap-1 px-3 py-1.5 bg-slate-600 hover:bg-slate-700 text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap">
+                            View Detail
+                          </button>
                           {t.status === 'SUBMITTED' && (
                             <button onClick={() => adminRelease(t)} disabled={busy}
                               className="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 whitespace-nowrap">

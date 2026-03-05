@@ -168,6 +168,73 @@ class TaskController {
       });
     }
   }
+
+  // ── Progress Report Endpoints ──────────────────────────────────────────
+
+  /** POST /tasks/:id/reports — developer submits a progress report */
+  async submitProgressReport(req, res) {
+    try {
+      const report = await taskService.submitProgressReport(
+        req.params.id,
+        req.user.userId,
+        req.body,
+      );
+      const io = req.app.get('io');
+      if (io) {
+        io.to(`task:${req.params.id}`).emit('progress_report', {
+          taskId:   req.params.id,
+          reportId: report._id,
+          message:  'Developer submitted a new progress report.',
+        });
+      }
+      res.status(201).json({ success: true, data: report });
+    } catch (e) {
+      res.status(e.statusCode || 400).json({ success: false, error: e.message });
+    }
+  }
+
+  /** GET /tasks/:id/reports — client / developer / admin fetch reports */
+  async getProgressReports(req, res) {
+    try {
+      const reports = await taskService.getProgressReports(
+        req.params.id,
+        req.user.userId,
+        req.user.role,
+      );
+      res.json({ success: true, data: reports });
+    } catch (e) {
+      res.status(e.statusCode || 400).json({ success: false, error: e.message });
+    }
+  }
+
+  /** PATCH /tasks/:id/reports/:reportId — admin reviews or flags a report */
+  async updateReportStatus(req, res) {
+    try {
+      const report = await taskService.updateReportStatus(
+        req.params.id,
+        req.params.reportId,
+        req.user.userId,
+        req.body,
+      );
+      res.json({ success: true, data: report });
+    } catch (e) {
+      res.status(e.statusCode || 400).json({ success: false, error: e.message });
+    }
+  }
+
+  /** GET /tasks/:id/detail — full arbitration detail (task + reports + txns) */
+  async getTaskArbitrationDetail(req, res) {
+    try {
+      const detail = await taskService.getTaskArbitrationDetail(
+        req.params.id,
+        req.user.userId,
+        req.user.role,
+      );
+      res.json({ success: true, data: detail });
+    } catch (e) {
+      res.status(e.statusCode || 400).json({ success: false, error: e.message });
+    }
+  }
 }
 
 module.exports = new TaskController();

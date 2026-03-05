@@ -12,6 +12,13 @@ router.post('/', roleCheck('CLIENT'), taskController.createTask);
 router.get('/', taskController.getAllTasks);
 router.get('/my-tasks', taskController.getMyTasks);
 router.get('/my-assigned', taskController.getMyAssignedTasks);
+
+// Progress reports — must come before /:id to avoid route collision
+router.post('/:id/reports',                      roleCheck('DEVELOPER'),     taskController.submitProgressReport);
+router.get('/:id/reports',                                                    taskController.getProgressReports);
+router.patch('/:id/reports/:reportId',           roleCheck('ADMIN'),          taskController.updateReportStatus);
+router.get('/:id/detail',                                                     taskController.getTaskArbitrationDetail);
+
 router.get('/:id', taskController.getTaskById);
 router.put('/:id/status',  taskController.updateTaskStatus);
 router.put('/:id/assign',  taskController.assignDeveloper);

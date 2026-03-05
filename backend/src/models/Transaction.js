@@ -17,7 +17,7 @@ const transactionSchema = new mongoose.Schema({
   type: {
     type: String,
     enum: {
-      values: ['CREDIT', 'DEBIT', 'ESCROW_HOLD', 'ESCROW_RELEASE', 'DEBIT_ESCROW', 'CREDIT_DEVELOPER', 'CREDIT_PLATFORM', 'MARKETPLACE_SALE', 'MARKETPLACE_PAYOUT', 'COMMISSION', 'REFUND'],
+      values: ['CREDIT', 'DEBIT', 'ESCROW_HOLD', 'ESCROW_RELEASE', 'DEBIT_ESCROW', 'CREDIT_DEVELOPER', 'CREDIT_PLATFORM', 'COMMISSION', 'REFUND'],
       message: '{VALUE} is not a valid transaction type'
     },
     required: [true, 'Transaction type is required']

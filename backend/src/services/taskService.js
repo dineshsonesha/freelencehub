@@ -1,6 +1,8 @@
 const Task = require('../models/Task');
 const Proposal = require('../models/Proposal');
 const User = require('../models/User');
+const ProgressReport = require('../models/ProgressReport');
+const Transaction    = require('../models/Transaction');
 const { validateTags } = require('../constants/techTags');
 
 class TaskService {
@@ -163,9 +165,10 @@ class TaskService {
       throw err;
     }
 
-    // Strict status enforcement — only IN_PROGRESS is accepted
-    if (task.status !== 'IN_PROGRESS') {
-      const err = new Error(`raise-dispute requires task status IN_PROGRESS (current: ${task.status})`);
+    // Allow disputes for funded, active, or submitted tasks
+    const disputeAllowed = ['PAYMENT_HELD', 'IN_PROGRESS', 'SUBMITTED'];
+    if (!disputeAllowed.includes(task.status)) {
+      const err = new Error(`Cannot raise a dispute for a task in "${task.status}" status`);
       err.statusCode = 400;
       throw err;
     }
@@ -191,6 +194,127 @@ class TaskService {
 
     await Task.findByIdAndDelete(taskId);
     return { message: 'Task deleted successfully' };
+  }
+
+  // ── Progress Report Methods ──────────────────────────────────────────────
+
+  /**
+   * Developer submits a progress report.
+   * Allowed statuses: PAYMENT_HELD | IN_PROGRESS | SUBMITTED (re-report after review)
+   */
+  async submitProgressReport(taskId, developerId, { description, completionPercent, evidenceUrls = [] }) {
+    const task = await Task.findById(taskId);
+    if (!task) { const e = new Error('Task not found'); e.statusCode = 404; throw e; }
+
+    if (!task.developerId || task.developerId.toString() !== developerId.toString()) {
+      const e = new Error('Only the assigned developer can submit progress reports');
+      e.statusCode = 403; throw e;
+    }
+
+    const allowed = ['PAYMENT_HELD', 'IN_PROGRESS', 'SUBMITTED'];
+    if (!allowed.includes(task.status)) {
+      const e = new Error(`Progress reports can only be submitted when task is active (current: ${task.status})`);
+      e.statusCode = 400; throw e;
+    }
+
+    const pct = Math.min(100, Math.max(0, Number(completionPercent) || 0));
+    if (!description || description.trim().length < 10) {
+      const e = new Error('Description must be at least 10 characters'); e.statusCode = 400; throw e;
+    }
+
+    const report = await ProgressReport.create({
+      taskId,
+      developerId,
+      completionPercent: pct,
+      description:       description.trim(),
+      evidenceUrls:      Array.isArray(evidenceUrls) ? evidenceUrls.slice(0, 5) : [],
+      status:            'PENDING',
+      submittedAt:       new Date(),
+    });
+
+    // Track last report time for inactivity detection
+    task.lastReportAt     = new Date();
+    task.inactivityFlagged = false;
+    await task.save();
+
+    return report;
+  }
+
+  /**
+   * Fetch all progress reports for a task.
+   * Authorization: must be clientId, developerId, or ADMIN.
+   */
+  async getProgressReports(taskId, userId, role) {
+    const task = await Task.findById(taskId);
+    if (!task) { const e = new Error('Task not found'); e.statusCode = 404; throw e; }
+
+    const isAdmin = role === 'ADMIN';
+    const isClient    = task.clientId.toString() === userId.toString();
+    const isDeveloper = task.developerId && task.developerId.toString() === userId.toString();
+
+    if (!isAdmin && !isClient && !isDeveloper) {
+      const e = new Error('Access denied'); e.statusCode = 403; throw e;
+    }
+
+    const reports = await ProgressReport.find({ taskId })
+      .populate('developerId', 'name email')
+      .sort({ submittedAt: -1 });
+
+    return reports;
+  }
+
+  /**
+   * Admin flags or reviews a specific report.
+   * status must be: REVIEWED | FLAGGED
+   * Optionally stores adminNote.
+   */
+  async updateReportStatus(taskId, reportId, adminId, { status, adminNote }) {
+    const allowed = ['REVIEWED', 'FLAGGED'];
+    if (!allowed.includes(status)) {
+      const e = new Error(`Invalid report status. Allowed: ${allowed.join(', ')}`); e.statusCode = 400; throw e;
+    }
+
+    const report = await ProgressReport.findOne({ _id: reportId, taskId });
+    if (!report) { const e = new Error('Report not found'); e.statusCode = 404; throw e; }
+
+    report.status    = status;
+    report.adminNote = adminNote ? adminNote.trim() : report.adminNote;
+    await report.save();
+
+    // If flagged, mark the task as inactivity-flagged
+    if (status === 'FLAGGED') {
+      await Task.findByIdAndUpdate(taskId, { inactivityFlagged: true });
+    }
+
+    return report;
+  }
+
+  /**
+   * Full task detail for admin arbitration view.
+   * Returns task + reports + financial transactions + admin action logs.
+   */
+  async getTaskArbitrationDetail(taskId, userId, role) {
+    if (role !== 'ADMIN') {
+      const isClient    = (await Task.findById(taskId))?.clientId?.toString() === userId;
+      const isDeveloper = (await Task.findById(taskId))?.developerId?.toString() === userId;
+      if (!isClient && !isDeveloper) {
+        const e = new Error('Access denied'); e.statusCode = 403; throw e;
+      }
+    }
+
+    const task = await Task.findById(taskId)
+      .populate('clientId',    'name email')
+      .populate('developerId', 'name email');
+    if (!task) { const e = new Error('Task not found'); e.statusCode = 404; throw e; }
+
+    const reports = await ProgressReport.find({ taskId })
+      .populate('developerId', 'name email')
+      .sort({ submittedAt: 1 });  // chronological for timeline
+
+    const transactions = await Transaction.find({ referenceType: 'TASK', referenceId: taskId })
+      .sort({ createdAt: 1 });
+
+    return { task, reports, transactions };
   }
 }
 

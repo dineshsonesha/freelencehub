@@ -116,7 +116,7 @@ export default function ActiveProjects() {
       ) : (
         <div className="space-y-4">
           {tasks.map(task => (
-            <div key={task._id} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 group">
+            <div key={task._id} onClick={() => navigate(`/developer/active-projects/${task._id}`)} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 group cursor-pointer">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <h3 className="text-lg font-bold text-slate-900 group-hover:text-purple-600 transition-colors">
@@ -146,14 +146,14 @@ export default function ActiveProjects() {
                   <div className="flex items-center gap-2">
                     {/* Chat button — always show when escrow is held or later */}
                     {['PAYMENT_HELD','IN_PROGRESS','SUBMITTED'].includes(task.status) && (
-                      <button onClick={() => navigate(`/developer/messages/task/${task._id}`)}
+                      <button onClick={(e) => { e.stopPropagation(); navigate(`/developer/messages/task/${task._id}`); }}
                         className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded-lg transition-colors">
                         <MessageSquare className="w-3.5 h-3.5"/>Chat
                       </button>
                     )}
                     {/* Submit Work — escrow held or in progress */}
                     {['PAYMENT_HELD','IN_PROGRESS'].includes(task.status) && (
-                      <button onClick={() => submitWork(task._id)} disabled={submittingId === task._id}
+                      <button onClick={(e) => { e.stopPropagation(); submitWork(task._id); }} disabled={submittingId === task._id}
                         className="flex items-center gap-1 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60">
                         {submittingId === task._id ? <Loader2 className="w-3.5 h-3.5 animate-spin"/> : <CheckCircle className="w-3.5 h-3.5"/>}
                         Submit Work
@@ -161,7 +161,7 @@ export default function ActiveProjects() {
                     )}
                     {/* Raise Dispute — only when IN_PROGRESS */}
                     {task.status === 'IN_PROGRESS' && (
-                      <button onClick={() => raiseDispute(task)} disabled={actionId === task._id}
+                      <button onClick={(e) => { e.stopPropagation(); raiseDispute(task); }} disabled={actionId === task._id}
                         className="flex items-center gap-1 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-lg transition-colors disabled:opacity-60">
                         {actionId === task._id ? <Loader2 className="w-3.5 h-3.5 animate-spin"/> : <AlertTriangle className="w-3.5 h-3.5"/>}
                         Dispute

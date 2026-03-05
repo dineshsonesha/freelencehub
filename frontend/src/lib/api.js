@@ -69,6 +69,11 @@ export const tasksApi = {
   submit:       (id)     => api.put(`/tasks/${id}/submit`, {}),
   assign:       (id, developerId) => api.put(`/tasks/${id}/assign`, { developerId }),
   delete:       (id)     => api.delete(`/tasks/${id}`),
+  // Monitoring
+  getReports:   (id)     => api.get(`/tasks/${id}/reports`),
+  submitReport: (id, data) => api.post(`/tasks/${id}/reports`, data),
+  updateReport: (taskId, reportId, data) => api.patch(`/tasks/${taskId}/reports/${reportId}`, data),
+  getDetail:    (id)     => api.get(`/tasks/${id}/detail`),
 };
 
 // ── Proposals ─────────────────────────────────────────────────────────────
@@ -83,21 +88,6 @@ export const proposalsApi = {
   withdraw:      (id)     => api.delete(`/proposals/${id}`),
 };
 
-// ── Projects (Marketplace) ────────────────────────────────────────────────
-export const projectsApi = {
-  create:   (data) => api.post('/projects', data),
-  getAll:   (params) => {
-    const q = new URLSearchParams(params || {}).toString();
-    return request('GET', `/projects${q ? '?' + q : ''}`);
-  },
-  getById:  (id)   => api.get(`/projects/${id}`),
-  getMine:  ()     => api.get('/projects/my-projects'),
-  update:   (id, data) => api.put(`/projects/${id}`, data),
-  delete:   (id)   => api.delete(`/projects/${id}`),
-  adminGetAll: ()  => api.get('/projects/admin/all'),
-  adminSetApproval: (id, status, reason) => api.patch(`/projects/admin/${id}/approval`, { status, reason }),
-};
-
 // ── Wallet ───────────────────────────────────────────────────────────────
 export const walletApi = {
   get:                ()           => api.get('/wallet'),
@@ -105,7 +95,6 @@ export const walletApi = {
   holdEscrow:         (taskId)     => api.post('/wallet/hold-escrow', { taskId }),
   adminReleaseEscrow: (taskId, reason) => api.post('/wallet/admin-release-escrow', { taskId, reason }),
   refundEscrow:       (taskId)     => api.post('/wallet/refund-escrow', { taskId }),
-  purchaseProject:    (projectId)  => api.post('/wallet/purchase-project', { projectId }),
   withdraw:           (amount)     => api.post('/wallet/withdraw', { amount }),
   transactions:       ()           => api.get('/wallet/transactions'),
   getTransactions:    ()           => api.get('/wallet/transactions'),
@@ -113,18 +102,6 @@ export const walletApi = {
   // Razorpay
   createOrder:        (amount)     => api.post('/wallet/razorpay-order', { amount }),
   verifyPayment:      (data)       => api.post('/wallet/razorpay-verify', data),
-};
-
-// ── Reviews ───────────────────────────────────────────────────────────────
-export const reviewsApi = {
-  create:       (data)        => api.post('/reviews', data),
-  canReview:    (taskId)      => api.get(`/reviews/can-review/${taskId}`),
-  getByTask:    (taskId)      => api.get(`/reviews/task/${taskId}`),
-  getByDev:     (devId)       => api.get(`/reviews/developer/${devId}`),
-  getDevRating: (devId)       => api.get(`/reviews/developer/${devId}/rating`),
-  myReviews:    ()            => api.get('/reviews/my-reviews'),
-  adminGetAll:  ()            => api.get('/reviews/all'),
-  hide:         (id, hide)    => api.patch(`/reviews/${id}/hide`, { hide }),
 };
 
 // ── Messages ──────────────────────────────────────────────────────────────
@@ -137,32 +114,35 @@ export const messagesApi = {
   markAsRead: (id)          => api.patch(`/messages/${id}/read`, {}),
 };
 
-// ── AI Features ───────────────────────────────────────────────────────────
-export const aiApi = {
-  generateProposal:  (taskId, developerSkills = []) =>
-    api.post('/ai/generate-proposal', { taskId, developerSkills }),
-  recommendTasks:    (skills = [], preferredBudget, limit = 10) =>
-    api.post('/ai/recommend-tasks', { skills, preferredBudget, limit }),
-  summarizeDispute:  (taskId) =>
-    api.post('/ai/summarize-dispute', { taskId }),
-  improveTask:       (data) =>
-    api.post('/ai/improve-task', data),
-};
-
-// ── Marketplace Purchases ─────────────────────────────────────────────────
-export const purchasesApi = {
-  mine:           ()           => api.get('/marketplace/purchases/mine'),
-  getById:        (id)         => api.get(`/marketplace/purchases/${id}`),
-  confirmReceipt: (id)         => api.post(`/marketplace/purchases/${id}/confirm`, {}),
-  // Admin
-  adminGetAll:    ()           => api.get('/marketplace/admin/purchases'),
-  adminDeliver:   (id, data)   => api.post(`/marketplace/admin/purchases/${id}/deliver`, data),
-  adminRelease:   (id, reason) => api.post(`/marketplace/admin/purchases/${id}/release`, { reason }),
-};
-
 // ── Disputes ─────────────────────────────────────────────────────────────────
 export const disputesApi = {
   getAll:        ()                     => api.get('/disputes'),
-  raise:         (taskId)               => api.post(`/disputes/${taskId}/raise`, {}),
+  raise:         (taskId, body = {})    => api.post(`/disputes/${taskId}/raise`, body),
   resolve:       (taskId, data)         => api.post(`/disputes/${taskId}/resolve`, data),
+};
+
+// ── Monitoring (Production Monitoring Task System) ────────────────────────────
+export const monitoringApi = {
+  // All roles: full detail (task + reports + client responses + admin resolution)
+  getDetail:         (taskId)            => api.get(`/monitoring/${taskId}/detail`),
+
+  // Client: respond to a specific report
+  respondToReport:   (taskId, reportId, data) =>
+    api.post(`/monitoring/${taskId}/reports/${reportId}/respond`, data),
+
+  // All roles: list all client responses for a task
+  getResponses:      (taskId)            => api.get(`/monitoring/${taskId}/responses`),
+
+  // Admin: flag or review a specific report
+  reviewReport:      (taskId, reportId, data) =>
+    api.patch(`/monitoring/${taskId}/reports/${reportId}/review`, data),
+
+  // Admin: live calc preview (pure GET, no DB write)
+  calcPreview:       (taskId, pct)       => api.get(`/monitoring/${taskId}/calc?approvedPercent=${pct}`),
+
+  // Admin: save resolution preview (CALCULATED, not yet EXECUTED)
+  previewResolution: (taskId, data)      => api.post(`/monitoring/${taskId}/resolution/preview`, data),
+
+  // Admin: irreversibly execute resolution and settle escrow
+  executeResolution: (taskId, data)      => api.post(`/monitoring/${taskId}/resolution/execute`, data),
 };

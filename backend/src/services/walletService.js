@@ -3,8 +3,6 @@ const Razorpay = require('razorpay');
 const Wallet = require('../models/Wallet');
 const Transaction = require('../models/Transaction');
 const Task = require('../models/Task');
-const Project = require('../models/Project');
-const ProjectPurchase = require('../models/ProjectPurchase');
 const PlatformCommission = require('../models/PlatformCommission');
 const AdminActionLog = require('../models/AdminActionLog');
 const User = require('../models/User');
@@ -305,82 +303,6 @@ class WalletService {
 
     const wallet = await this.getWallet(clientId);
     return { wallet, transaction: refundTx, task };
-  }
-
-  async purchaseProject(projectId, buyerId) {
-    const project = await Project.findById(projectId);
-    if (!project)                    throw new Error('Project not found');
-    if (project.status !== 'ACTIVE') throw new Error('Project is not available for purchase');
-    if (project.ownerId.toString() === buyerId.toString())
-      throw new Error('Cannot purchase your own project');
-
-    // Idempotency guard — reject 409 if buyer already has a non-refunded purchase
-    const existing = await ProjectPurchase.findOne({
-      projectId,
-      buyerId,
-      status: { $nin: ['REFUNDED'] },
-    });
-    if (existing) {
-      const err = new Error('You have already purchased this project. Duplicate request rejected.');
-      err.statusCode = 409;
-      throw err;
-    }
-
-    const projectType = project.type || 'READY_MADE';
-
-    // Ledger debit — appends ESCROW_HOLD entry, never direct balance mutation
-    const escrowTx = await this._ledgerDebit(
-      buyerId, project.price, 'ESCROW_HOLD',
-      `Escrow held for project: ${project.title}`,
-      'PROJECT', projectId
-    );
-
-    // Create purchase record with escrowTransactionId
-    const purchaseBase = {
-      projectId,
-      buyerId,
-      developerId:        project.ownerId,
-      projectType,
-      amount:             project.price,
-      commission:         project.price * 0.10,
-      netAmount:          project.price * 0.90,
-      escrowTransactionId: escrowTx._id,
-    };
-
-    const purchase = await ProjectPurchase.create({
-      ...purchaseBase,
-      status: 'PENDING_FULFILLMENT',
-    });
-
-    // Update escrow tx reference to the purchase
-    await Transaction.findByIdAndUpdate(escrowTx._id, { referenceType: 'PURCHASE', referenceId: purchase._id });
-
-    const buyer = await User.findById(buyerId).select('email name');
-    if (buyer?.email) {
-      emailService.sendOrderConfirmationEmail(buyer.email, {
-        buyerName: buyer.name, projectTitle: project.title, amount: project.price,
-      }).catch(() => {});
-    }
-
-    if (projectType === 'CUSTOMIZABLE') {
-      const task = await require('../models/Task').create({
-        title: project.title, description: project.description,
-        clientId: buyerId, developerId: project.ownerId,
-        budget: project.price, acceptedBidAmount: project.price,
-        duration: 'Based on project requirements',
-        techSkills: project.techStack || [],
-        status: 'PAYMENT_HELD',
-        escrowTransactionId: escrowTx._id,
-        origin: 'PURCHASE', sourceProjectId: project._id, sourcePurchaseId: purchase._id,
-      });
-      await ProjectPurchase.findByIdAndUpdate(purchase._id, { taskId: task._id, status: 'TASK_CREATED' });
-      const buyerWallet = await this.getWallet(buyerId);
-      return { purchase: { ...purchase.toObject(), taskId: task._id, status: 'TASK_CREATED' }, task, buyerWallet };
-    } else {
-      await ProjectPurchase.findByIdAndUpdate(purchase._id, { status: 'PENDING_DELIVERY' });
-      const buyerWallet = await this.getWallet(buyerId);
-      return { purchase: { ...purchase.toObject(), status: 'PENDING_DELIVERY' }, buyerWallet };
-    }
   }
 
   async getTransactionHistory(userId) {

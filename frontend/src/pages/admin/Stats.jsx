@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { usersApi, tasksApi, proposalsApi, projectsApi, walletApi } from '../../lib/api';
-import { Users, Briefcase, FileText, Store, TrendingUp, CheckCircle, Clock, XCircle } from 'lucide-react';
+import { usersApi, tasksApi, proposalsApi, walletApi } from '../../lib/api';
+import { Users, Briefcase, FileText, TrendingUp, CheckCircle, Clock, XCircle } from 'lucide-react';
 import { Skeleton } from '../../components/ui/skeleton';
 
 export default function AdminStats() {
@@ -11,15 +11,13 @@ export default function AdminStats() {
       usersApi.getAll(),
       tasksApi.getAll(),
       proposalsApi.getAll(),
-      projectsApi.getAll(),
       walletApi.getAllTransactions(),
-    ]).then(([u, t, p, pr, tx]) => setD({
+    ]).then(([u, t, p, tx]) => setD({
       users:    u.data  || [],
       tasks:    t.data  || [],
       proposals:p.data  || [],
-      projects: pr.data || [],
       txns:     tx.data || [],
-    })).catch(() => setD({ users:[], tasks:[], proposals:[], projects:[], txns:[] }));
+    })).catch(() => setD({ users:[], tasks:[], proposals:[], txns:[] }));
   }, []);
 
   if (!d) return (
@@ -43,7 +41,6 @@ export default function AdminStats() {
     { label: 'Total Users',     value: d.users.length,   sub: `${clients.length} clients · ${devs.length} devs`,   icon: Users,     color: 'text-indigo-600', bg: 'bg-indigo-50' },
     { label: 'Total Tasks',     value: d.tasks.length,   sub: `${openTasks.length} open · ${done.length} done`,    icon: Briefcase, color: 'text-emerald-600',bg: 'bg-emerald-50'},
     { label: 'Proposals',       value: d.proposals.length,sub: 'all time',                                         icon: FileText,  color: 'text-amber-600',  bg: 'bg-amber-50'  },
-    { label: 'Projects Listed', value: d.projects.length, sub: 'marketplace',                                      icon: Store,     color: 'text-cyan-600',   bg: 'bg-cyan-50'   },
     { label: 'Platform Revenue',value: `₹${revenue.toLocaleString()}`, sub: 'commissions',                         icon: TrendingUp,color: 'text-purple-600', bg: 'bg-purple-50' },
     { label: 'Escrow Held',     value: `₹${escrow.toLocaleString()}`,  sub: 'in escrow',                           icon: TrendingUp,color: 'text-rose-600',   bg: 'bg-rose-50'   },
   ];

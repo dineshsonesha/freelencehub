@@ -19,9 +19,12 @@ const adminActionLogSchema = new mongoose.Schema({
       'REJECT_PROJECT',
       'DISABLE_PROJECT',
       'RESOLVE_DISPUTE',
+      'ADMIN_RESOLUTION',       // progress-based partial settlement
       'HIDE_REVIEW',
       'UNHIDE_REVIEW',
       'REPAIR_TASK_LINK',
+      'FLAG_REPORT',
+      'REVIEW_REPORT',
     ],
     required: [true, 'Action type is required'],
   },

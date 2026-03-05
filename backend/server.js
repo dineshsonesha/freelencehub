@@ -1,4 +1,8 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '.env'), override: true });
+if (!process.env.MONGODB_URI) {
+  require('dotenv').config();
+}
 const express    = require('express');
 const cors       = require('cors');
 const http       = require('http');
@@ -8,16 +12,13 @@ const errorHandler = require('./src/middleware/errorHandler');
 const jwt        = require('jsonwebtoken');
 
 // Import routes
-const userRoutes        = require('./src/routes/userRoutes');
-const taskRoutes        = require('./src/routes/taskRoutes');
-const proposalRoutes    = require('./src/routes/proposalRoutes');
-const projectRoutes     = require('./src/routes/projectRoutes');
-const walletRoutes      = require('./src/routes/walletRoutes');
-const reviewRoutes      = require('./src/routes/reviewRoutes');
-const messageRoutes     = require('./src/routes/messageRoutes');
-const aiRoutes          = require('./src/routes/aiRoutes');
-const marketplaceRoutes = require('./src/routes/marketplaceRoutes');
-const disputeRoutes     = require('./src/routes/disputeRoutes');
+const userRoutes       = require('./src/routes/userRoutes');
+const taskRoutes       = require('./src/routes/taskRoutes');
+const proposalRoutes   = require('./src/routes/proposalRoutes');
+const walletRoutes     = require('./src/routes/walletRoutes');
+const messageRoutes    = require('./src/routes/messageRoutes');
+const disputeRoutes    = require('./src/routes/disputeRoutes');
+const monitoringRoutes = require('./src/routes/monitoringRoutes');
 
 // Initialize Express app
 const app    = express();
@@ -113,17 +114,14 @@ app.get('/', (req, res) => {
 });
 
 // ── API routes ─────────────────────────────────────────────────────────────
-app.use('/api/users',       userRoutes);
-app.use('/api/auth',        userRoutes);
-app.use('/api/tasks',       taskRoutes);
-app.use('/api/proposals',   proposalRoutes);
-app.use('/api/projects',    projectRoutes);
-app.use('/api/wallet',      walletRoutes);
-app.use('/api/reviews',     reviewRoutes);
-app.use('/api/messages',    messageRoutes);
-app.use('/api/ai',          aiRoutes);
-app.use('/api/marketplace', marketplaceRoutes);
-app.use('/api/disputes',    disputeRoutes);
+app.use('/api/users',      userRoutes);
+app.use('/api/auth',       userRoutes);
+app.use('/api/tasks',      taskRoutes);
+app.use('/api/proposals',  proposalRoutes);
+app.use('/api/wallet',     walletRoutes);
+app.use('/api/messages',   messageRoutes);
+app.use('/api/disputes',   disputeRoutes);
+app.use('/api/monitoring', monitoringRoutes);
 
 // ── 404 handler ────────────────────────────────────────────────────────────
 app.use((req, res) => {

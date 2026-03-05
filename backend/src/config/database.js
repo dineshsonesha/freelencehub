@@ -1,4 +1,7 @@
 const mongoose = require('mongoose');
+const fs = require('fs');
+const path = require('path');
+const dotenv = require('dotenv');
 const Proposal = require('../models/Proposal');
 
 async function migrateProposalIndexes() {
@@ -16,7 +19,23 @@ async function migrateProposalIndexes() {
 
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI, {
+    const envPath = path.resolve(__dirname, '../../.env');
+    let fileMongoUri;
+
+    if (fs.existsSync(envPath)) {
+      const parsedEnv = dotenv.parse(fs.readFileSync(envPath));
+      fileMongoUri = parsedEnv.MONGODB_URI || parsedEnv.MONGO_URI;
+    }
+
+    const mongoUri = fileMongoUri || process.env.MONGODB_URI || process.env.MONGO_URI;
+
+    if (!mongoUri) {
+      throw new Error(
+        'Missing MongoDB URI. Set MONGODB_URI in backend/.env (or MONGO_URI as fallback).'
+      );
+    }
+
+    const conn = await mongoose.connect(mongoUri, {
       useNewUrlParser: true,
       useUnifiedTopology: true
     });

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useMediaQuery } from "react-responsive";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import {
   FiHome,
   FiUsers,
@@ -20,14 +21,10 @@ export default function AdminNavbar({ isMobileOpen, setIsMobileOpen }) {
   const navigate = useNavigate();
   const isMobile = useMediaQuery({ query: "(max-width: 767px)" });
   const [collapsed, setCollapsed] = useState(false);
+  const { user, logout } = useAuth();
 
   const handleLogout = () => {
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('user');
-
-    // Legacy cleanup (shared storage) so refresh won't re-migrate
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    logout();
     navigate('/auth');
   };
 
@@ -166,13 +163,17 @@ export default function AdminNavbar({ isMobileOpen, setIsMobileOpen }) {
         <div className="p-4">
           <div className={`flex items-center ${collapsed ? "justify-center" : "justify-between"} gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors cursor-pointer`} onClick={handleLogout}>
             <div className="flex items-center gap-3 min-w-0">
-              <img src="https://ui-avatars.com/api/?name=Admin&background=ef4444&color=fff" alt="User" className="w-8 h-8 rounded-full object-cover flex-shrink-0" />
+              <img
+                src={`https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name ?? 'A')}&background=3b82f6&color=fff`}
+                alt={user?.name ?? 'Admin'}
+                className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+              />
               {!collapsed && (
                 <div className="min-w-0">
                   <h4 className="text-sm font-medium text-white truncate">
-                    Admin User
+                    {user?.name ?? 'Admin'}
                   </h4>
-                  <p className="text-xs text-zinc-500 truncate">admin@email.com</p>
+                  <p className="text-xs text-zinc-500 truncate">{user?.email ?? ''}</p>
                 </div>
               )}
             </div>
