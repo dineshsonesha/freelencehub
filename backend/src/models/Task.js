@@ -58,6 +58,24 @@ const taskSchema = new mongoose.Schema({
     ref: 'Transaction',
     default: null
   },
+  // Extended job metadata (set by client on creation)
+  paymentType: {
+    type: String,
+    enum: ['fixed', 'hourly'],
+    default: 'fixed'
+  },
+  budgetMin: {
+    type: Number,
+    default: null
+  },
+  category: {
+    type: String,
+    default: ''
+  },
+  subcategory: {
+    type: String,
+    default: ''
+  },
   // Monitoring tracking
   lastReportAt:     { type: Date, default: null },
   inactivityFlagged:{ type: Boolean, default: false },

@@ -11,4 +11,8 @@ router.get('/unread-count', auth, messageController.getUnreadCount);
 router.get('/task/:taskId', auth, messageController.getMessagesByTask);
 router.patch('/:id/read', auth, messageController.markAsRead);
 
+// Support: task participant ↔ admin direct messaging
+router.post('/support/:taskId',  auth, messageController.sendSupportMessage);
+router.get('/support/:taskId',   auth, messageController.getSupportMessages);
+
 module.exports = router;

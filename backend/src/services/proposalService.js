@@ -167,15 +167,16 @@ class ProposalService {
     }
 
     if (proposal.developerId.toString() !== developerId.toString()) {
-      throw new Error('Only the proposal owner can delete it');
+      throw new Error('Only the proposal owner can withdraw it');
     }
 
     if (proposal.status !== 'PENDING') {
-      throw new Error('Only PENDING proposals can be deleted');
+      throw new Error('Only PENDING proposals can be withdrawn');
     }
 
-    await Proposal.findByIdAndDelete(proposalId);
-    return { message: 'Proposal deleted successfully' };
+    proposal.status = 'WITHDRAWN';
+    await proposal.save();
+    return { message: 'Proposal withdrawn successfully' };
   }
 }
 

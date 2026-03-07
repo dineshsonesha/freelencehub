@@ -1,26 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { tasksApi, proposalsApi } from '../../lib/api';
-import { Briefcase, Users, ChevronRight, Loader2 } from 'lucide-react';
-import { Skeleton } from '../../components/ui/skeleton';
-import { EmptyState } from '../../components/ui/empty-state';
+import { Briefcase, Users, ChevronRight, IndianRupee, Clock, Plus } from 'lucide-react';
 
-const STATUS_COLOR = {
-  OPEN:         'bg-blue-100 text-blue-700',
-  PAYMENT_HELD: 'bg-amber-100 text-amber-700',
-  IN_PROGRESS:  'bg-indigo-100 text-indigo-700',
-  SUBMITTED:    'bg-purple-100 text-purple-700',
-  COMPLETED:    'bg-green-100 text-green-700',
-  CANCELLED:    'bg-red-100 text-red-700',
+const STATUS_META = {
+  OPEN:         { label: 'Open',              cls: 'bg-sky-100 text-sky-700 border-sky-200'           },
+  PAYMENT_HELD: { label: 'Funded',            cls: 'bg-amber-100 text-amber-700 border-amber-200'     },
+  IN_PROGRESS:  { label: 'In Progress',       cls: 'bg-indigo-100 text-indigo-700 border-indigo-200'  },
+  SUBMITTED:    { label: 'Awaiting Approval', cls: 'bg-violet-100 text-violet-700 border-violet-200'  },
 };
-const STATUS_LABEL = {
-  OPEN: 'Open', PAYMENT_HELD: 'In Progress', IN_PROGRESS: 'In Progress',
-  SUBMITTED: 'Awaiting Approval', COMPLETED: 'Completed', CANCELLED: 'Cancelled',
-};
+
+const fmtCur = n => n ? `₹${Number(n).toLocaleString('en-IN')}` : '—';
 
 export default function AllProposals() {
-  const [tasks, setTasks]   = useState([]);
-  const [counts, setCounts] = useState({});
+  const [tasks,   setTasks]   = useState([]);
+  const [counts,  setCounts]  = useState({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -28,11 +22,8 @@ export default function AllProposals() {
       try {
         const r = await tasksApi.getMyTasks();
         const all = r.data || [];
-        // Only show tasks that can have proposals (OPEN or developer already assigned)
-        const relevant = all.filter(t => ['OPEN', 'PAYMENT_HELD', 'IN_PROGRESS', 'SUBMITTED'].includes(t.status));
+        const relevant = all.filter(t => ['OPEN','PAYMENT_HELD','IN_PROGRESS','SUBMITTED'].includes(t.status));
         setTasks(relevant);
-
-        // Fetch proposal counts in parallel
         const results = await Promise.allSettled(relevant.map(t => proposalsApi.getByTask(t._id)));
         const countMap = {};
         relevant.forEach((t, i) => {
@@ -47,55 +38,110 @@ export default function AllProposals() {
   }, []);
 
   if (loading) return (
-    <div className="max-w-4xl mx-auto space-y-4">
-      <Skeleton className="h-8 w-40 mb-6" />
-      {[1,2,3].map(i => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
+    <div className="space-y-6">
+      <div className="h-8 w-36 bg-slate-100 animate-pulse rounded-xl" />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {[1,2,3,4].map(i => (
+          <div key={i} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="h-5 w-48 bg-slate-100 animate-pulse rounded-lg" />
+              <div className="h-5 w-16 bg-slate-100 animate-pulse rounded-full" />
+            </div>
+            <div className="h-4 w-3/4 bg-slate-100 animate-pulse rounded" />
+            <div className="h-4 w-1/2 bg-slate-100 animate-pulse rounded" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 
+  const totalProposals = Object.values(counts).reduce((s, c) => s + c, 0);
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Proposals</h1>
-        <p className="text-slate-500 text-sm mt-1">Select a job to view and manage its proposals.</p>
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex items-center justify-end flex-wrap gap-3">
+        <Link to="/client/post-job"
+          className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl transition-colors shadow-sm">
+          <Plus className="w-4 h-4" /> Post New Job
+        </Link>
       </div>
 
       {tasks.length === 0 ? (
-        <EmptyState
-          icon={Briefcase}
-          title="No active jobs"
-          description="Post a job to start receiving proposals from developers."
-          actionLabel="Post a Job"
-          onAction={() => window.location.href = '/client/post-job'}
-        />
+        <div className="flex flex-col items-center py-20 gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center">
+            <Briefcase className="w-6 h-6 text-slate-300" />
+          </div>
+          <div className="text-center">
+            <p className="font-semibold text-slate-700">No active jobs</p>
+            <p className="text-slate-400 text-sm mt-1">Post a job to start receiving proposals from developers.</p>
+          </div>
+          <Link to="/client/post-job"
+            className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 transition-colors">
+            <Plus className="w-4 h-4" /> Post a Job
+          </Link>
+        </div>
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {tasks.map(task => {
             const count = counts[task._id] ?? 0;
+            const sm = STATUS_META[task.status] || { label: task.status, cls: 'bg-slate-100 text-slate-500 border-slate-200' };
+            const accentColor = task.status === 'OPEN' ? 'border-l-sky-400'
+              : task.status === 'PAYMENT_HELD' ? 'border-l-amber-400'
+              : task.status === 'SUBMITTED' ? 'border-l-violet-400'
+              : 'border-l-indigo-400';
             return (
-              <Link
-                key={task._id}
-                to={`/client/proposals/${task._id}`}
-                className="flex items-center justify-between gap-4 bg-white rounded-xl border border-slate-200 p-4 shadow-soft hover:shadow-soft-lg hover:border-emerald-200 transition-all duration-200 group"
-              >
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-semibold text-slate-800 group-hover:text-emerald-700 transition-colors truncate">
+              <Link key={task._id} to={`/client/proposals/${task._id}`}
+                className={`flex flex-col bg-white rounded-2xl border border-slate-200 border-l-4 ${accentColor} shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group`}>
+                <div className="flex flex-col flex-1 p-5 gap-3">
+
+                  {/* Row 1 — Title + status + chevron */}
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-bold text-slate-800 text-sm leading-snug group-hover:text-indigo-600 transition-colors capitalize flex-1 min-w-0 line-clamp-2">
                       {task.title}
                     </h3>
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${STATUS_COLOR[task.status] || 'bg-slate-100 text-slate-600'}`}>
-                      {STATUS_LABEL[task.status] || task.status}
+                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-500 transition-colors shrink-0 mt-0.5" />
+                  </div>
+
+                  {/* Row 2 — Description */}
+                  <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">{task.description}</p>
+
+                  {/* Row 3 — Budget + Duration */}
+                  <div className="flex items-center gap-4 text-xs">
+                    <span className="flex items-center gap-1 font-bold text-emerald-600">
+                      <IndianRupee className="w-3.5 h-3.5" />{fmtCur(task.budget)}
+                    </span>
+                    <span className="flex items-center gap-1 text-slate-500">
+                      <Clock className="w-3.5 h-3.5" />{task.duration || '—'}
                     </span>
                   </div>
-                  <p className="text-sm text-slate-500 mt-1 line-clamp-1">{task.description}</p>
-                </div>
 
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  <span className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 text-sm font-semibold rounded-lg">
-                    <Users className="w-4 h-4" />
-                    {count} proposal{count !== 1 ? 's' : ''}
-                  </span>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-colors" />
+                  {/* Row 4 — Skills + proposal count */}
+                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {task.techSkills?.slice(0, 3).map(s => (
+                        <span key={s} className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md text-[10px] font-medium">{s}</span>
+                      ))}
+                      {(task.techSkills?.length ?? 0) > 3 && (
+                        <span className="text-[10px] text-slate-400 font-medium">+{task.techSkills.length - 3}</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${sm.cls}`}>
+                        {sm.label}
+                      </span>
+                      {count > 0 ? (
+                        <span className="flex items-center gap-1 px-2.5 py-0.5 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-full text-[10px] font-bold">
+                          <Users className="w-3 h-3" />{count}
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-1 px-2.5 py-0.5 bg-slate-50 text-slate-400 border border-slate-100 rounded-full text-[10px] font-medium">
+                          <Users className="w-3 h-3" />0
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
                 </div>
               </Link>
             );
@@ -105,3 +151,4 @@ export default function AllProposals() {
     </div>
   );
 }
+

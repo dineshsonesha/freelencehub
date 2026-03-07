@@ -1,52 +1,54 @@
-import React from 'react';
-import { Chip } from '@mui/material';
-
-const statusConfig = {
-  open:           { label: 'Open',          bg: 'rgba(16,185,129,0.15)',  text: '#10b981' },
-  'in-progress':  { label: 'In Progress',   bg: 'rgba(99,102,241,0.15)',  text: '#818cf8' },
-  completed:      { label: 'Completed',     bg: 'rgba(148,163,184,0.15)', text: '#94a3b8' },
-  cancelled:      { label: 'Cancelled',     bg: 'rgba(239,68,68,0.15)',   text: '#ef4444' },
-  pending:        { label: 'Pending',       bg: 'rgba(245,158,11,0.15)',  text: '#f59e0b' },
-  shortlisted:    { label: 'Shortlisted',   bg: 'rgba(14,165,233,0.15)',  text: '#0ea5e9' },
-  hired:          { label: 'Hired',         bg: 'rgba(16,185,129,0.15)',  text: '#10b981' },
-  rejected:       { label: 'Rejected',      bg: 'rgba(239,68,68,0.15)',   text: '#ef4444' },
-  active:         { label: 'Active',        bg: 'rgba(16,185,129,0.15)',  text: '#10b981' },
-  suspended:      { label: 'Suspended',     bg: 'rgba(239,68,68,0.15)',   text: '#ef4444' },
-  inactive:       { label: 'Inactive',      bg: 'rgba(148,163,184,0.15)', text: '#94a3b8' },
-  'on-track':     { label: 'On Track',      bg: 'rgba(16,185,129,0.15)',  text: '#10b981' },
-  'at-risk':      { label: 'At Risk',       bg: 'rgba(245,158,11,0.15)',  text: '#f59e0b' },
-  overdue:        { label: 'Overdue',       bg: 'rgba(239,68,68,0.15)',   text: '#ef4444' },
-  'under-review': { label: 'Under Review',  bg: 'rgba(245,158,11,0.15)',  text: '#f59e0b' },
-  resolved:       { label: 'Resolved',      bg: 'rgba(16,185,129,0.15)',  text: '#10b981' },
-  high:           { label: 'High',          bg: 'rgba(239,68,68,0.15)',   text: '#ef4444' },
-  medium:         { label: 'Medium',        bg: 'rgba(245,158,11,0.15)',  text: '#f59e0b' },
-  low:            { label: 'Low',           bg: 'rgba(14,165,233,0.15)',  text: '#0ea5e9' },
-  collected:      { label: 'Collected',     bg: 'rgba(16,185,129,0.15)',  text: '#10b981' },
-  published:      { label: 'Published',     bg: 'rgba(16,185,129,0.15)',  text: '#10b981' },
-  draft:          { label: 'Draft',         bg: 'rgba(148,163,184,0.15)', text: '#94a3b8' },
-  available:      { label: 'Available',     bg: 'rgba(16,185,129,0.15)',  text: '#10b981' },
-  busy:           { label: 'Busy',          bg: 'rgba(245,158,11,0.15)',  text: '#f59e0b' },
-  'not-available':{ label: 'Not Available', bg: 'rgba(239,68,68,0.15)',   text: '#ef4444' },
+const STATUS_MAP = {
+  // Task statuses (uppercase)
+  OPEN:           { label: 'Open',            dot: 'bg-sky-400',     bg: 'bg-sky-50',      text: 'text-sky-700',      border: 'border-sky-200'      },
+  PAYMENT_HELD:   { label: 'Funded · Escrow', dot: 'bg-amber-400',   bg: 'bg-amber-50',    text: 'text-amber-700',    border: 'border-amber-200'    },
+  IN_PROGRESS:    { label: 'In Progress',     dot: 'bg-indigo-500',  bg: 'bg-indigo-50',   text: 'text-indigo-700',   border: 'border-indigo-200'   },
+  SUBMITTED:      { label: 'Under Review',    dot: 'bg-purple-500',  bg: 'bg-purple-50',   text: 'text-purple-700',   border: 'border-purple-200'   },
+  COMPLETED:      { label: 'Completed',       dot: 'bg-emerald-500', bg: 'bg-emerald-50',  text: 'text-emerald-700',  border: 'border-emerald-200'  },
+  DISPUTED:       { label: 'Disputed',        dot: 'bg-rose-500',    bg: 'bg-rose-50',     text: 'text-rose-700',     border: 'border-rose-200'     },
+  CANCELLED:      { label: 'Cancelled',       dot: 'bg-slate-400',   bg: 'bg-slate-100',   text: 'text-slate-600',    border: 'border-slate-200'    },
+  REFUNDED:       { label: 'Refunded',        dot: 'bg-blue-400',    bg: 'bg-blue-50',     text: 'text-blue-700',     border: 'border-blue-200'     },
+  PENDING:        { label: 'Pending',         dot: 'bg-amber-400',   bg: 'bg-amber-50',    text: 'text-amber-700',    border: 'border-amber-200'    },
+  ACCEPTED:       { label: 'Accepted',        dot: 'bg-emerald-500', bg: 'bg-emerald-50',  text: 'text-emerald-700',  border: 'border-emerald-200'  },
+  REJECTED:       { label: 'Rejected',        dot: 'bg-rose-500',    bg: 'bg-rose-50',     text: 'text-rose-700',     border: 'border-rose-200'     },
+  WITHDRAWN:      { label: 'Withdrawn',       dot: 'bg-slate-400',   bg: 'bg-slate-100',   text: 'text-slate-500',    border: 'border-slate-200'    },
+  // lowercase variants
+  open:           { label: 'Open',            dot: 'bg-sky-400',     bg: 'bg-sky-50',      text: 'text-sky-700',      border: 'border-sky-200'      },
+  'in-progress':  { label: 'In Progress',     dot: 'bg-indigo-500',  bg: 'bg-indigo-50',   text: 'text-indigo-700',   border: 'border-indigo-200'   },
+  completed:      { label: 'Completed',       dot: 'bg-emerald-500', bg: 'bg-emerald-50',  text: 'text-emerald-700',  border: 'border-emerald-200'  },
+  cancelled:      { label: 'Cancelled',       dot: 'bg-slate-400',   bg: 'bg-slate-100',   text: 'text-slate-600',    border: 'border-slate-200'    },
+  pending:        { label: 'Pending',         dot: 'bg-amber-400',   bg: 'bg-amber-50',    text: 'text-amber-700',    border: 'border-amber-200'    },
+  rejected:       { label: 'Rejected',        dot: 'bg-rose-500',    bg: 'bg-rose-50',     text: 'text-rose-700',     border: 'border-rose-200'     },
+  active:         { label: 'Active',          dot: 'bg-emerald-500', bg: 'bg-emerald-50',  text: 'text-emerald-700',  border: 'border-emerald-200'  },
+  suspended:      { label: 'Suspended',       dot: 'bg-rose-500',    bg: 'bg-rose-50',     text: 'text-rose-700',     border: 'border-rose-200'     },
+  inactive:       { label: 'Inactive',        dot: 'bg-slate-400',   bg: 'bg-slate-100',   text: 'text-slate-500',    border: 'border-slate-200'    },
+  'under-review': { label: 'Under Review',    dot: 'bg-purple-500',  bg: 'bg-purple-50',   text: 'text-purple-700',   border: 'border-purple-200'   },
+  resolved:       { label: 'Resolved',        dot: 'bg-emerald-500', bg: 'bg-emerald-50',  text: 'text-emerald-700',  border: 'border-emerald-200'  },
+  high:           { label: 'High',            dot: 'bg-rose-500',    bg: 'bg-rose-50',     text: 'text-rose-700',     border: 'border-rose-200'     },
+  medium:         { label: 'Medium',          dot: 'bg-amber-400',   bg: 'bg-amber-50',    text: 'text-amber-700',    border: 'border-amber-200'    },
+  low:            { label: 'Low',             dot: 'bg-sky-400',     bg: 'bg-sky-50',      text: 'text-sky-700',      border: 'border-sky-200'      },
+  collected:      { label: 'Collected',       dot: 'bg-emerald-500', bg: 'bg-emerald-50',  text: 'text-emerald-700',  border: 'border-emerald-200'  },
+  published:      { label: 'Published',       dot: 'bg-emerald-500', bg: 'bg-emerald-50',  text: 'text-emerald-700',  border: 'border-emerald-200'  },
+  draft:          { label: 'Draft',           dot: 'bg-slate-400',   bg: 'bg-slate-100',   text: 'text-slate-600',    border: 'border-slate-200'    },
+  available:      { label: 'Available',       dot: 'bg-emerald-500', bg: 'bg-emerald-50',  text: 'text-emerald-700',  border: 'border-emerald-200'  },
+  busy:           { label: 'Busy',            dot: 'bg-amber-400',   bg: 'bg-amber-50',    text: 'text-amber-700',    border: 'border-amber-200'    },
+  'not-available':{ label: 'Not Available',   dot: 'bg-rose-500',    bg: 'bg-rose-50',     text: 'text-rose-700',     border: 'border-rose-200'     },
+  shortlisted:    { label: 'Shortlisted',     dot: 'bg-sky-400',     bg: 'bg-sky-50',      text: 'text-sky-700',      border: 'border-sky-200'      },
+  hired:          { label: 'Hired',           dot: 'bg-emerald-500', bg: 'bg-emerald-50',  text: 'text-emerald-700',  border: 'border-emerald-200'  },
+  'on-track':     { label: 'On Track',        dot: 'bg-emerald-500', bg: 'bg-emerald-50',  text: 'text-emerald-700',  border: 'border-emerald-200'  },
+  'at-risk':      { label: 'At Risk',         dot: 'bg-amber-400',   bg: 'bg-amber-50',    text: 'text-amber-700',    border: 'border-amber-200'    },
+  overdue:        { label: 'Overdue',         dot: 'bg-rose-500',    bg: 'bg-rose-50',     text: 'text-rose-700',     border: 'border-rose-200'     },
 };
 
-const StatusBadge = ({ status, size = 'small' }) => {
-  const cfg = statusConfig[status] || { label: status, bg: 'rgba(148,163,184,0.15)', text: '#94a3b8' };
+export default function StatusBadge({ status }) {
+  const s = STATUS_MAP[status] ?? {
+    label: (status || '').replace(/_/g, ' '),
+    dot: 'bg-slate-400', bg: 'bg-slate-100', text: 'text-slate-600', border: 'border-slate-200',
+  };
   return (
-    <Chip
-      label={cfg.label}
-      size={size}
-      sx={{
-        fontWeight: 600,
-        fontSize: size === 'small' ? 11 : 12,
-        textTransform: 'capitalize',
-        bgcolor: cfg.bg,
-        color: cfg.text,
-        borderRadius: '6px',
-        border: 'none',
-        height: size === 'small' ? 24 : 32,
-      }}
-    />
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${s.bg} ${s.text} ${s.border}`}>
+      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${s.dot}`} />
+      {s.label}
+    </span>
   );
-};
-
-export default StatusBadge;
+}

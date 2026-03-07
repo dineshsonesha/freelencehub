@@ -1,6 +1,7 @@
 const Task = require('../models/Task');
 const Proposal = require('../models/Proposal');
 const User = require('../models/User');
+const ClientProfile = require('../models/ClientProfile');
 const ProgressReport = require('../models/ProgressReport');
 const Transaction    = require('../models/Transaction');
 const { validateTags } = require('../constants/techTags');
@@ -52,14 +53,35 @@ class TaskService {
 
   async getTaskById(taskId) {
     const task = await Task.findById(taskId)
-      .populate('clientId', 'name email phone')
+      .populate('clientId', 'name email phone createdAt profilePicture')
       .populate('developerId', 'name email phone');
 
     if (!task) {
       throw new Error('Task not found');
     }
 
-    return task;
+    // Attach client profile for richer sidebar display
+    const taskObj = task.toObject();
+    if (taskObj.clientId?._id) {
+      const [clientProfile, realJobsPosted] = await Promise.all([
+        ClientProfile.findOne({ userId: taskObj.clientId._id })
+          .select('companyName companyDescription location industry companySize yearFounded website linkedinUrl jobsPosted activeJobs hireRate totalSpent avgProjectBudget paymentVerified identityVerified'),
+        Task.countDocuments({ clientId: taskObj.clientId._id }),
+      ]);
+      if (clientProfile) {
+        const cp = clientProfile.toObject();
+        cp.jobsPosted = realJobsPosted;          // live count overrides stored counter
+        // Derive a 0-5 star rating from hireRate (no Review model in this codebase)
+        cp.averageRating = cp.hireRate > 0
+          ? Math.min(5, parseFloat((cp.hireRate / 20).toFixed(1)))
+          : null;
+        taskObj.clientProfile = cp;
+      } else {
+        taskObj.clientProfile = { jobsPosted: realJobsPosted, averageRating: null };
+      }
+    }
+
+    return taskObj;
   }
 
   async getTasksByClient(clientId) {

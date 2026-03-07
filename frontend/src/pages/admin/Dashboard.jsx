@@ -1,30 +1,36 @@
-﻿import React, { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
+import { usersApi, tasksApi, walletApi, disputesApi } from '../../lib/api';
 import {
-  Box, Grid, Card, CardContent, Typography, Divider, Avatar,
-  Chip, Table, TableBody, TableCell, TableContainer, TableHead,
-  TableRow, LinearProgress, Stack, CircularProgress, Paper,
-} from '@mui/material';
-import {
-  usersApi, tasksApi, walletApi, disputesApi,
-} from '../../lib/api';
-import { formatCurrency, formatCompact } from '../../utils/formatCurrency';
-import PeopleIcon         from '@mui/icons-material/People';
-import WorkIcon           from '@mui/icons-material/Work';
-import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
-import GavelIcon          from '@mui/icons-material/Gavel';
-import TrendingUpIcon     from '@mui/icons-material/TrendingUp';
-import StarIcon           from '@mui/icons-material/Star';
-import EmojiEventsIcon    from '@mui/icons-material/EmojiEvents';
-import VerifiedUserIcon   from '@mui/icons-material/VerifiedUser';
-import ArrowUpwardIcon    from '@mui/icons-material/ArrowUpward';
+  Users, Briefcase, DollarSign, AlertTriangle, TrendingUp,
+  Trophy, Shield, Star, ChevronRight,
+} from 'lucide-react';
 import {
   AreaChart, Area, LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip as ReTooltip,
   Legend, ResponsiveContainer,
 } from 'recharts';
 
-// --- Helpers ---
-const PRIORITY_COLOR = { high: '#ef4444', medium: '#f59e0b', low: '#3b82f6' };
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+const fmtCur = n => `₹${(n||0).toLocaleString('en-IN')}`;
+const fmtCpct = n => {
+  if (n >= 100_000) return `₹${(n/100_000).toFixed(1)}L`;
+  if (n >= 1000)    return `₹${(n/1000).toFixed(1)}k`;
+  return `₹${(n||0)}`;
+};
+const avatarBg = n => { const p = ['bg-violet-500','bg-indigo-500','bg-sky-500','bg-teal-500','bg-amber-500','bg-rose-500']; return p[(n?.charCodeAt(0)||0)%p.length]; };
+const initials = n => (n||'').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'?';
+const fmt = d => d ? new Date(d).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'2-digit'}) : '—';
+
+const PRIORITY_COLOR = {
+  high:   { bg: 'bg-rose-100',   text: 'text-rose-700'   },
+  medium: { bg: 'bg-amber-100',  text: 'text-amber-700'  },
+  low:    { bg: 'bg-sky-100',    text: 'text-sky-700'    },
+};
+const ROLE_CLS = {
+  DEVELOPER: { bg: 'bg-violet-100', text: 'text-violet-700' },
+  CLIENT:    { bg: 'bg-emerald-100',text: 'text-emerald-700'},
+  ADMIN:     { bg: 'bg-slate-100',  text: 'text-slate-600'  },
+};
 
 const getLast6Months = () => {
   const now = new Date();
@@ -33,7 +39,6 @@ const getLast6Months = () => {
     return { label: d.toLocaleString('en', { month: 'short' }), year: d.getFullYear(), month: d.getMonth() };
   });
 };
-
 const groupByMonth = (items, getDate, months) => {
   const map = {};
   months.forEach(m => { map[`${m.year}-${m.month}`] = 0; });
@@ -44,7 +49,6 @@ const groupByMonth = (items, getDate, months) => {
   });
   return months.map(m => ({ label: m.label, value: map[`${m.year}-${m.month}`] }));
 };
-
 const sumByMonth = (txns, type, months) => {
   const map = {};
   months.forEach(m => { map[`${m.year}-${m.month}`] = 0; });
@@ -56,562 +60,423 @@ const sumByMonth = (txns, type, months) => {
   return months.map(m => ({ label: m.label, value: map[`${m.year}-${m.month}`] }));
 };
 
-// --- Stat Card Mini Component ---
-function KpiCard({ title, value, subtitle, icon: Icon, color, accent }) {
+// ─── Sub-components ───────────────────────────────────────────────────────────
+function KpiCard({ title, value, subtitle, icon: Icon, color, iconBg }) {
   return (
-    <Card sx={{
-      height: '100%', position: 'relative', overflow: 'hidden',
-      boxShadow: '0 1px 8px rgba(0,0,0,0.07)',
-      transition: 'box-shadow 0.2s, transform 0.2s',
-      '&:hover': { boxShadow: '0 6px 24px rgba(0,0,0,0.11)', transform: 'translateY(-2px)' },
-    }}>
-      <Box sx={{
-        position: 'absolute', top: 0, left: 0, right: 0, height: 3,
-        background: `linear-gradient(90deg, ${color}, ${accent || color}88)`,
-        borderRadius: '4px 4px 0 0',
-      }} />
-      <CardContent sx={{ pt: 2.5, pb: '20px !important' }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <Box sx={{ flex: 1 }}>
-            <Typography variant="body2" color="text.secondary" fontWeight={600} fontSize={12} textTransform="uppercase" letterSpacing={0.5} mb={0.75}>
-              {title}
-            </Typography>
-            <Typography variant="h4" fontWeight={800} letterSpacing={-1} lineHeight={1}>
-              {value}
-            </Typography>
-            {subtitle && (
-              <Typography variant="caption" color="text.secondary" mt={1} display="block" fontSize={11}>
-                {subtitle}
-              </Typography>
-            )}
-          </Box>
-          <Box sx={{
-            width: 44, height: 44, borderRadius: '12px', flexShrink: 0,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            bgcolor: `${color}18`,
-          }}>
-            <Icon sx={{ fontSize: 22, color }} />
-          </Box>
-        </Box>
-      </CardContent>
-    </Card>
+    <div className="relative bg-white rounded-2xl border border-slate-200 shadow-sm p-5 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+      <div className={`absolute top-0 left-0 right-0 h-0.5 ${color}`} />
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex-1 min-w-0">
+          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2 truncate">{title}</p>
+          <p className="text-3xl font-extrabold text-slate-900 tracking-tight leading-none">{value}</p>
+          {subtitle && <p className="text-xs text-slate-400 mt-2">{subtitle}</p>}
+        </div>
+        <div className={`p-3 rounded-xl shrink-0 ${iconBg}`}>
+          <Icon className={`w-5 h-5 ${color.replace('bg-', 'text-')}`} />
+        </div>
+      </div>
+    </div>
   );
 }
 
-// --- Badge ---
-function Badge({ status }) {
-  const map = {
-    active:       { label: 'Active',       color: '#10b981', bg: '#d1fae5' },
-    inactive:     { label: 'Inactive',     color: '#94a3b8', bg: '#f1f5f9' },
-    collected:    { label: 'Collected',    color: '#6366f1', bg: '#e0e7ff' },
-    'under-review': { label: 'In Review',  color: '#f59e0b', bg: '#fef3c7' },
-    open:         { label: 'Open',         color: '#ef4444', bg: '#fee2e2' },
-  };
-  const s = map[status?.toLowerCase()] || map.active;
+function SectionCard({ title, subtitle, badge, children }) {
   return (
-    <Box component="span" sx={{
-      display: 'inline-block', px: 1, py: 0.25, borderRadius: '5px',
-      bgcolor: s.bg, color: s.color, fontSize: 10, fontWeight: 700, letterSpacing: 0.4,
-    }}>
-      {s.label}
-    </Box>
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div>
+          <h3 className="font-bold text-slate-800">{title}</h3>
+          {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}
+        </div>
+        {badge}
+      </div>
+      {children}
+    </div>
   );
 }
 
-// --- Component ---
+const tooltipStyle = { borderRadius: 10, fontSize: 12, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.12)' };
+
+// ─── Main Component ───────────────────────────────────────────────────────────
 export default function AdminDashboard() {
-  const [data, setData] = useState(null);
+  const [data, setData]   = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    Promise.all([
-      usersApi.getAll(),
-      tasksApi.getAll(),
-      walletApi.getAllTransactions(),
-      disputesApi.getAll(),
-    ])
+    Promise.all([usersApi.getAll(), tasksApi.getAll(), walletApi.getAllTransactions(), disputesApi.getAll()])
       .then(([uRes, tRes, txRes, dRes]) => setData({
-        users:    uRes.data  || [],
-        tasks:    tRes.data  || [],
-        txns:     txRes.data || [],
-        disputes: dRes.data  || [],
+        users: uRes.data || [], tasks: tRes.data || [], txns: txRes.data || [], disputes: dRes.data || [],
       }))
       .catch(err => setError(err.message));
   }, []);
 
   if (error) return (
-    <Box sx={{ p: 4, textAlign: 'center' }}>
-      <Typography color="error" fontWeight={600}>{error}</Typography>
-      <Typography variant="caption" color="text.secondary">Could not load dashboard data.</Typography>
-    </Box>
+    <div className="flex flex-col items-center py-20 gap-3">
+      <AlertTriangle className="w-10 h-10 text-rose-400" />
+      <p className="font-semibold text-slate-700">{error}</p>
+      <button onClick={() => window.location.reload()} className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors">Retry</button>
+    </div>
   );
 
   if (!data) return (
-    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 300 }}>
-      <CircularProgress size={36} />
-    </Box>
+    <div className="flex items-center justify-center h-64">
+      <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+    </div>
   );
 
   const { users, tasks, txns, disputes } = data;
   const months = getLast6Months();
   const now    = new Date();
 
-  // Derived
   const clients        = users.filter(u => u.role === 'CLIENT');
   const devs           = users.filter(u => u.role === 'DEVELOPER');
   const activeTasks    = tasks.filter(t => ['OPEN','PAYMENT_HELD','IN_PROGRESS','SUBMITTED'].includes(t.status));
   const completedTasks = tasks.filter(t => t.status === 'COMPLETED');
 
   const commissionTxns = txns.filter(t => t.type === 'CREDIT_PLATFORM');
-  const totalRevenue   = commissionTxns.reduce((s, t) => s + (t.amount || 0), 0);
+  const totalRevenue   = commissionTxns.reduce((s, t) => s + (t.amount||0), 0);
   const monthlyRevenue = commissionTxns
-    .filter(t => { const d = new Date(t.createdAt); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); })
-    .reduce((s, t) => s + (t.amount || 0), 0);
+    .filter(t => { const d = new Date(t.createdAt); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); })
+    .reduce((s, t) => s + (t.amount||0), 0);
 
   const escrowTxns    = txns.filter(t => t.type === 'ESCROW_HOLD');
-  const escrowVolume  = escrowTxns.reduce((s, t) => s + (t.amount || 0), 0);
+  const escrowVolume  = escrowTxns.reduce((s, t) => s + (t.amount||0), 0);
   const monthlyEscrow = escrowTxns
-    .filter(t => { const d = new Date(t.createdAt); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); })
-    .reduce((s, t) => s + (t.amount || 0), 0);
+    .filter(t => { const d = new Date(t.createdAt); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); })
+    .reduce((s, t) => s + (t.amount||0), 0);
 
-  const resolvedCount = completedTasks.length;
-
-  // Charts
   const escrowByMonth     = sumByMonth(txns, 'ESCROW_HOLD', months);
   const commissionByMonth = sumByMonth(txns, 'CREDIT_PLATFORM', months);
-  const revenueChart = months.map((m, i) => ({
-    month:      m.label,
-    revenue:    escrowByMonth[i].value,
-    commission: commissionByMonth[i].value,
-  }));
+  const revenueChart = months.map((m, i) => ({ month: m.label, revenue: escrowByMonth[i].value, commission: commissionByMonth[i].value }));
 
   const clientGrowth    = groupByMonth(clients, u => u.createdAt, months);
   const devGrowth       = groupByMonth(devs,    u => u.createdAt, months);
-  const userGrowthChart = months.map((m, i) => ({
-    month:      m.label,
-    clients:    clientGrowth[i].value,
-    developers: devGrowth[i].value,
-  }));
+  const userGrowthChart = months.map((m, i) => ({ month: m.label, clients: clientGrowth[i].value, developers: devGrowth[i].value }));
 
-  // Latest commissions
   const latestCommissions = [...commissionTxns]
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    .slice(0, 5)
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5)
     .map(tx => {
-      const task  = tasks.find(t => t._id === (tx.referenceId?._id || tx.referenceId));
-      const devId = task?.developerId?._id || task?.developerId;
-      const dev   = users.find(u => u._id === devId);
-      const date  = new Date(tx.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' });
-      return { id: tx._id, job: task?.title || 'Commission', developer: dev?.name || 'Unknown', commission: tx.amount, date };
+      const task = tasks.find(t => t._id === (tx.referenceId?._id || tx.referenceId));
+      const dev  = users.find(u => u._id === (task?.developerId?._id || task?.developerId));
+      return { id: tx._id, job: task?.title || 'Commission', developer: dev?.name || 'Unknown', commission: tx.amount, date: fmt(tx.createdAt) };
     });
 
-  // Top developers
   const devEarnings = {};
   txns.filter(t => t.type === 'CREDIT_DEVELOPER').forEach(t => {
     const uid = t.toUserId?._id || t.toUserId;
     if (!uid) return;
-    devEarnings[uid] = (devEarnings[uid] || 0) + (t.amount || 0);
+    devEarnings[uid] = (devEarnings[uid]||0) + (t.amount||0);
   });
-  const topDevelopers = Object.entries(devEarnings)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
-    .map(([uid, earnings]) => {
-      const dev  = users.find(u => u._id === uid);
-      const jobs = completedTasks.filter(t => (t.developerId?._id || t.developerId) === uid).length;
-      return { id: uid, name: dev?.name || 'Unknown', avatar: dev?.avatar || '', earnings, jobs };
-    });
+  const topDevelopers = Object.entries(devEarnings).sort((a,b) => b[1]-a[1]).slice(0,5).map(([uid, earnings]) => {
+    const dev  = users.find(u => u._id === uid);
+    const jobs = completedTasks.filter(t => (t.developerId?._id||t.developerId) === uid).length;
+    return { id: uid, name: dev?.name||'Unknown', avatar: dev?.avatar||'', earnings, jobs };
+  });
 
-  // Recent sign-ups
   const recentUsers = [...users]
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    .slice(0, 6)
+    .sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt)).slice(0,6)
     .map(u => ({
-      id: u._id, name: u.name, email: u.email, avatar: u.avatar || '',
-      role: u.role, status: u.status || 'active',
-      joined: new Date(u.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }),
+      id: u._id, name: u.name, email: u.email, avatar: u.avatar||'',
+      role: u.role, status: u.status||'active', joined: fmt(u.createdAt),
     }));
 
-  // Enriched disputes
-  const enrichedDisputes = disputes.slice(0, 4).map(d => {
-    const amt = d.acceptedBidAmount || d.budget || 0;
-    const priority = amt >= 15000 ? 'high' : amt >= 7000 ? 'medium' : 'low';
-    const daysOpen = Math.max(1, Math.floor((Date.now() - new Date(d.updatedAt || d.createdAt)) / 86400000));
-    return { id: d._id, title: d.title, client: d.clientId?.name || 'Client', developer: d.developerId?.name || 'Developer', amount: amt, priority, daysOpen };
+  const enrichedDisputes = disputes.slice(0,4).map(d => {
+    const amt = d.acceptedBidAmount||d.budget||0;
+    const priority = amt>=15000?'high':amt>=7000?'medium':'low';
+    const daysOpen = Math.max(1, Math.floor((Date.now()-new Date(d.updatedAt||d.createdAt))/86400000));
+    return { id: d._id, title: d.title, client: d.clientId?.name||'Client', developer: d.developerId?.name||'Developer', amount: amt, priority, daysOpen };
   });
 
-  const tooltipStyle = { borderRadius: 10, fontSize: 12, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.12)' };
-  const MEDALS = ['#f59e0b', '#94a3b8', '#cd7f32'];
-
   return (
-    <Box sx={{ pb: 6, width: '100%' }}>
+    <div className="space-y-5 pb-8">
 
-      {/* ── Welcome Banner ─────────────────────────────────────────── */}
-      <Box sx={{
-        mb: 3.5,
-        p: { xs: 2.5, md: 3.5 },
-        borderRadius: 3,
-        background: 'linear-gradient(135deg, #3730a3 0%, #4f46e5 45%, #7c3aed 100%)',
-        color: '#fff',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: 2,
-        boxShadow: '0 8px 32px rgba(79,70,229,0.32)',
-        position: 'relative',
-        overflow: 'hidden',
-      }}>
-        {/* decorative circles */}
-        <Box sx={{ position: 'absolute', top: -40, right: -40, width: 180, height: 180, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.05)' }} />
-        <Box sx={{ position: 'absolute', bottom: -30, right: 120, width: 120, height: 120, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.04)' }} />
-
-        <Box sx={{ position: 'relative' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
-            <VerifiedUserIcon sx={{ fontSize: 15, opacity: 0.8 }} />
-            <Typography variant="overline" sx={{ opacity: 0.8, letterSpacing: 2.5, fontSize: 10, lineHeight: 1 }}>
-              Admin Control Center
-            </Typography>
-          </Box>
-          <Typography variant="h5" fontWeight={800} letterSpacing={-0.5} mb={0.5}>
-            Platform Overview
-          </Typography>
-          <Typography variant="body2" sx={{ opacity: 0.75, fontSize: 13 }}>
-            {users.length.toLocaleString()} users &nbsp;&middot;&nbsp;
-            {activeTasks.length} active jobs &nbsp;&middot;&nbsp;
-            {disputes.length} open disputes
-          </Typography>
-        </Box>
-
-        <Box sx={{ display: 'flex', gap: 1.25, flexWrap: 'wrap', position: 'relative' }}>
-          {[
-            { label: 'Revenue MTD',    value: formatCompact(monthlyRevenue), dot: '#fbbf24' },
-            { label: 'Escrow MTD',     value: formatCompact(monthlyEscrow),  dot: '#a5b4fc' },
-            { label: 'Total Revenue',  value: formatCompact(totalRevenue),   dot: '#6ee7b7' },
-            { label: 'Completed Jobs', value: completedTasks.length,         dot: '#f9a8d4' },
-          ].map(({ label, value, dot }) => (
-            <Box key={label} sx={{
-              px: 2, py: 1.5,
-              bgcolor: 'rgba(255,255,255,0.12)', borderRadius: 2.5,
-              backdropFilter: 'blur(8px)', minWidth: 90,
-              border: '1px solid rgba(255,255,255,0.15)',
-              transition: 'background 0.2s',
-              '&:hover': { bgcolor: 'rgba(255,255,255,0.18)' },
-            }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, mb: 0.4 }}>
-                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: dot, flexShrink: 0 }} />
-                <Typography variant="caption" sx={{ opacity: 0.75, fontSize: 10 }}>{label}</Typography>
-              </Box>
-              <Typography variant="subtitle2" fontWeight={800} fontSize={16} lineHeight={1}>{value}</Typography>
-            </Box>
-          ))}
-        </Box>
-      </Box>
+      {/* ── Welcome Banner ───────────────────────────────────────────── */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-indigo-900 to-violet-900 rounded-2xl p-6 text-white shadow-xl shadow-indigo-900/30">
+        <div className="absolute top-0 right-0 w-72 h-72 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4 pointer-events-none" />
+        <div className="absolute bottom-0 right-48 w-48 h-48 bg-white/[0.03] rounded-full translate-y-1/3 pointer-events-none" />
+        <div className="relative flex items-center justify-between flex-wrap gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <Shield className="w-3.5 h-3.5 text-indigo-300 opacity-80" />
+              <span className="text-[10px] uppercase tracking-[0.2em] text-indigo-300 font-bold">Admin Control Center</span>
+            </div>
+            <h1 className="text-2xl font-extrabold tracking-tight mb-1">Platform Overview</h1>
+            <p className="text-indigo-200 text-sm">
+              {users.length.toLocaleString()} users &middot; {activeTasks.length} active jobs &middot; {disputes.length} open disputes
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            {[
+              { label: 'Revenue MTD',   value: fmtCpct(monthlyRevenue), dot: 'bg-amber-400'  },
+              { label: 'Escrow MTD',    value: fmtCpct(monthlyEscrow),  dot: 'bg-indigo-300' },
+              { label: 'Total Revenue', value: fmtCpct(totalRevenue),   dot: 'bg-emerald-400'},
+              { label: 'Completed',     value: completedTasks.length,   dot: 'bg-pink-300'   },
+            ].map(({ label, value, dot }) => (
+              <div key={label} className="px-3.5 py-2.5 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl hover:bg-white/[0.15] transition-colors">
+                <div className="flex items-center gap-1.5 mb-1">
+                  <div className={`w-1.5 h-1.5 rounded-full ${dot}`} />
+                  <span className="text-[10px] text-indigo-200">{label}</span>
+                </div>
+                <p className="text-base font-extrabold leading-none">{value}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
 
       {/* ── KPI Cards ────────────────────────────────────────────────── */}
-      <Grid container spacing={2} sx={{ mb: 3.5 }}>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <KpiCard title="Total Users"       value={users.length.toLocaleString()}     icon={PeopleIcon}         color="#6366f1" accent="#818cf8" subtitle={`${clients.length} clients · ${devs.length} developers`} />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <KpiCard title="Platform Revenue"  value={formatCompact(totalRevenue)}        icon={AccountBalanceIcon} color="#f59e0b" accent="#fbbf24" subtitle="Commissions earned all-time" />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <KpiCard title="Active Jobs"       value={activeTasks.length}                 icon={WorkIcon}           color="#10b981" accent="#34d399" subtitle={`${resolvedCount.toLocaleString()} completed`} />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <KpiCard title="Open Disputes"     value={disputes.length}                    icon={GavelIcon}          color="#ef4444" accent="#f87171" subtitle={`${resolvedCount} tasks completed`} />
-        </Grid>
-      </Grid>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <KpiCard title="Total Users"      value={users.length.toLocaleString()}  icon={Users}         color="bg-indigo-500"  iconBg="bg-indigo-50"  subtitle={`${clients.length} clients · ${devs.length} devs`} />
+        <KpiCard title="Platform Revenue" value={fmtCpct(totalRevenue)}           icon={DollarSign}    color="bg-amber-500"   iconBg="bg-amber-50"   subtitle="Commissions all-time" />
+        <KpiCard title="Active Jobs"      value={activeTasks.length}              icon={Briefcase}     color="bg-emerald-500" iconBg="bg-emerald-50" subtitle={`${completedTasks.length} completed`} />
+        <KpiCard title="Open Disputes"    value={disputes.length}                 icon={AlertTriangle} color="bg-rose-500"    iconBg="bg-rose-50"    subtitle="Requires attention" />
+      </div>
 
       {/* ── Charts Row ───────────────────────────────────────────────── */}
-      <Grid container spacing={2.5} sx={{ mb: 3.5 }}>
-        <Grid size={{ xs: 12, md: 7 }}>
-          <Card sx={{ height: '100%', boxShadow: '0 1px 8px rgba(0,0,0,0.07)' }}>
-            <CardContent sx={{ pb: '16px !important' }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2.5 }}>
-                <Box>
-                  <Typography variant="h6" fontWeight={700} letterSpacing={-0.3}>Escrow Volume & Commission</Typography>
-                  <Typography variant="caption" color="text.secondary">Last 6 months · INR</Typography>
-                </Box>
-                <Chip icon={<TrendingUpIcon fontSize="small" />} label="Live" color="success" size="small" variant="outlined"
-                  sx={{ fontWeight: 700, borderRadius: '8px' }} />
-              </Box>
-              <Box sx={{ display: 'flex', gap: 3, mb: 2.5 }}>
-                {[
-                  { label: 'Total Escrow',    val: formatCompact(escrowVolume),   color: '#f59e0b' },
-                  { label: 'Escrow (MTD)',     val: formatCompact(monthlyEscrow),  color: '#fbbf24' },
-                  { label: 'Commission (MTD)', val: formatCompact(monthlyRevenue), color: '#6366f1' },
-                ].map(k => (
-                  <Box key={k.label}>
-                    <Typography variant="caption" color="text.secondary" display="block">{k.label}</Typography>
-                    <Typography variant="body1" fontWeight={800} sx={{ color: k.color }}>{k.val}</Typography>
-                  </Box>
-                ))}
-              </Box>
-              <ResponsiveContainer width="100%" height={210}>
-                <AreaChart data={revenueChart} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="rvGrad2" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%"  stopColor="#f59e0b" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#f59e0b" stopOpacity={0}    />
-                    </linearGradient>
-                    <linearGradient id="cmGrad2" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%"  stopColor="#6366f1" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#6366f1" stopOpacity={0}    />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.12} />
-                  <XAxis dataKey="month" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `\u20B9${(v / 1000).toFixed(0)}k`} axisLine={false} tickLine={false} />
-                  <ReTooltip formatter={v => [formatCurrency(v)]} contentStyle={tooltipStyle} />
-                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
-                  <Area type="monotone" dataKey="revenue"    name="Escrow Volume" stroke="#f59e0b" strokeWidth={2.5} fill="url(#rvGrad2)" dot={false} activeDot={{ r: 5 }} />
-                  <Area type="monotone" dataKey="commission" name="Commission"    stroke="#6366f1" strokeWidth={2}   fill="url(#cmGrad2)" dot={false} activeDot={{ r: 4 }} />
-                </AreaChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </Grid>
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
 
-        <Grid size={{ xs: 12, md: 5 }}>
-          <Card sx={{ height: '100%', boxShadow: '0 1px 8px rgba(0,0,0,0.07)' }}>
-            <CardContent sx={{ pb: '16px !important' }}>
-              <Box sx={{ mb: 2 }}>
-                <Typography variant="h6" fontWeight={700} letterSpacing={-0.3}>New User Growth</Typography>
-                <Typography variant="caption" color="text.secondary">Clients vs Developers · 6 months</Typography>
-              </Box>
-              <Box sx={{ display: 'flex', gap: 3, mb: 2 }}>
-                {[
-                  { label: 'Total Clients',    val: clients.length.toLocaleString(), color: '#10b981' },
-                  { label: 'Total Developers', val: devs.length.toLocaleString(),    color: '#6366f1' },
-                  { label: 'All Users',        val: users.length.toLocaleString(),   color: '#0ea5e9' },
-                ].map(k => (
-                  <Box key={k.label}>
-                    <Typography variant="caption" color="text.secondary" display="block">{k.label}</Typography>
-                    <Typography variant="body1" fontWeight={800} sx={{ color: k.color }}>{k.val}</Typography>
-                  </Box>
-                ))}
-              </Box>
-              <ResponsiveContainer width="100%" height={220}>
-                <LineChart data={userGrowthChart} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.12} />
-                  <XAxis dataKey="month" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <ReTooltip contentStyle={tooltipStyle} />
-                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
-                  <Line type="monotone" dataKey="clients"    name="New Clients"    stroke="#10b981" strokeWidth={2.5} dot={{ r: 3, fill: '#10b981' }} activeDot={{ r: 5 }} />
-                  <Line type="monotone" dataKey="developers" name="New Developers" stroke="#6366f1" strokeWidth={2.5} dot={{ r: 3, fill: '#6366f1' }} activeDot={{ r: 5 }} />
-                </LineChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
+        {/* Escrow & Commission chart — 3/5 */}
+        <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <div className="flex items-start justify-between mb-1">
+            <div>
+              <h3 className="font-bold text-slate-800">Escrow Volume & Commission</h3>
+              <p className="text-xs text-slate-400 mt-0.5">Last 6 months · INR</p>
+            </div>
+            <span className="flex items-center gap-1 px-2.5 py-1 bg-emerald-50 border border-emerald-200 rounded-lg text-xs font-bold text-emerald-600">
+              <TrendingUp className="w-3 h-3" /> Live
+            </span>
+          </div>
+          <div className="flex gap-6 mb-4 mt-3">
+            {[
+              { label: 'Total Escrow',    val: fmtCpct(escrowVolume),   color: 'text-amber-600'   },
+              { label: 'Escrow (MTD)',    val: fmtCpct(monthlyEscrow),  color: 'text-amber-500'   },
+              { label: 'Commission MTD',  val: fmtCpct(monthlyRevenue), color: 'text-indigo-600'  },
+            ].map(k => (
+              <div key={k.label}>
+                <p className="text-[10px] text-slate-400 uppercase tracking-wide">{k.label}</p>
+                <p className={`text-base font-extrabold ${k.color}`}>{k.val}</p>
+              </div>
+            ))}
+          </div>
+          <ResponsiveContainer width="100%" height={200}>
+            <AreaChart data={revenueChart} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id="rvG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%"  stopColor="#f59e0b" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="#f59e0b" stopOpacity={0}    />
+                </linearGradient>
+                <linearGradient id="cmG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%"  stopColor="#6366f1" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="#6366f1" stopOpacity={0}    />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
+              <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 10 }} tickFormatter={v => `₹${(v/1000).toFixed(0)}k`} axisLine={false} tickLine={false} />
+              <ReTooltip formatter={v => [fmtCur(v)]} contentStyle={tooltipStyle} />
+              <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+              <Area type="monotone" dataKey="revenue"    name="Escrow Volume" stroke="#f59e0b" strokeWidth={2.5} fill="url(#rvG)" dot={false} activeDot={{ r: 5 }} />
+              <Area type="monotone" dataKey="commission" name="Commission"    stroke="#6366f1" strokeWidth={2}   fill="url(#cmG)" dot={false} activeDot={{ r: 4 }} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
 
-      {/* ── Latest Commissions + Active Disputes ─────────────────────── */}
-      <Grid container spacing={2.5} sx={{ mb: 3.5 }}>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Card sx={{ height: '100%', boxShadow: '0 1px 8px rgba(0,0,0,0.07)' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5 }}>
-                <Box>
-                  <Typography variant="h6" fontWeight={700} letterSpacing={-0.3}>Latest Commissions</Typography>
-                  <Typography variant="caption" color="text.secondary">Most recent platform earnings</Typography>
-                </Box>
-                <Chip label={`${commissionTxns.length} total`} size="small" variant="outlined" sx={{ fontSize: 11, fontWeight: 600, borderRadius: '7px' }} />
-              </Box>
-              {latestCommissions.length === 0 ? (
-                <Typography variant="body2" color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>No commission records yet</Typography>
-              ) : latestCommissions.map((c, i) => (
-                <React.Fragment key={c.id}>
-                  {i > 0 && <Divider />}
-                  <Box sx={{ py: 1.75, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <Avatar sx={{ width: 38, height: 38, borderRadius: '10px', bgcolor: '#fef3c7', color: '#d97706', fontWeight: 800, fontSize: 11 }}>
-                      10%
-                    </Avatar>
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography variant="body2" fontWeight={600} noWrap>{c.job}</Typography>
-                      <Typography variant="caption" color="text.secondary">{c.developer} &middot; {c.date}</Typography>
-                    </Box>
-                    <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
-                      <Typography variant="body2" fontWeight={700} color="success.main">+{formatCompact(c.commission)}</Typography>
-                      <Badge status="collected" />
-                    </Box>
-                  </Box>
-                </React.Fragment>
+        {/* User Growth chart — 2/5 */}
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <h3 className="font-bold text-slate-800">User Growth</h3>
+          <p className="text-xs text-slate-400 mt-0.5 mb-3">Clients vs Developers · 6 months</p>
+          <div className="flex gap-6 mb-4">
+            {[
+              { label: 'Clients', val: clients.length, color: 'text-emerald-600' },
+              { label: 'Devs',    val: devs.length,    color: 'text-indigo-600'  },
+              { label: 'Total',   val: users.length,   color: 'text-sky-600'    },
+            ].map(k => (
+              <div key={k.label}>
+                <p className="text-[10px] text-slate-400 uppercase tracking-wide">{k.label}</p>
+                <p className={`text-base font-extrabold ${k.color}`}>{k.val}</p>
+              </div>
+            ))}
+          </div>
+          <ResponsiveContainer width="100%" height={200}>
+            <LineChart data={userGrowthChart} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
+              <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+              <ReTooltip contentStyle={tooltipStyle} />
+              <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+              <Line type="monotone" dataKey="clients"    name="New Clients"    stroke="#10b981" strokeWidth={2.5} dot={{ r: 3, fill: '#10b981' }} activeDot={{ r: 5 }} />
+              <Line type="monotone" dataKey="developers" name="New Developers" stroke="#6366f1" strokeWidth={2.5} dot={{ r: 3, fill: '#6366f1' }} activeDot={{ r: 5 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* ── Commissions + Disputes ────────────────────────────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        {/* Latest Commissions */}
+        <SectionCard
+          title="Latest Commissions"
+          subtitle="Most recent platform earnings"
+          badge={<span className="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold">{commissionTxns.length} total</span>}
+        >
+          {latestCommissions.length === 0 ? (
+            <p className="py-10 text-center text-slate-400 text-sm">No commission records yet</p>
+          ) : (
+            <div className="divide-y divide-slate-50">
+              {latestCommissions.map(c => (
+                <div key={c.id} className="flex items-center gap-3 px-6 py-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
+                    <span className="text-amber-700 text-[11px] font-extrabold">10%</span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-slate-800 truncate">{c.job}</p>
+                    <p className="text-xs text-slate-400">{c.developer} · {c.date}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-sm font-bold text-emerald-600">+{fmtCpct(c.commission)}</p>
+                    <span className="text-[10px] font-bold bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded">Collected</span>
+                  </div>
+                </div>
               ))}
-            </CardContent>
-          </Card>
-        </Grid>
+            </div>
+          )}
+        </SectionCard>
 
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Card sx={{ height: '100%', boxShadow: '0 1px 8px rgba(0,0,0,0.07)' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2.5 }}>
-                <Box>
-                  <Typography variant="h6" fontWeight={700} letterSpacing={-0.3}>Active Disputes</Typography>
-                  <Typography variant="caption" color="text.secondary">Requires admin attention</Typography>
-                </Box>
-                <Chip label={disputes.length} size="small" color="error" sx={{ fontWeight: 700, height: 22, fontSize: 11, borderRadius: '7px' }} />
-              </Box>
-              {enrichedDisputes.length === 0 ? (
-                <Typography variant="body2" color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>No active disputes 🎉</Typography>
-              ) : enrichedDisputes.map((d, i) => (
-                <React.Fragment key={d.id}>
-                  {i > 0 && <Divider />}
-                  <Box sx={{ py: 1.75 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 0.5 }}>
-                      <Typography variant="body2" fontWeight={600} sx={{ flex: 1, mr: 1, lineHeight: 1.4 }}>{d.title}</Typography>
-                      <Typography variant="caption" fontWeight={800} color="error.main" sx={{ flexShrink: 0, fontSize: 13 }}>
-                        {formatCompact(d.amount)}
-                      </Typography>
-                    </Box>
-                    <Typography variant="caption" color="text.secondary" display="block" mb={0.75}>
-                      {d.client} <Box component="span" sx={{ color: 'text.disabled', mx: 0.5 }}>vs</Box> {d.developer}
-                      &nbsp;&middot;&nbsp;
-                      <Box component="span" sx={{ color: d.daysOpen >= 5 ? 'error.main' : 'warning.main', fontWeight: 600 }}>
-                        {d.daysOpen}d open
-                      </Box>
-                    </Typography>
-                    <Box sx={{ display: 'flex', gap: 0.75, alignItems: 'center' }}>
-                      <Badge status="under-review" />
-                      <Box sx={{
-                        fontSize: 10, fontWeight: 700, px: 1, py: 0.25, borderRadius: '5px',
-                        bgcolor: `${PRIORITY_COLOR[d.priority]}18`, color: PRIORITY_COLOR[d.priority],
-                        border: `1px solid ${PRIORITY_COLOR[d.priority]}40`,
-                        textTransform: 'uppercase', letterSpacing: 0.5,
-                      }}>
-                        {d.priority}
-                      </Box>
-                    </Box>
-                  </Box>
-                </React.Fragment>
-              ))}
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
+        {/* Active Disputes */}
+        <SectionCard
+          title="Active Disputes"
+          subtitle="Requires admin attention"
+          badge={<span className="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-600 text-xs font-bold">{disputes.length}</span>}
+        >
+          {enrichedDisputes.length === 0 ? (
+            <p className="py-10 text-center text-slate-400 text-sm">No active disputes 🎉</p>
+          ) : (
+            <div className="divide-y divide-slate-50">
+              {enrichedDisputes.map(d => {
+                const pc = PRIORITY_COLOR[d.priority];
+                return (
+                  <div key={d.id} className="px-6 py-3.5">
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <p className="text-sm font-semibold text-slate-800 flex-1">{d.title}</p>
+                      <p className="text-sm font-bold text-rose-600 shrink-0">{fmtCpct(d.amount)}</p>
+                    </div>
+                    <p className="text-xs text-slate-400 mb-2">
+                      {d.client} <span className="text-slate-300 mx-1">vs</span> {d.developer} ·{' '}
+                      <span className={d.daysOpen >= 5 ? 'text-rose-500 font-semibold' : 'text-amber-500 font-semibold'}>{d.daysOpen}d open</span>
+                    </p>
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">In Review</span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${pc.bg} ${pc.text}`}>{d.priority}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </SectionCard>
+      </div>
 
       {/* ── Recent Users + Top Developers ────────────────────────────── */}
-      <Grid container spacing={2.5}>
-        <Grid size={{ xs: 12, md: 7 }}>
-          <Card sx={{ boxShadow: '0 1px 8px rgba(0,0,0,0.07)' }}>
-            <CardContent sx={{ pb: '0 !important' }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Box>
-                  <Typography variant="h6" fontWeight={700} letterSpacing={-0.3}>Recent Sign-ups</Typography>
-                  <Typography variant="caption" color="text.secondary">Latest users joining the platform</Typography>
-                </Box>
-                <Chip label={`${users.length} total`} size="small" color="primary" variant="outlined" sx={{ fontWeight: 600, fontSize: 11, borderRadius: '7px' }} />
-              </Box>
-            </CardContent>
-            <TableContainer>
-              <Table size="small">
-                <TableHead>
-                  <TableRow sx={{ '& th': { fontWeight: 700, fontSize: 11, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5, bgcolor: 'grey.50', py: 1.25, borderBottom: '1px solid', borderColor: 'divider' } }}>
-                    <TableCell>User</TableCell>
-                    <TableCell>Role</TableCell>
-                    <TableCell>Status</TableCell>
-                    <TableCell>Joined</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {recentUsers.map(u => (
-                    <TableRow key={u.id} hover sx={{ '&:last-child td': { borderBottom: 0 }, cursor: 'default' }}>
-                      <TableCell>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-                          <Avatar src={u.avatar} sx={{ width: 32, height: 32, fontSize: 13, bgcolor: u.role === 'DEVELOPER' ? '#ede9fe' : '#d1fae5', color: u.role === 'DEVELOPER' ? '#7c3aed' : '#065f46' }}>
-                            {u.name?.[0]}
-                          </Avatar>
-                          <Box>
-                            <Typography variant="body2" fontWeight={600} lineHeight={1.3}>{u.name}</Typography>
-                            <Typography variant="caption" color="text.secondary" fontSize={11}>{u.email}</Typography>
-                          </Box>
-                        </Box>
-                      </TableCell>
-                      <TableCell>
-                        <Box sx={{
-                          display: 'inline-block', px: 1, py: 0.25, borderRadius: '5px', fontSize: 10, fontWeight: 700,
-                          bgcolor: u.role === 'DEVELOPER' ? 'rgba(99,102,241,0.10)' : 'rgba(16,185,129,0.10)',
-                          color:   u.role === 'DEVELOPER' ? '#6366f1' : '#059669',
-                        }}>
-                          {u.role}
-                        </Box>
-                      </TableCell>
-                      <TableCell><Badge status={u.status?.toLowerCase() || 'active'} /></TableCell>
-                      <TableCell>
-                        <Typography variant="caption" color="text.secondary">{u.joined}</Typography>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Card>
-        </Grid>
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
 
-        <Grid size={{ xs: 12, md: 5 }}>
-          <Card sx={{ height: '100%', boxShadow: '0 1px 8px rgba(0,0,0,0.07)' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2.5 }}>
-                <EmojiEventsIcon sx={{ color: '#f59e0b', fontSize: 22 }} />
-                <Box sx={{ flex: 1 }}>
-                  <Typography variant="h6" fontWeight={700} letterSpacing={-0.3}>Top Developers</Typography>
-                  <Typography variant="caption" color="text.secondary">Ranked by total earnings</Typography>
-                </Box>
-              </Box>
-              {topDevelopers.length === 0 ? (
-                <Typography variant="body2" color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>No payout data yet</Typography>
-              ) : (
-                <Stack spacing={2}>
-                  {topDevelopers.map((dev, idx) => {
-                    const maxEarnings = topDevelopers[0].earnings;
-                    const barColor = idx === 0 ? '#f59e0b' : idx === 1 ? '#6366f1' : idx === 2 ? '#10b981' : '#94a3b8';
-                    return (
-                      <Box key={dev.id}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.75 }}>
-                          <Box sx={{
-                            width: 24, height: 24, borderRadius: '6px', flexShrink: 0,
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            bgcolor: idx < 3 ? `${MEDALS[idx]}18` : 'grey.100',
-                            color: idx < 3 ? MEDALS[idx] : '#94a3b8',
-                            fontSize: 11, fontWeight: 800,
-                          }}>
-                            {idx < 3
-                              ? <StarIcon sx={{ fontSize: 13, color: MEDALS[idx] }} />
-                              : idx + 1}
-                          </Box>
-                          <Avatar src={dev.avatar} sx={{ width: 32, height: 32, bgcolor: '#ede9fe', color: '#7c3aed', fontSize: 13 }}>{dev.name?.[0]}</Avatar>
-                          <Box sx={{ flex: 1, minWidth: 0 }}>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                              <Typography variant="body2" fontWeight={600} noWrap>{dev.name}</Typography>
-                              <Typography variant="caption" fontWeight={800} color="success.main" sx={{ flexShrink: 0, ml: 1 }}>
-                                {formatCompact(dev.earnings)}
-                              </Typography>
-                            </Box>
-                            <Typography variant="caption" color="text.secondary" fontSize={10}>
-                              {dev.jobs} completed job{dev.jobs !== 1 ? 's' : ''}
-                            </Typography>
-                          </Box>
-                        </Box>
-                        <LinearProgress
-                          variant="determinate"
-                          value={maxEarnings > 0 ? (dev.earnings / maxEarnings) * 100 : 0}
-                          sx={{
-                            height: 5, borderRadius: 4, bgcolor: 'grey.100',
-                            '& .MuiLinearProgress-bar': { bgcolor: barColor, borderRadius: 4 },
-                          }}
-                        />
-                      </Box>
-                    );
-                  })}
-                </Stack>
-              )}
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
+        {/* Recent Sign-ups — 3/5 */}
+        <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+            <div>
+              <h3 className="font-bold text-slate-800">Recent Sign-ups</h3>
+              <p className="text-xs text-slate-400 mt-0.5">Latest users joining the platform</p>
+            </div>
+            <span className="px-2.5 py-1 text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-lg">{users.length} total</span>
+          </div>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-slate-50 border-b border-slate-100">
+                {['User','Role','Status','Joined'].map(h => (
+                  <th key={h} className="text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider px-6 py-2.5">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-50">
+              {recentUsers.map(u => {
+                const rc = ROLE_CLS[u.role] || ROLE_CLS.ADMIN;
+                const statusCls = u.status?.toLowerCase() === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500';
+                return (
+                  <tr key={u.id} className="hover:bg-slate-50/70 transition-colors">
+                    <td className="px-6 py-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${avatarBg(u.name)}`}>
+                          {initials(u.name)}
+                        </div>
+                        <div>
+                          <p className="font-semibold text-slate-800 leading-tight">{u.name}</p>
+                          <p className="text-xs text-slate-400">{u.email}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-3">
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${rc.bg} ${rc.text}`}>{u.role}</span>
+                    </td>
+                    <td className="px-6 py-3">
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusCls}`}>{u.status || 'active'}</span>
+                    </td>
+                    <td className="px-6 py-3 text-xs text-slate-400">{u.joined}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
 
-    </Box>
+        {/* Top Developers — 2/5 */}
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100">
+            <Trophy className="w-4 h-4 text-amber-500" />
+            <div>
+              <h3 className="font-bold text-slate-800">Top Developers</h3>
+              <p className="text-xs text-slate-400 mt-0.5">Ranked by total earnings</p>
+            </div>
+          </div>
+          {topDevelopers.length === 0 ? (
+            <p className="py-10 text-center text-slate-400 text-sm">No payout data yet</p>
+          ) : (
+            <div className="divide-y divide-slate-50">
+              {topDevelopers.map((dev, idx) => {
+                const maxEarnings = topDevelopers[0].earnings;
+                const pct = maxEarnings > 0 ? (dev.earnings / maxEarnings) * 100 : 0;
+                const barColors = ['bg-amber-400','bg-indigo-500','bg-emerald-500','bg-sky-500','bg-slate-400'];
+                const barColor  = barColors[idx] || 'bg-slate-400';
+                const medalColors = ['text-amber-500','text-slate-400','text-amber-700'];
+                return (
+                  <div key={dev.id} className="px-6 py-3.5">
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${idx < 3 ? 'bg-amber-50' : 'bg-slate-50'}`}>
+                        {idx < 3
+                          ? <Star className={`w-3.5 h-3.5 ${medalColors[idx]}`} />
+                          : <span className="text-[11px] text-slate-400 font-bold">{idx+1}</span>}
+                      </div>
+                      <div className={`w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${avatarBg(dev.name)}`}>
+                        {initials(dev.name)}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-baseline justify-between gap-1">
+                          <p className="text-sm font-semibold text-slate-800 truncate">{dev.name}</p>
+                          <p className="text-sm font-bold text-emerald-600 shrink-0">{fmtCpct(dev.earnings)}</p>
+                        </div>
+                        <p className="text-[10px] text-slate-400">{dev.jobs} completed job{dev.jobs !== 1 ? 's' : ''}</p>
+                      </div>
+                    </div>
+                    <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div className={`h-full rounded-full transition-all duration-500 ${barColor}`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+    </div>
   );
 }
+

@@ -16,6 +16,7 @@ router.post('/purchase-project', walletController.purchaseProject);
 router.post('/withdraw', walletController.withdrawFunds);
 router.get('/transactions', walletController.getTransactionHistory);
 router.get('/all-transactions', roleCheck('ADMIN'), walletController.getAllTransactions);
+router.get('/admin-stats',      roleCheck('ADMIN'), walletController.getAdminStats);
 
 // Razorpay
 router.post('/razorpay-order',   walletController.createRazorpayOrder);

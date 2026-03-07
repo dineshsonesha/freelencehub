@@ -46,11 +46,16 @@ export const authApi = {
 
 // ── Users ──────────────────────────────────────────────────────────────────
 export const usersApi = {
-  getAll:       ()       => api.get('/users'),
-  getById:      (id)     => api.get(`/users/${id}`),
-  getProfile:   ()       => api.get('/users/profile'),
-  update:       (data)   => api.put('/users/profile', data),
-  getDevelopers:()       => api.get('/users/developers'),
+  getAll:                    ()    => api.get('/users'),
+  getById:                   (id)  => api.get(`/users/${id}`),
+  viewById:                  (id)  => api.get(`/users/${id}/view`),
+  getClientPublicProfile:    (id)  => api.get(`/users/${id}/client-profile`),
+  getDeveloperPublicProfile: (id)  => api.get(`/users/${id}/developer-profile`),
+  getProfile:                ()    => api.get('/users/profile'),
+  update:                    (data)=> api.put('/users/profile', data),
+  getDevelopers:             ()    => api.get('/users/developers'),
+  addPortfolioItem:          (data)=> api.post('/users/portfolio', data),
+  deletePortfolioItem:       (id)  => api.delete(`/users/portfolio/${id}`),
 };
 
 // ── Tasks ──────────────────────────────────────────────────────────────────
@@ -99,6 +104,7 @@ export const walletApi = {
   transactions:       ()           => api.get('/wallet/transactions'),
   getTransactions:    ()           => api.get('/wallet/transactions'),
   getAllTransactions:  ()           => api.get('/wallet/all-transactions'),
+  getAdminStats:      ()           => api.get('/wallet/admin-stats'),
   // Razorpay
   createOrder:        (amount)     => api.post('/wallet/razorpay-order', { amount }),
   verifyPayment:      (data)       => api.post('/wallet/razorpay-verify', data),
@@ -112,6 +118,11 @@ export const messagesApi = {
   getConversationsByUser:()  => api.get('/messages/conversations/by-user'),
   getUnreadCount:        ()  => api.get('/messages/unread-count'),
   markAsRead: (id)          => api.patch(`/messages/${id}/read`, {}),
+  // Support: direct admin communication scoped to a task
+  sendSupport:        (taskId, message)              => api.post(`/messages/support/${taskId}`, { message }),
+  getSupportMessages: (taskId)                       => api.get(`/messages/support/${taskId}`),
+  // Admin replies: send as regular message (allows admin sender after backend fix)
+  sendAdminReply:     (taskId, receiverId, message)  => api.post('/messages', { taskId, receiverId, message }),
 };
 
 // ── Disputes ─────────────────────────────────────────────────────────────────

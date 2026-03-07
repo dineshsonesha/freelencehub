@@ -122,8 +122,8 @@ class MonitoringService {
       respondedAt:   new Date(),
     });
 
-    // If ACCEPTED AND task is IN_PROGRESS → move to SUBMITTED for admin review
-    if (decision === 'ACCEPTED' && task.status === 'IN_PROGRESS') {
+    // If ACCEPTED AND task is still active → move to SUBMITTED for admin review
+    if (decision === 'ACCEPTED' && ['PAYMENT_HELD', 'IN_PROGRESS'].includes(task.status)) {
       task.status = 'SUBMITTED';
       await task.save();
     }

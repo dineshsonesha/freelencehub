@@ -37,12 +37,15 @@ class MessageService {
       throw err;
     }
 
-    // Verify sender is part of the task
-    if (
-      task.clientId.toString() !== senderId.toString() &&
-      task.developerId.toString() !== senderId.toString()
-    ) {
-      throw new Error('You are not authorized to send messages for this task');
+    // Verify sender is part of the task (admins bypass — they can message any participant)
+    const senderIsAdmin = await this.isAdmin(senderId);
+    if (!senderIsAdmin) {
+      if (
+        task.clientId.toString() !== senderId.toString() &&
+        task.developerId.toString() !== senderId.toString()
+      ) {
+        throw new Error('You are not authorized to send messages for this task');
+      }
     }
 
     // Verify receiver is part of the task
@@ -94,6 +97,75 @@ class MessageService {
     if (!admin) {
       await Message.updateMany(
         { taskId, receiverId: userId, isRead: false },
+        { isRead: true }
+      );
+    }
+
+    return messages;
+  }
+
+  // ── Support messaging (task participant ↔ admin) ─────────────────────────
+  async sendSupportMessage(senderId, taskId, message) {
+    const task = await Task.findById(taskId);
+    if (!task) throw new Error('Task not found');
+
+    const isClient = task.clientId.toString() === senderId.toString();
+    const isDev    = task.developerId && task.developerId.toString() === senderId.toString();
+    const isSenderAdmin = await this.isAdmin(senderId);
+
+    if (!isClient && !isDev && !isSenderAdmin)
+      throw new Error('Not authorised to use support for this task');
+
+    // Find first admin to receive the message
+    const admin = await User.findOne({ role: 'ADMIN' }).select('_id');
+    if (!admin) throw new Error('No support admin available. Please try again later.');
+
+    const receiverId = isSenderAdmin
+      ? (isClient ? task.clientId : task.developerId)   // admin replying — set receiver to caller
+      : admin._id;
+
+    if (!receiverId) throw new Error('Could not determine message recipient.');
+
+    const newMessage = await Message.create({
+      taskId, senderId, receiverId, message, isRead: false
+    });
+
+    return await newMessage.populate([
+      { path: 'senderId',   select: 'name email role' },
+      { path: 'receiverId', select: 'name email role' },
+    ]);
+  }
+
+  async getSupportMessages(taskId, userId) {
+    const task = await Task.findById(taskId);
+    if (!task) throw new Error('Task not found');
+
+    const isAdmin_ = await this.isAdmin(userId);
+    if (!isAdmin_) {
+      const isClient = task.clientId.toString() === userId.toString();
+      const isDev    = task.developerId && task.developerId.toString() === userId.toString();
+      if (!isClient && !isDev)
+        throw new Error('Not authorised to view support messages for this task');
+    }
+
+    const admins   = await User.find({ role: 'ADMIN' }).select('_id');
+    const adminIds = admins.map(a => a._id);
+
+    const messages = await Message.find({
+      taskId,
+      $or: [
+        { senderId:   { $in: adminIds } },
+        { receiverId: { $in: adminIds } },
+      ],
+    })
+      .populate('senderId',   'name email role')
+      .populate('receiverId', 'name email role')
+      .sort({ createdAt: 1 });
+
+    // Mark admin-sent messages as read for the requester
+    if (!isAdmin_) {
+      await Message.updateMany(
+        { taskId, senderId: { $in: adminIds }, receiverId: userId, isRead: false },
         { isRead: true }
       );
     }

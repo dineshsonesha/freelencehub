@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { tasksApi, messagesApi, monitoringApi, disputesApi } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import {
-  ChevronLeft, MessageCircle, DollarSign, Clock,
+  ChevronRight, MessageCircle, IndianRupee, Clock,
   CheckCircle2, Send, Loader2, AlertCircle, Calendar, TrendingUp,
-  FileText, XCircle, ExternalLink, AlertTriangle,
+  FileText, XCircle, ExternalLink, AlertTriangle, Building2, Mail,
+  Briefcase,
 } from 'lucide-react';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -38,15 +39,16 @@ const TABS = ['Overview','Reports','Messages'];
 export default function JobDetail() {
   const { taskId } = useParams();
   const navigate   = useNavigate();
+  const location   = useLocation();
   const { user }   = useAuth();
 
   const [task,        setTask]        = useState(null);
   const [reports,     setReports]     = useState([]);
-  const [responseMap, setResponseMap] = useState({});   // reportId → ClientResponse
+  const [responseMap, setResponseMap] = useState({});
   const [resolution,  setResolution]  = useState(null);
   const [loading,     setLoading]     = useState(true);
   const [error,       setError]       = useState(null);
-  const [tab,         setTab]         = useState('Overview');
+  const [tab,         setTab]         = useState(location.state?.tab || 'Overview');
 
   // Messages
   const [messages,   setMessages]   = useState([]);
@@ -204,63 +206,79 @@ export default function JobDetail() {
         <AlertCircle className="w-7 h-7 text-rose-500"/>
       </div>
       <p className="text-slate-700 font-semibold">{error}</p>
-      <button onClick={()=>navigate('/client/my-jobs')} className="text-sm text-indigo-600 hover:underline flex items-center gap-1">
-        <ChevronLeft className="w-4 h-4"/>My Jobs
-      </button>
+      <Link to="/client/my-jobs" className="text-sm text-indigo-600 hover:underline">← My Jobs</Link>
     </div>
   );
 
   return (
     <div className="max-w-5xl mx-auto space-y-5">
 
-      {/* ── Page header ──────────────────────────────────────────────────── */}
-      <div className="flex items-center gap-3 flex-wrap">
-        <button onClick={()=>navigate('/client/my-jobs')}
-          className="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 hover:border-slate-300 transition-all shadow-sm">
-          <ChevronLeft className="w-4 h-4"/> My Jobs
-        </button>
-        <h1 className="flex-1 text-lg font-extrabold text-slate-900 truncate">{task?.title}</h1>
-        <span className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border shrink-0 ${st.badge}`}>
-          <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`}/>{st.label}
-        </span>
+      {/* ── Header card ──────────────────────────────────────────────── */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className={`h-1 w-full ${st.dot}`} />
+        <div className="px-6 py-4">
+          <nav className="flex items-center gap-1.5 text-xs text-slate-400 mb-3">
+            <Link to="/client/my-jobs" className="hover:text-indigo-600 font-semibold transition-colors flex items-center gap-1">
+              <Briefcase className="w-3 h-3" />My Jobs
+            </Link>
+            <ChevronRight className="w-3 h-3 text-slate-300" />
+            <span className="text-slate-600 font-semibold truncate max-w-xs capitalize">{task?.title}</span>
+          </nav>
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <h1 className="text-xl font-extrabold text-slate-900 leading-tight capitalize">{task?.title}</h1>
+              <p className="text-xs text-slate-400 mt-1.5 flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5" /> Posted {fmt(task?.createdAt)}
+              </p>
+            </div>
+            <span className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border ${st.badge}`}>
+              <span className={`w-2 h-2 rounded-full ${st.dot}`}/>{st.label}
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* ── Summary stat cards ───────────────────────────────────────────── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-emerald-50 to-emerald-100/50 rounded-2xl p-4 border border-emerald-100 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0">
-            <DollarSign className="w-4 h-4 text-emerald-600"/>
+        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3 hover:border-emerald-300 transition-colors">
+          <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0">
+            <IndianRupee className="w-4.5 h-4.5 text-emerald-600"/>
           </div>
           <div>
-            <p className="text-[10px] text-emerald-600/80 uppercase tracking-wider font-bold">Budget</p>
-            <p className="text-sm font-extrabold text-slate-800">₹{(task?.acceptedBidAmount||task?.budget)?.toLocaleString()}</p>
+            <p className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Budget</p>
+            <p className="text-sm font-extrabold text-emerald-700">Rs.{(task?.acceptedBidAmount||task?.budget)?.toLocaleString('en-IN')}</p>
           </div>
         </div>
-        <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center shrink-0">
-            <Clock className="w-4 h-4 text-slate-500"/>
+        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3 hover:border-sky-300 transition-colors">
+          <div className="w-10 h-10 rounded-xl bg-sky-100 flex items-center justify-center shrink-0">
+            <Clock className="w-4.5 h-4.5 text-sky-500"/>
           </div>
           <div>
             <p className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Duration</p>
-            <p className="text-sm font-extrabold text-slate-800">{task?.duration}</p>
+            <p className="text-sm font-extrabold text-slate-800">{task?.duration || '—'}</p>
           </div>
         </div>
-        <div className={`rounded-2xl p-4 border flex items-center gap-3 ${acceptedPct>=100?'bg-emerald-50 border-emerald-100':'bg-indigo-50 border-indigo-100'}`}>
-          <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${acceptedPct>=100?'bg-emerald-100':'bg-indigo-100'}`}>
-            <TrendingUp className={`w-4 h-4 ${acceptedPct>=100?'text-emerald-600':'text-indigo-500'}`}/>
+        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3 hover:border-indigo-300 transition-colors">
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${acceptedPct>=100?'bg-emerald-100':'bg-indigo-100'}`}>
+            <TrendingUp className={`w-4.5 h-4.5 ${acceptedPct>=100?'text-emerald-600':'text-indigo-500'}`}/>
           </div>
-          <div>
-            <p className="text-[10px] text-indigo-500/70 uppercase tracking-wider font-bold">Progress</p>
-            <p className="text-sm font-extrabold text-slate-800">{acceptedPct}%</p>
+          <div className="min-w-0">
+            <p className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Progress</p>
+            <div className="flex items-center gap-2">
+              <p className={`text-sm font-extrabold ${acceptedPct>=100?'text-emerald-600':'text-indigo-600'}`}>{acceptedPct}%</p>
+              <div className="w-14 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div className={`h-1.5 rounded-full transition-all ${acceptedPct>=100?'bg-emerald-500':acceptedPct>=50?'bg-indigo-500':'bg-amber-400'}`} style={{width:`${acceptedPct}%`}}/>
+              </div>
+            </div>
           </div>
         </div>
-        <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center shrink-0">
-            <Calendar className="w-4 h-4 text-slate-500"/>
+        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3 hover:border-violet-300 transition-colors">
+          <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center shrink-0">
+            <Calendar className="w-4.5 h-4.5 text-violet-500"/>
           </div>
           <div>
-            <p className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Deadline</p>
-            <p className="text-sm font-extrabold text-slate-800">{fmt(task?.deadline||task?.createdAt)}</p>
+            <p className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Posted</p>
+            <p className="text-sm font-extrabold text-slate-800">{fmt(task?.createdAt)}</p>
           </div>
         </div>
       </div>
@@ -281,7 +299,7 @@ export default function JobDetail() {
           <div>
             <p className="text-sm font-bold text-emerald-700">Project Closed by Admin</p>
             <p className="text-xs text-emerald-600 mt-0.5">
-              {resolution.approvedPercent}% work approved · Developer received ₹{resolution.devPayout?.toLocaleString()} · Your refund: ₹{resolution.clientRefund?.toLocaleString()}
+              {resolution.approvedPercent}% work approved · Developer received Rs.{resolution.devPayout?.toLocaleString('en-IN')} · Your refund: Rs.{resolution.clientRefund?.toLocaleString('en-IN')}
             </p>
           </div>
         </div>
@@ -314,15 +332,15 @@ export default function JobDetail() {
           <div className="p-6 space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-              {/* Description */}
-              <div className="lg:col-span-2 space-y-4">
+              {/* Left: Description + Skills + Progress + Dispute */}
+              <div className="lg:col-span-2 space-y-5">
                 <div>
-                  <h2 className="text-lg font-extrabold text-slate-900 mb-2">{task?.title}</h2>
-                  <p className="text-slate-500 text-sm leading-relaxed">{task?.description}</p>
+                  <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-1.5">Project Description</p>
+                  <p className="text-slate-600 text-sm leading-relaxed">{task?.description}</p>
                 </div>
                 {task?.techSkills?.length > 0 && (
                   <div>
-                    <p className="text-xs text-slate-400 uppercase tracking-widest font-bold mb-2">Required Skills</p>
+                    <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-2">Required Skills</p>
                     <div className="flex flex-wrap gap-2">
                       {task.techSkills.map(s => (
                         <span key={s} className="bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-bold px-3 py-1 rounded-lg">{s}</span>
@@ -330,49 +348,103 @@ export default function JobDetail() {
                     </div>
                   </div>
                 )}
+
+                {/* Progress */}
+                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Work Progress (Client-Accepted)</p>
+                    <span className="text-base font-extrabold text-indigo-600">{acceptedPct}%</span>
+                  </div>
+                  <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div
+                      className={`h-2.5 rounded-full transition-all duration-700 ${
+                        acceptedPct>=100?'bg-emerald-500':acceptedPct>=60?'bg-indigo-500':acceptedPct>=30?'bg-amber-500':'bg-rose-400'
+                      }`}
+                      style={{width:`${acceptedPct}%`}}
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1.5">Progress updates only when you accept a work report. Developer cannot edit this.</p>
+                </div>
+
+                {['IN_PROGRESS','SUBMITTED','PAYMENT_HELD'].includes(task?.status) && (
+                  <button onClick={()=>setDisputing(true)}
+                    className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-rose-600 border border-rose-200 rounded-xl hover:bg-rose-50 transition-colors">
+                    <AlertTriangle className="w-4 h-4"/>Request Cancellation / Dispute
+                  </button>
+                )}
               </div>
 
-              {/* Developer info card */}
-              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-3">
-                <p className="text-xs text-slate-400 uppercase tracking-widest font-bold">Assigned Developer</p>
-                <div className="flex items-center gap-3">
-                  <div className={`w-11 h-11 rounded-full flex items-center justify-center text-white font-bold shrink-0 ${avatarBg(devName)}`}>
-                    {initials(devName)}
+              {/* Right: Developer card + Client (Posted By) card */}
+              <div className="space-y-4">
+
+                {/* Developer card */}
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                  <div className="px-4 pt-3.5 pb-2.5 bg-slate-50 border-b border-slate-100">
+                    <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Assigned Developer</p>
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-slate-800">{devName}</p>
-                    <p className="text-xs text-slate-400">{devEmail}</p>
+                  {task?.developerId ? (
+                    <div className="p-4 space-y-3">
+                      <Link
+                        to={`/client/developer/${task.developerId._id || task.developerId}`}
+                        className="flex items-center gap-3 group hover:bg-indigo-50 -m-1 p-1 rounded-xl transition-colors"
+                      >
+                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold shrink-0 ${avatarBg(devName)}`}>
+                          {initials(devName)}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">{devName}</p>
+                          {devEmail && <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5 truncate"><Mail className="w-3 h-3 shrink-0"/>{devEmail}</p>}
+                        </div>
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="p-4 text-center">
+                      <p className="text-xs text-slate-400 font-semibold">No developer assigned yet</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Client / Posted By card */}
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                  <div className="px-4 pt-3.5 pb-2.5 bg-slate-50 border-b border-slate-100">
+                    <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Posted By (Client)</p>
+                  </div>
+                  <div className="p-4 space-y-3">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold shrink-0 ${avatarBg(user?.name)}`}>
+                        {initials(user?.name)}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-slate-900">{user?.name}</p>
+                        <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5 truncate"><Mail className="w-3 h-3 shrink-0"/>{user?.email}</p>
+                      </div>
+                    </div>
+                    {(user?.company || user?.companyName) && (
+                      <div className="flex items-center gap-2 text-xs text-slate-600 bg-indigo-50 border border-indigo-100 rounded-lg px-3 py-2">
+                        <Building2 className="w-3.5 h-3.5 text-indigo-400 shrink-0"/>
+                        <span className="font-semibold">{user.company || user.companyName}</span>
+                      </div>
+                    )}
+                    <div className="border-t border-slate-100 pt-3 space-y-2">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-slate-400">Budget</span>
+                        <span className="font-bold text-emerald-600">Rs.{(task?.acceptedBidAmount||task?.budget)?.toLocaleString('en-IN')}</span>
+                      </div>
+                      <div className="flex justify-between text-xs">
+                        <span className="text-slate-400">Duration</span>
+                        <span className="font-semibold text-slate-700">{task?.duration}</span>
+                      </div>
+                      <div className="flex justify-between text-xs">
+                        <span className="text-slate-400">Posted</span>
+                        <span className="font-semibold text-slate-600">{fmt(task?.createdAt)}</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
+
               </div>
             </div>
 
-            {/* Progress bar — READ ONLY */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">Work Progress (Client-Accepted)</p>
-                <span className="text-sm font-extrabold text-indigo-600">{acceptedPct}%</span>
-              </div>
-              <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-                <div
-                  className={`h-3 rounded-full transition-all duration-700 ${acceptedPct>=100?'bg-emerald-500':acceptedPct>=60?'bg-indigo-500':acceptedPct>=30?'bg-amber-500':'bg-rose-400'}`}
-                  style={{width:`${acceptedPct}%`}}
-                />
-              </div>
-              <p className="text-[11px] text-slate-400 mt-1.5">
-                Progress updates only when you accept a work report. Developer cannot edit this.
-              </p>
-            </div>
-
-            {/* Action buttons */}
-            {['IN_PROGRESS','SUBMITTED','PAYMENT_HELD'].includes(task?.status) && (
-              <div className="flex gap-3 pt-2 border-t border-slate-100">
-                <button onClick={()=>setDisputing(true)}
-                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-rose-600 border border-rose-200 rounded-xl hover:bg-rose-50 transition-colors">
-                  <AlertTriangle className="w-4 h-4"/>Request Cancellation / Dispute
-                </button>
-              </div>
-            )}
           </div>
         )}
 

@@ -325,6 +325,79 @@ class WalletService {
     return transactions;
   }
 
+  async getAdminStats() {
+    const now          = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+
+    const [
+      revTotal,
+      revMTD,
+      revByMonth,
+      escrowTotal,
+      escrowMTD,
+      escrowActive,
+      escrowByMonth,
+      commissionCount,
+    ] = await Promise.all([
+      // All-time revenue from PlatformCommission records
+      PlatformCommission.aggregate([
+        { $group: { _id: null, total: { $sum: '$amount' } } },
+      ]),
+      // Month-to-date revenue
+      PlatformCommission.aggregate([
+        { $match: { createdAt: { $gte: startOfMonth } } },
+        { $group: { _id: null, total: { $sum: '$amount' } } },
+      ]),
+      // Last 6 months revenue breakdown
+      PlatformCommission.aggregate([
+        { $match: { createdAt: { $gte: sixMonthsAgo } } },
+        { $group: { _id: { year: { $year: '$createdAt' }, month: { $month: '$createdAt' } }, total: { $sum: '$amount' } } },
+        { $sort: { '_id.year': 1, '_id.month': 1 } },
+      ]),
+      // All-time escrow held
+      Transaction.aggregate([
+        { $match: { type: 'ESCROW_HOLD' } },
+        { $group: { _id: null, total: { $sum: '$amount' }, count: { $sum: 1 } } },
+      ]),
+      // MTD escrow
+      Transaction.aggregate([
+        { $match: { type: 'ESCROW_HOLD', createdAt: { $gte: startOfMonth } } },
+        { $group: { _id: null, total: { $sum: '$amount' } } },
+      ]),
+      // Currently active escrow (not yet closed)
+      Transaction.aggregate([
+        { $match: { type: 'ESCROW_HOLD', status: { $ne: 'CLOSED' } } },
+        { $group: { _id: null, total: { $sum: '$amount' }, count: { $sum: 1 } } },
+      ]),
+      // Last 6 months escrow breakdown
+      Transaction.aggregate([
+        { $match: { type: 'ESCROW_HOLD', createdAt: { $gte: sixMonthsAgo } } },
+        { $group: { _id: { year: { $year: '$createdAt' }, month: { $month: '$createdAt' } }, total: { $sum: '$amount' } } },
+        { $sort: { '_id.year': 1, '_id.month': 1 } },
+      ]),
+      // Total commission records count
+      PlatformCommission.countDocuments(),
+    ]);
+
+    return {
+      revenue: {
+        total:          revTotal[0]?.total  || 0,
+        mtd:            revMTD[0]?.total    || 0,
+        count:          commissionCount,
+        byMonth:        revByMonth,
+      },
+      escrow: {
+        total:          escrowTotal[0]?.total  || 0,
+        totalCount:     escrowTotal[0]?.count  || 0,
+        mtd:            escrowMTD[0]?.total    || 0,
+        active:         escrowActive[0]?.total || 0,
+        activeCount:    escrowActive[0]?.count || 0,
+        byMonth:        escrowByMonth,
+      },
+    };
+  }
+
   async withdrawFunds(userId, amount) {
     if (amount <= 0) throw new Error('Amount must be positive');
     // Ledger debit — appends DEBIT entry

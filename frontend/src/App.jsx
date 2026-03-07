@@ -29,6 +29,8 @@ import TaskMonitor       from './pages/client/TaskMonitor';
 import ClientWallet      from './pages/client/Wallet';
 
 // Developer pages
+import DeveloperProfileView from './pages/client/DeveloperProfileView';
+import ClientProfileView   from './pages/developer/ClientProfileView';
 import DeveloperDashboard from './pages/developer/Dashboard';
 import FindJobs           from './pages/developer/FindJobs';
 import JobDetails         from './pages/developer/JobDetails';
@@ -38,7 +40,7 @@ import ProjectDetail      from './pages/developer/ProjectDetail';
 import ProjectReport      from './pages/developer/ProjectReport';
 import DeveloperProfile   from './pages/developer/DeveloperProfile';
 import DevSettings        from './pages/developer/Settings';
-import DevStats           from './pages/developer/Stats';
+import DevStats           from './pages/developer/Statistics';
 import DeveloperWallet    from './pages/developer/Wallet';
 
 // Admin pages
@@ -112,6 +114,7 @@ export default function App() {
                 <Route path="profile"               element={<ClientProfile />} />
                 <Route path="settings"              element={<ClientSettings />} />
                 <Route path="tasks/:taskId/monitor"  element={<TaskMonitor />} />
+                <Route path="developer/:developerId" element={<DeveloperProfileView />} />
               </Route>
 
               {/* ── Developer ──────────────────────────────────── */}
@@ -137,8 +140,10 @@ export default function App() {
                 <Route path="messages/task/:taskId"   element={<TaskMessaging />} />
                 <Route path="profile"                 element={<DeveloperProfile />} />
                 <Route path="settings"                element={<DevSettings />} />
+                <Route path="statistics"              element={<DevStats />} />
                 <Route path="status"                  element={<DevStats />} />
                 <Route path="stats"                   element={<DevStats />} />
+                <Route path="client-profile/:clientId" element={<ClientProfileView />} />
               </Route>
 
               {/* ── Admin ──────────────────────────────────────── */}

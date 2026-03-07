@@ -6,12 +6,12 @@ import { Skeleton } from '../../components/ui/skeleton';
 import { EmptyState } from '../../components/ui/empty-state';
 
 export default function Commissions() {
-  const [data, setData] = useState({ txns: [], users: [], tasks: [], loading: true });
+  const [data, setData] = useState({ txns: [], users: [], tasks: [], stats: null, loading: true });
   const navigate        = useNavigate();
 
   useEffect(() => {
-    Promise.all([walletApi.getAllTransactions(), usersApi.getAll(), tasksApi.getAll()])
-      .then(([t, u, tk]) => setData({ txns: t.data || [], users: u.data || [], tasks: tk.data || [], loading: false }))
+    Promise.all([walletApi.getAllTransactions(), usersApi.getAll(), tasksApi.getAll(), walletApi.getAdminStats()])
+      .then(([t, u, tk, s]) => setData({ txns: t.data || [], users: u.data || [], tasks: tk.data || [], stats: s.data || null, loading: false }))
       .catch(() => setData(d => ({ ...d, loading: false })));
   }, []);
 
@@ -23,30 +23,32 @@ export default function Commissions() {
     </div>
   );
 
-  const commissionTxns = data.txns.filter(t => t.type === 'COMMISSION');
-  const totalCommission = commissionTxns.reduce((s, t) => s + (t.amount || 0), 0);
-  const escrowTxns      = data.txns.filter(t => t.type === 'ESCROW_HOLD');
-  const totalEscrow     = escrowTxns.reduce((s, t) => s + (t.amount || 0), 0);
+  // Use aggregated stats from backend (accurate DB aggregation via PlatformCommission model)
+  const totalCommission = data.stats?.revenue?.total  || 0;
+  const mtdCommission   = data.stats?.revenue?.mtd    || 0;
+  const totalEscrow     = data.stats?.escrow?.total   || 0;
+  const activeEscrow    = data.stats?.escrow?.active  || 0;
   const completedTasks  = data.tasks.filter(t => t.status === 'COMPLETED').length;
-  const saleTxns        = data.txns.filter(t => t.type === 'MARKETPLACE_SALE');
-  const totalSales      = saleTxns.reduce((s, t) => s + (t.amount || 0), 0);
+  // Commission txns for the table (proper type)
+  const commissionTxns  = data.txns.filter(t => t.type === 'CREDIT_PLATFORM');
 
   const stats = [
-    { label: 'Platform Commission', value: `₹${totalCommission.toLocaleString()}`, icon: DollarSign,  color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Total Escrow Held',   value: `₹${totalEscrow.toLocaleString()}`,     icon: TrendingUp,  color: 'text-indigo-600',  bg: 'bg-indigo-50'  },
-    { label: 'Marketplace Sales',   value: `₹${totalSales.toLocaleString()}`,      icon: Briefcase,   color: 'text-amber-600',   bg: 'bg-amber-50'   },
-    { label: 'Completed Tasks',     value: completedTasks,                         icon: Users,       color: 'text-purple-600',  bg: 'bg-purple-50'  },
+    { label: 'Platform Commission', value: `₹${totalCommission.toLocaleString('en-IN')}`, icon: DollarSign,  color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { label: 'Commission MTD',      value: `₹${mtdCommission.toLocaleString('en-IN')}`,   icon: TrendingUp,  color: 'text-indigo-600',  bg: 'bg-indigo-50'  },
+    { label: 'Total Escrow Held',   value: `₹${totalEscrow.toLocaleString('en-IN')}`,     icon: Briefcase,   color: 'text-amber-600',   bg: 'bg-amber-50'   },
+    { label: 'Active Escrow',       value: `₹${activeEscrow.toLocaleString('en-IN')}`,    icon: Users,       color: 'text-purple-600',  bg: 'bg-purple-50'  },
   ];
 
   const txTypeMeta = {
-    ESCROW_HOLD:        { label: 'Escrow Hold',      cls: 'bg-amber-100 text-amber-700'    },
-    ESCROW_RELEASE:     { label: 'Escrow Release',   cls: 'bg-emerald-100 text-emerald-700'},
-    MARKETPLACE_SALE:   { label: 'Marketplace Sale', cls: 'bg-blue-100 text-blue-700'      },
-    MARKETPLACE_PAYOUT: { label: 'Payout',           cls: 'bg-cyan-100 text-cyan-700'      },
-    COMMISSION:         { label: 'Commission',       cls: 'bg-purple-100 text-purple-700'  },
-    REFUND:             { label: 'Refund',           cls: 'bg-red-100 text-red-700'        },
-    CREDIT:             { label: 'Credit',           cls: 'bg-green-100 text-green-700'    },
-    WITHDRAWAL:         { label: 'Withdrawal',       cls: 'bg-rose-100 text-rose-700'      },
+    ESCROW_HOLD:      { label: 'Escrow Hold',      cls: 'bg-amber-100 text-amber-700'    },
+    ESCROW_RELEASE:   { label: 'Escrow Release',   cls: 'bg-teal-100 text-teal-700'      },
+    DEBIT_ESCROW:     { label: 'Escrow Settled',   cls: 'bg-orange-100 text-orange-700'  },
+    CREDIT_PLATFORM:  { label: 'Commission',       cls: 'bg-emerald-100 text-emerald-700'},
+    CREDIT_DEVELOPER: { label: 'Dev Payout',       cls: 'bg-indigo-100 text-indigo-700'  },
+    REFUND:           { label: 'Refund',           cls: 'bg-red-100 text-red-700'        },
+    CREDIT:           { label: 'Wallet Credit',    cls: 'bg-green-100 text-green-700'    },
+    DEBIT:            { label: 'Withdrawal',       cls: 'bg-rose-100 text-rose-700'      },
+    COMMISSION:       { label: 'Commission (old)', cls: 'bg-purple-100 text-purple-700'  },
   };
 
   return (

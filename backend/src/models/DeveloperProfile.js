@@ -97,6 +97,16 @@ const developerProfileSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+
+  // ═══════════ PORTFOLIO ITEMS ═══════════
+  portfolio: [{
+    title:       { type: String, trim: true },
+    description: { type: String, trim: true },
+    image:       { type: String, trim: true },
+    techStack:   [{ type: String }],
+    link:        { type: String, trim: true },
+    createdAt:   { type: Date, default: Date.now },
+  }],
   
   // ═══════════ STATISTICS (Auto-calculated or manual) ═══════════
   totalEarnings: {

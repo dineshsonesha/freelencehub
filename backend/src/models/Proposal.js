@@ -29,7 +29,7 @@ const proposalSchema = new mongoose.Schema({
   status: {
     type: String,
     enum: {
-      values: ['PENDING', 'ACCEPTED', 'REJECTED'],
+      values: ['PENDING', 'ACCEPTED', 'REJECTED', 'WITHDRAWN'],
       message: '{VALUE} is not a valid status'
     },
     default: 'PENDING'

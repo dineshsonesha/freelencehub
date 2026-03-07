@@ -177,12 +177,6 @@ export default function DeveloperWallet() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 animate-fade-in">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Developer Wallet</h1>
-        <p className="text-sm text-slate-500 mt-1">Manage your earnings, add balance, and view transaction history.</p>
-      </div>
-
-      {/* Balance Card */}
       <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-8 text-white shadow-xl">
         <div className="absolute top-0 right-0 -mt-6 -mr-6 w-40 h-40 bg-white/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 -mb-6 -ml-6 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl pointer-events-none" />

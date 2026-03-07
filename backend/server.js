@@ -19,15 +19,20 @@ const walletRoutes     = require('./src/routes/walletRoutes');
 const messageRoutes    = require('./src/routes/messageRoutes');
 const disputeRoutes    = require('./src/routes/disputeRoutes');
 const monitoringRoutes = require('./src/routes/monitoringRoutes');
+const projectRoutes    = require('./src/routes/projectRoutes');
 
 // Initialize Express app
 const app    = express();
 const server = http.createServer(app);
 
 // ── Socket.io setup ────────────────────────────────────────────────────────
+const socketOrigin = process.env.NODE_ENV === 'production'
+  ? (process.env.CLIENT_URL || '').split(',').map(s => s.trim())
+  : /^http:\/\/localhost(:\d+)?$/;
+
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_URL || 'http://localhost:3000',
+    origin: socketOrigin,
     methods: ['GET', 'POST'],
     credentials: true,
   },
@@ -96,8 +101,23 @@ io.on('connection', (socket) => {
 connectDB();
 
 // ── Express middleware ─────────────────────────────────────────────────────
+const allowedOrigins = process.env.NODE_ENV === 'production'
+  ? (process.env.CLIENT_URL || '').split(',')
+  : /^http:\/\/localhost(:\d+)?$/;
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:3000',
+  origin: (origin, callback) => {
+    // Allow requests with no origin (mobile apps, Postman, server-to-server)
+    if (!origin) return callback(null, true);
+    if (process.env.NODE_ENV !== 'production') {
+      // In development accept any localhost port
+      if (/^http:\/\/localhost(:\d+)?$/.test(origin)) return callback(null, true);
+    } else {
+      const list = (process.env.CLIENT_URL || '').split(',').map(s => s.trim());
+      if (list.includes(origin)) return callback(null, true);
+    }
+    callback(new Error(`CORS: origin ${origin} not allowed`));
+  },
   credentials: true,
 }));
 app.use(express.json());
@@ -122,6 +142,7 @@ app.use('/api/wallet',     walletRoutes);
 app.use('/api/messages',   messageRoutes);
 app.use('/api/disputes',   disputeRoutes);
 app.use('/api/monitoring', monitoringRoutes);
+app.use('/api/projects',  projectRoutes);
 
 // ── 404 handler ────────────────────────────────────────────────────────────
 app.use((req, res) => {

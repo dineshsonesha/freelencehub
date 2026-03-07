@@ -6,6 +6,7 @@ const User = require('../models/User');
 const DeveloperProfile = require('../models/DeveloperProfile');
 const ClientProfile = require('../models/ClientProfile');
 const Wallet = require('../models/Wallet');
+const Task = require('../models/Task');
 const emailService = require('./emailService');
 const otpService = require('./otpService');
 
@@ -437,6 +438,55 @@ class UserService {
     return users;
   }
 
+  /**
+   * Public profile view — available to any authenticated user.
+   * Returns enriched client data with live stats + recent jobs.
+   */
+  async getClientPublicProfile(clientId) {
+    const user = await User.findById(clientId).select('-password -phoneOtpHash -emailVerificationToken -emailVerificationExpires');
+    if (!user) throw new Error('User not found');
+    if (user.role !== 'CLIENT') throw new Error('This user is not a client');
+
+    const [clientProfile, totalJobsPosted, activeJobs, completedJobs, recentJobs] = await Promise.all([
+      ClientProfile.findOne({ userId: clientId }),
+      Task.countDocuments({ clientId }),
+      Task.countDocuments({ clientId, status: 'OPEN' }),
+      Task.countDocuments({ clientId, status: 'COMPLETED' }),
+      Task.find({ clientId })
+        .select('title description budget duration techSkills status category createdAt acceptedBidAmount')
+        .sort({ createdAt: -1 })
+        .limit(8)
+        .lean(),
+    ]);
+
+    const cp = clientProfile ? clientProfile.toObject() : {};
+
+    // Override stored counters with live values
+    cp.totalJobsPosted = totalJobsPosted;
+    cp.activeJobs      = activeJobs;
+    cp.completedJobs   = completedJobs;
+
+    // Compute avgProjectBudget from actual tasks if not set
+    if ((!cp.avgProjectBudget || cp.avgProjectBudget === 0) && totalJobsPosted > 0) {
+      const budgetAgg = await Task.aggregate([
+        { $match: { clientId: user._id } },
+        { $group: { _id: null, avg: { $avg: '$budget' } } },
+      ]);
+      cp.avgProjectBudget = budgetAgg[0]?.avg ? Math.round(budgetAgg[0].avg) : 0;
+    }
+
+    // Derive a 5-star rating from hireRate
+    cp.averageRating = cp.hireRate > 0
+      ? Math.min(5, parseFloat((cp.hireRate / 20).toFixed(1)))
+      : null;
+
+    return {
+      user: this.mapUser(user),
+      profile: cp,
+      recentJobs,
+    };
+  }
+
   async getAllDevelopers() {
     const developers = await User.find({ role: 'DEVELOPER' }).select('-password');
     const profiles = await Promise.all(
@@ -447,6 +497,65 @@ class UserService {
       user: dev,
       profile: profiles[index]
     }));
+  }
+
+  /**
+   * Public developer profile — enriched view for any authenticated user.
+   * Returns user, profile (with live task stats), portfolio.
+   */
+  async getDeveloperPublicProfile(developerId) {
+    const user = await User.findById(developerId)
+      .select('-password -phoneOtpHash -emailVerificationToken -emailVerificationExpires');
+    if (!user) throw new Error('User not found');
+    if (user.role !== 'DEVELOPER') throw new Error('This user is not a developer');
+
+    const [devProfile, completedJobs, activeJobs] = await Promise.all([
+      DeveloperProfile.findOne({ userId: developerId }),
+      Task.countDocuments({ developerId, status: 'COMPLETED' }),
+      Task.countDocuments({ developerId, status: { $in: ['IN_PROGRESS', 'SUBMITTED'] } }),
+    ]);
+
+    const dp = devProfile ? devProfile.toObject() : {};
+
+    // Overlay live stats (trust DB stored values if no live data yet)
+    if (completedJobs > 0) dp.totalJobs = completedJobs;
+    dp.activeJobs = activeJobs;
+
+    return {
+      user: this.mapUser(user),
+      profile: dp,
+    };
+  }
+
+  async addPortfolioItem(userId, item) {
+    const devProfile = await DeveloperProfile.findOne({ userId });
+    if (!devProfile) throw new Error('Developer profile not found');
+
+    // Sanitize inputs
+    const safeItem = {
+      title:       (item.title       || '').trim().slice(0, 100),
+      description: (item.description || '').trim().slice(0, 500),
+      image:       (item.image       || '').trim(),
+      techStack:   (Array.isArray(item.techStack) ? item.techStack : []).map(t => String(t).trim()).filter(Boolean).slice(0, 20),
+      link:        (item.link        || '').trim(),
+    };
+
+    devProfile.portfolio.push(safeItem);
+    await devProfile.save();
+    return devProfile.portfolio[devProfile.portfolio.length - 1];
+  }
+
+  async deletePortfolioItem(userId, itemId) {
+    const devProfile = await DeveloperProfile.findOne({ userId });
+    if (!devProfile) throw new Error('Developer profile not found');
+
+    const originalLength = devProfile.portfolio.length;
+    devProfile.portfolio = devProfile.portfolio.filter(p => p._id.toString() !== itemId);
+
+    if (devProfile.portfolio.length === originalLength) throw new Error('Portfolio item not found');
+
+    await devProfile.save();
+    return { deleted: true };
   }
 
   generateToken(userId, role, email) {

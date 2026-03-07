@@ -172,7 +172,7 @@ export default function MonitorTasks() {
                   const busy = actionId === t._id;
                   return (
                     <tr key={t._id} className="hover:bg-slate-50">
-                      <td className="px-6 py-3 font-medium text-slate-800 max-w-xs truncate">{t.title}</td>
+                      <td className="px-6 py-3 font-medium text-slate-800 max-w-xs truncate capitalize">{t.title}</td>
                       <td className="px-6 py-3 text-slate-500">{t.clientId?.name || '—'}</td>
                       <td className="px-6 py-3 text-slate-500">{t.developerId?.name || '—'}</td>
                       <td className="px-6 py-3 text-emerald-600 font-semibold">₹{(t.acceptedBidAmount || t.budget)?.toLocaleString()}</td>

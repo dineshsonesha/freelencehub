@@ -93,6 +93,45 @@ class UserController {
     }
   }
 
+  async getClientPublicProfile(req, res) {
+    try {
+      const result = await userService.getClientPublicProfile(req.params.id);
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      const status = error.message === 'User not found' ? 404 : 400;
+      res.status(status).json({ success: false, error: error.message });
+    }
+  }
+
+  async getDeveloperPublicProfile(req, res) {
+    try {
+      const result = await userService.getDeveloperPublicProfile(req.params.id);
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      const status = error.message === 'User not found' ? 404 : 400;
+      res.status(status).json({ success: false, error: error.message });
+    }
+  }
+
+  async addPortfolioItem(req, res) {
+    try {
+      const item = await userService.addPortfolioItem(req.user.userId, req.body);
+      res.status(201).json({ success: true, data: item });
+    } catch (error) {
+      res.status(400).json({ success: false, error: error.message });
+    }
+  }
+
+  async deletePortfolioItem(req, res) {
+    try {
+      const result = await userService.deletePortfolioItem(req.user.userId, req.params.itemId);
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      const status = error.message === 'Portfolio item not found' ? 404 : 400;
+      res.status(status).json({ success: false, error: error.message });
+    }
+  }
+
   async getAllUsers(req, res) {
     try {
       const result = await userService.getAllUsers();

@@ -12,8 +12,11 @@ const clientProfileSchema = new mongoose.Schema({
   companyName: {
     type: String,
     trim: true
-  },
-  companyDescription: {
+  },  headline: {
+    type: String,
+    trim: true,
+    maxlength: 120,
+  },  companyDescription: {
     type: String,
     trim: true
   },
@@ -36,8 +39,14 @@ const clientProfileSchema = new mongoose.Schema({
   location: {
     type: String,
     trim: true
+  },  city: {
+    type: String,
+    trim: true
   },
-  website: {
+  country: {
+    type: String,
+    trim: true
+  },  website: {
     type: String,
     trim: true
   },

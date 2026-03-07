@@ -1,39 +1,68 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { tasksApi, walletApi, disputesApi } from '../../lib/api';
-import { Briefcase, Users, DollarSign, Loader2, Trash2, MessageSquare, CreditCard, CheckCircle, AlertTriangle } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/empty-state';
+import { useEffect, useState, useMemo } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { tasksApi, walletApi, disputesApi, proposalsApi } from '../../lib/api';
+import {
+  Briefcase, Users, Loader2, Trash2, MessageSquare,
+  CreditCard, CheckCircle, AlertTriangle, Plus, Clock, Eye,
+  Search, IndianRupee, Pencil,
+} from 'lucide-react';
 import Swal from 'sweetalert2';
 
-const STATUS_COLOR = {
-  OPEN:'bg-blue-100 text-blue-700', PAYMENT_HELD:'bg-amber-100 text-amber-700',
-  IN_PROGRESS:'bg-indigo-100 text-indigo-700', SUBMITTED:'bg-purple-100 text-purple-700',
-  COMPLETED:'bg-green-100 text-green-700', CANCELLED:'bg-red-100 text-red-700',
-  DISPUTED:'bg-rose-100 text-rose-700', REFUNDED:'bg-slate-100 text-slate-600',
+// ─── constants ──────────────────────────────────────────────────────────────
+const STATUS_META = {
+  OPEN:         { label: 'Open',              cls: 'bg-sky-100 text-sky-700 border-sky-200',             bar: 'bg-sky-400'     },
+  PAYMENT_HELD: { label: 'Funded',            cls: 'bg-amber-100 text-amber-700 border-amber-200',       bar: 'bg-amber-400'   },
+  IN_PROGRESS:  { label: 'In Progress',       cls: 'bg-indigo-100 text-indigo-700 border-indigo-200',    bar: 'bg-indigo-400'  },
+  SUBMITTED:    { label: 'Awaiting Approval', cls: 'bg-purple-100 text-purple-700 border-purple-200',    bar: 'bg-purple-400'  },
+  COMPLETED:    { label: 'Completed',         cls: 'bg-emerald-100 text-emerald-700 border-emerald-200', bar: 'bg-emerald-400' },
+  DISPUTED:     { label: 'Disputed',          cls: 'bg-rose-100 text-rose-700 border-rose-200',          bar: 'bg-rose-400'    },
+  CANCELLED:    { label: 'Cancelled',         cls: 'bg-slate-100 text-slate-500 border-slate-200',       bar: 'bg-slate-300'   },
+  REFUNDED:     { label: 'Refunded',          cls: 'bg-slate-100 text-slate-500 border-slate-200',       bar: 'bg-slate-300'   },
 };
-const STATUS_LABEL = {
-  OPEN: 'Open', PAYMENT_HELD: 'Paid • In Progress',
-  IN_PROGRESS: 'In Progress', SUBMITTED: 'Awaiting Approval',
-  COMPLETED: 'Completed', CANCELLED: 'Cancelled',
-  DISPUTED: 'Disputed', REFUNDED: 'Refunded',
-};
+
+const ACTIVE = ['OPEN','PAYMENT_HELD','IN_PROGRESS','SUBMITTED','DISPUTED'];
+const TABS = [
+  { key: 'all',       label: 'All',       filter: () => true },
+  { key: 'open',      label: 'Open',      filter: t => t.status === 'OPEN' },
+  { key: 'active',    label: 'Active',    filter: t => ['PAYMENT_HELD','IN_PROGRESS','SUBMITTED'].includes(t.status) },
+  { key: 'completed', label: 'Completed', filter: t => t.status === 'COMPLETED' },
+  { key: 'disputed',  label: 'Disputed',  filter: t => t.status === 'DISPUTED' },
+];
+
+const fmtCur = n => n ? Number(n).toLocaleString('en-IN') : '—';
+const fmt    = d => d ? new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit'}) : '—';
+
+// ─── Component ───────────────────────────────────────────────────────────────
 
 export default function MyJobs() {
-  const [tasks, setTasks]       = useState([]);
-  const [loading, setLoading]   = useState(true);
-  const [actionId, setActionId]       = useState(null);
+  const [tasks,    setTasks]    = useState([]);
+  const [counts,   setCounts]   = useState({});
+  const [loading,  setLoading]  = useState(true);
+  const [actionId, setActionId] = useState(null);
+  const [tab,      setTab]      = useState('all');
+  const [search,   setSearch]   = useState('');
   const navigate = useNavigate();
 
-  useEffect(() => { load(); }, []);
   const load = async () => {
+    setLoading(true);
     try {
       const r = await tasksApi.getMyTasks();
       const allTasks = r.data || [];
       setTasks(allTasks);
+      const openJobs = allTasks.filter(t => t.status === 'OPEN');
+      if (openJobs.length > 0) {
+        const results = await Promise.allSettled(openJobs.map(t => proposalsApi.getByTask(t._id)));
+        const countMap = {};
+        openJobs.forEach((t, i) => {
+          const res = results[i];
+          countMap[t._id] = res.status === 'fulfilled' ? (res.value?.data?.length || 0) : 0;
+        });
+        setCounts(countMap);
+      }
     } catch {}
     finally { setLoading(false); }
   };
+  useEffect(() => { load(); }, []);
 
   const holdEscrow = async (task) => {
     const bidAmount = task.acceptedBidAmount || task.budget;
@@ -43,7 +72,7 @@ export default function MyJobs() {
       html: `Pay <b>₹${bidAmount?.toLocaleString()}</b> to start this project?<br><small class="text-slate-500">The payment is held by the admin and only released to the developer after you approve the completed work (10% platform fee applies).</small>`,
       confirmButtonText: 'Yes, Pay Now',
       showCancelButton: true,
-      confirmButtonColor: '#059669',
+      confirmButtonColor: '#4f46e5',
     });
     if (!confirm.isConfirmed) return;
     setActionId(task._id);
@@ -62,7 +91,7 @@ export default function MyJobs() {
       icon: 'info',
       title: 'Work Submitted',
       html: 'Your approval has been recorded.<br/>Admin will verify and release payment to the developer.',
-      confirmButtonColor: '#059669',
+      confirmButtonColor: '#4f46e5',
     });
   };
 
@@ -94,110 +123,258 @@ export default function MyJobs() {
     setActionId(null);
   };
 
+  // ── derived data ──────────────────────────────────────────────────────────
+  const filtered = useMemo(() => {
+    const tabFn = TABS.find(t => t.key === tab)?.filter ?? (() => true);
+    const q = search.trim().toLowerCase();
+    return tasks
+      .filter(tabFn)
+      .filter(t => !q || t.title.toLowerCase().includes(q) || t.description?.toLowerCase().includes(q))
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }, [tasks, tab, search]);
+
+  // ── loading skeleton ───────────────────────────────────────────────────────
   if (loading) return (
-    <div className="max-w-6xl mx-auto space-y-6">
-      <div className="flex items-center justify-between"><Skeleton className="h-8 w-32"/><Skeleton className="h-10 w-32"/></div>
-      <div className="space-y-4">{[1,2,3].map(i=>(
-        <div key={i} className="bg-white rounded-xl border border-slate-200 p-5">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1 space-y-3">
-              <Skeleton className="h-6 w-1/3"/><Skeleton className="h-4 w-full"/><Skeleton className="h-4 w-2/3"/>
-              <div className="flex gap-4 pt-2"><Skeleton className="h-4 w-20"/><Skeleton className="h-4 w-20"/></div>
+    <div className="space-y-5">
+      <div className="flex gap-3">
+        <div className="h-10 flex-1 bg-slate-100 animate-pulse rounded-xl" />
+        <div className="h-10 w-36 bg-slate-100 animate-pulse rounded-xl" />
+      </div>
+      <div className="h-9 w-80 bg-slate-100 animate-pulse rounded-xl" />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {[1,2,3,4].map(i => (
+          <div key={i} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div className="flex justify-between gap-3">
+              <div className="h-5 w-40 bg-slate-100 animate-pulse rounded-lg" />
+              <div className="h-5 w-20 bg-slate-100 animate-pulse rounded-full" />
             </div>
-            <Skeleton className="h-8 w-24"/>
+            <div className="h-4 w-full bg-slate-100 animate-pulse rounded" />
+            <div className="h-4 w-3/4 bg-slate-100 animate-pulse rounded" />
+            <div className="flex gap-2 pt-2">
+              <div className="h-5 w-16 bg-slate-100 animate-pulse rounded" />
+              <div className="h-5 w-16 bg-slate-100 animate-pulse rounded" />
+            </div>
           </div>
-        </div>
-      ))}</div>
+        ))}
+      </div>
     </div>
   );
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">My Jobs</h1>
-        <Link to="/client/post-job" className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg transition-colors shadow-soft">+ Post New Job</Link>
+    <div className="space-y-5">
+
+      {/* ── Toolbar ─────────────────────────────────────────────────────── */}
+      <div className="flex gap-3 items-center">
+        <div className="relative flex-1">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+          <input
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Search jobs by title or description…"
+            className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all bg-white shadow-sm"
+          />
+        </div>
+        <Link to="/client/post-job"
+          className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl transition-colors shadow-sm whitespace-nowrap">
+          <Plus className="w-4 h-4" /> Post New Job
+        </Link>
       </div>
 
-      {tasks.length === 0 ? (
-        <EmptyState icon={Briefcase} title="No jobs posted yet"
-          description="Post a job to start receiving proposals from developers."
-          actionLabel="Post Your First Job" onAction={() => navigate('/client/post-job')}/>
+      {/* ── Filter tabs ─────────────────────────────────────────────────── */}
+      {tasks.length > 0 && (
+        <div className="flex gap-1 bg-slate-100 p-1 rounded-xl w-fit flex-wrap">
+          {TABS.map(({ key, label, filter }) => {
+            const count = tasks.filter(filter).length;
+            return (
+              <button key={key} onClick={() => setTab(key)}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  tab === key ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                }`}>
+                {label}
+                {count > 0 && (
+                  <span className={`ml-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold ${
+                    tab === key ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-200 text-slate-500'
+                  }`}>{count}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* ── Empty state ─────────────────────────────────────────────────── */}
+      {filtered.length === 0 ? (
+        <div className="flex flex-col items-center py-20 gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center">
+            {search ? <Search className="w-6 h-6 text-slate-300" /> : <Briefcase className="w-6 h-6 text-slate-300" />}
+          </div>
+          <div className="text-center">
+            <p className="font-semibold text-slate-700">
+              {search ? `No jobs match "${search}"` : tab === 'all' ? 'No jobs posted yet' : `No ${tab} jobs found`}
+            </p>
+            <p className="text-slate-400 text-sm mt-1">
+              {search
+                ? 'Try adjusting your search term.'
+                : tab === 'all'
+                  ? 'Post your first job to start receiving proposals.'
+                  : 'Switch to "All" to see every job.'}
+            </p>
+          </div>
+          {tab === 'all' && !search && (
+            <Link to="/client/post-job"
+              className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 transition-colors">
+              <Plus className="w-4 h-4" /> Post a Job
+            </Link>
+          )}
+        </div>
+
       ) : (
-        <div className="space-y-4">
-          {tasks.map(task => (
-            <div key={task._id} onClick={() => navigate(`/client/my-jobs/${task._id}`)} className="bg-white rounded-xl border border-slate-200 p-5 shadow-soft hover:shadow-soft-lg transition-all duration-200 cursor-pointer">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <h3 className="font-semibold text-slate-800">{task.title}</h3>
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${STATUS_COLOR[task.status]||'bg-slate-100 text-slate-600'}`}>
-                      {STATUS_LABEL[task.status] || task.status?.replace(/_/g,' ')}
+        /* ── Job cards grid ─────────────────────────────────────────────── */
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filtered.map(task => {
+            const sm = STATUS_META[task.status] ?? { label: task.status, cls: 'bg-slate-100 text-slate-500 border-slate-200', bar: 'bg-slate-300' };
+            const proposalCount = counts[task._id] ?? 0;
+            return (
+              <div
+                key={task._id}
+                className={`group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col cursor-pointer border-t-4 ${sm.bar.replace('bg-', 'border-t-')}`}
+                onClick={() => navigate(`/client/my-jobs/${task._id}`)}
+              >
+                <div className="p-5 flex flex-col flex-1 gap-3">
+
+                  {/* Row 1: status badge + actions */}
+                  <div className="flex items-center justify-between">
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold border ${sm.cls}`}>
+                      {sm.label}
                     </span>
-                    {task.developerId && (
-                      <span className="flex items-center gap-1 text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
-                        <Users className="w-3 h-3"/> {task.developerId?.name || 'Developer assigned'}
+                    <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
+                      {task.status === 'OPEN' && (
+                        <button
+                          onClick={() => navigate(`/client/my-jobs/${task._id}`)}
+                          className="p-1.5 text-slate-300 hover:text-indigo-500 hover:bg-indigo-50 rounded-lg transition-colors"
+                          title="Edit job"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                      {task.status === 'OPEN' && !task.developerId && (
+                        <button
+                          onClick={() => deleteTask(task._id)}
+                          className="p-1.5 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-colors"
+                          title="Delete job"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Row 2: Title */}
+                  <h3 className="font-extrabold text-slate-900 text-[15px] leading-snug line-clamp-1 group-hover:text-indigo-700 transition-colors capitalize tracking-tight">
+                    {task.title}
+                  </h3>
+
+                  {/* Row 3: Description — always exactly 2 lines */}
+                  <p className="text-[13px] text-slate-500 line-clamp-2 leading-relaxed min-h-[2.5rem]">
+                    {task.description}
+                  </p>
+
+                  {/* Row 4: Skill tags */}
+                  <div className="flex items-center gap-1.5 overflow-hidden h-6">
+                    {task.techSkills?.slice(0, 3).map(s => (
+                      <span key={s} className="shrink-0 bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">
+                        {s}
                       </span>
+                    ))}
+                    {task.techSkills?.length > 3 && (
+                      <span className="shrink-0 text-xs text-slate-400 font-medium">+{task.techSkills.length - 3}</span>
                     )}
                   </div>
-                  <p className="text-sm text-slate-500 mt-1 line-clamp-2">{task.description}</p>
-                  <div className="flex items-center gap-4 mt-3 text-sm text-slate-500">
-                    <span className="flex items-center gap-1"><DollarSign className="w-4 h-4"/>₹{(task.acceptedBidAmount || task.budget)?.toLocaleString()}</span>
-                    <span className="flex items-center gap-1"><Briefcase className="w-4 h-4"/>{task.duration}</span>
-                    {task.techSkills?.slice(0,3).map(s=><span key={s} className="bg-slate-100 px-2 py-0.5 rounded text-xs">{s}</span>)}
-                  </div>
-                </div>
 
-                <div className="flex items-center gap-2 flex-shrink-0 flex-wrap justify-end">
-                  {/* View proposals — only on OPEN */}
-                  {task.status === 'OPEN' && (
-                    <Link to={`/client/proposals/${task._id}`}
-                      onClick={(e) => e.stopPropagation()}
-                      className="flex items-center gap-1 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-lg transition-colors">
-                      <Users className="w-3.5 h-3.5"/>Proposals
-                    </Link>
-                  )}
-                  {task.status === 'OPEN' && task.developerId && (
-                    <button onClick={(e) => { e.stopPropagation(); holdEscrow(task); }} disabled={actionId===task._id}
-                      className="flex items-center gap-1 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-lg transition-colors disabled:opacity-60">
-                      {actionId===task._id?<Loader2 className="w-3.5 h-3.5 animate-spin"/>:<CreditCard className="w-3.5 h-3.5"/>}Pay for Project
-                    </button>
-                  )}
-                  {['PAYMENT_HELD','IN_PROGRESS','SUBMITTED'].includes(task.status) && (
-                    <button onClick={(e) => { e.stopPropagation(); navigate(`/client/messages/task/${task._id}`); }}
-                      className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded-lg transition-colors">
-                      <MessageSquare className="w-3.5 h-3.5"/>Chat
-                    </button>
-                  )}
-                  {task.status === 'SUBMITTED' && (
-                    <button onClick={(e) => { e.stopPropagation(); requestCompletion(); }}
-                      className="flex items-center gap-1 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-lg transition-colors">
-                      <CheckCircle className="w-3.5 h-3.5"/>Approve Work (Admin Release)
-                    </button>
-                  )}
-                  {task.status === 'IN_PROGRESS' && (
-                    <button onClick={(e) => { e.stopPropagation(); raiseDispute(task); }} disabled={actionId===task._id}
-                      className="flex items-center gap-1 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-lg transition-colors disabled:opacity-60">
-                      {actionId===task._id?<Loader2 className="w-3.5 h-3.5 animate-spin"/>:<AlertTriangle className="w-3.5 h-3.5"/>}Dispute
-                    </button>
-                  )}
-                  {task.status === 'COMPLETED' && (
-                    <span className="flex items-center gap-1 px-3 py-1.5 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded-lg">
-                      <CheckCircle className="w-3.5 h-3.5"/>Completed
+                  {/* Row 5: Budget · Duration · Developer · date */}
+                  <div className="flex items-center gap-4 text-[12px] text-slate-500 pt-1 border-t border-slate-100">
+                    <span className="flex items-center gap-1 font-bold text-emerald-600">
+                      <IndianRupee className="w-3.5 h-3.5" />
+                      {fmtCur(task.acceptedBidAmount || task.budget)}
                     </span>
-                  )}
-                  {task.status === 'OPEN' && !task.developerId && (
-                    <button onClick={(e) => { e.stopPropagation(); deleteTask(task._id); }} className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-                      <Trash2 className="w-4 h-4"/>
-                    </button>
-                  )}
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      {task.duration || '—'}
+                    </span>
+                    {task.developerId && (
+                      <span className="flex items-center gap-1 truncate max-w-[100px]">
+                        <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span className="truncate">{task.developerId?.name || 'Developer'}</span>
+                      </span>
+                    )}
+                    {task.status === 'OPEN' && proposalCount > 0 && (
+                      <span className="flex items-center gap-1 text-indigo-600 font-semibold">
+                        <Users className="w-3.5 h-3.5" />
+                        {proposalCount}
+                      </span>
+                    )}
+                    <span className="ml-auto text-slate-400 text-[11px] shrink-0">{fmt(task.createdAt)}</span>
+                  </div>
+
+                  {/* Row 6: Action buttons */}
+                  <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
+                    {task.status === 'OPEN' && (
+                      <Link to={`/client/proposals/${task._id}`}
+                        className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-colors shadow-sm">
+                        <Eye className="w-3.5 h-3.5" />
+                        Proposals{proposalCount > 0 ? ` (${proposalCount})` : ''}
+                      </Link>
+                    )}
+                    {task.status === 'OPEN' && task.developerId && (
+                      <button
+                        onClick={() => holdEscrow(task)}
+                        disabled={actionId === task._id}
+                        className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shadow-sm disabled:opacity-60"
+                      >
+                        {actionId === task._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CreditCard className="w-3.5 h-3.5" />}
+                        Fund
+                      </button>
+                    )}
+                    {['PAYMENT_HELD','IN_PROGRESS','SUBMITTED'].includes(task.status) && (
+                      <button
+                        onClick={() => navigate(`/client/my-jobs/${task._id}`)}
+                        className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" /> Chat
+                      </button>
+                    )}
+                    {task.status === 'SUBMITTED' && (
+                      <button
+                        onClick={e => { e.stopPropagation(); navigate(`/client/my-jobs/${task._id}`, { state: { tab: 'Reports' } }); }}
+                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-colors shadow-sm"
+                      >
+                        <CheckCircle className="w-3.5 h-3.5" /> Approve Work
+                      </button>
+                    )}
+                    {task.status === 'IN_PROGRESS' && (
+                      <button
+                        onClick={() => raiseDispute(task)}
+                        disabled={actionId === task._id}
+                        className="flex items-center gap-1.5 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl transition-colors disabled:opacity-60"
+                      >
+                        {actionId === task._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <AlertTriangle className="w-3.5 h-3.5" />}
+                        Dispute
+                      </button>
+                    )}
+                    {task.status === 'COMPLETED' && (
+                      <div className="flex items-center gap-1.5 text-emerald-600 text-xs font-bold">
+                        <CheckCircle className="w-4 h-4" /> Payment released
+                      </div>
+                    )}
+                  </div>
+
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
   );
 }
-
 

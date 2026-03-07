@@ -32,7 +32,7 @@ export const developerNav = [
   { label: 'My Proposals',     path: '/developer/my-proposals',    icon: DescriptionOutlined },
   { label: 'Active Projects',  path: '/developer/active-projects', icon: AssignmentOutlined },
   { label: 'Wallet',           path: '/developer/wallet',          icon: AccountBalanceWalletOutlined },
-  { label: 'Status',           path: '/developer/status',          icon: SensorsOutlined },
+  { label: 'Statistics',        path: '/developer/statistics',      icon: BarChartOutlined },
   { label: 'Profile',          path: '/developer/profile',         icon: PersonOutlined },
   { label: 'Settings',         path: '/developer/settings',        icon: SettingsOutlined },
 ];
