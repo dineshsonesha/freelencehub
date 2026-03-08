@@ -207,10 +207,18 @@ export const ThemeProvider = ({ children }) => {
     return saved;
   });
 
-  // Keep HTML class in sync whenever mode changes
+  // Counter — incremented by ForceLight on auth pages, decremented on unmount.
+  // When > 0 the dark class must NOT be applied regardless of user preference.
+  const [forceLightCount, setForceLightCount] = useState(0);
+  const pushForceLight = () => setForceLightCount(n => n + 1);
+  const popForceLight  = () => setForceLightCount(n => Math.max(0, n - 1));
+
+  const effectiveMode = forceLightCount > 0 ? 'light' : mode;
+
+  // Keep HTML class in sync whenever effective mode changes
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', mode === 'dark');
-  }, [mode]);
+    document.documentElement.classList.toggle('dark', effectiveMode === 'dark');
+  }, [effectiveMode]);
 
   const toggleTheme = () => {
     const next = mode === 'light' ? 'dark' : 'light';
@@ -218,10 +226,10 @@ export const ThemeProvider = ({ children }) => {
     localStorage.setItem('theme', next);
   };
 
-  const theme = useMemo(() => getTheme(mode), [mode]);
+  const theme = useMemo(() => getTheme(effectiveMode), [effectiveMode]);
 
   return (
-    <ThemeContext.Provider value={{ mode, toggleTheme }}>
+    <ThemeContext.Provider value={{ mode: effectiveMode, toggleTheme, pushForceLight, popForceLight }}>
       <MuiThemeProvider theme={theme}>
         <CssBaseline />
         {children}

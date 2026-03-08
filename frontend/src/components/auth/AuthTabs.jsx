@@ -5,16 +5,16 @@ import SignupForm from "./SignupForm";
 const AuthTabs = () => {
   return (
     <Tabs defaultValue="login" className="w-full">
-      <TabsList className="grid w-full grid-cols-2 mb-8 h-12 bg-slate-100/80 p-1 rounded-xl border border-slate-200">
+      <TabsList className="grid w-full grid-cols-2 mb-8 h-12 bg-slate-100 p-1 rounded-lg">
         <TabsTrigger 
           value="login" 
-          className="rounded-lg text-sm font-semibold transition-all duration-200 data-[state=active]:bg-white data-[state=active]:text-indigo-600 data-[state=active]:shadow-md data-[state=active]:shadow-indigo-100/60 data-[state=inactive]:text-slate-500 hover:text-slate-700"
+          className="rounded-md text-sm font-medium transition-all data-[state=active]:bg-white data-[state=active]:text-indigo-600 data-[state=active]:shadow-sm data-[state=inactive]:text-slate-500 hover:text-indigo-500"
         >
           Log In
         </TabsTrigger>
         <TabsTrigger 
           value="signup"
-          className="rounded-lg text-sm font-semibold transition-all duration-200 data-[state=active]:bg-white data-[state=active]:text-indigo-600 data-[state=active]:shadow-md data-[state=active]:shadow-indigo-100/60 data-[state=inactive]:text-slate-500 hover:text-slate-700"
+          className="rounded-md text-sm font-medium transition-all data-[state=active]:bg-white data-[state=active]:text-indigo-600 data-[state=active]:shadow-sm data-[state=inactive]:text-slate-500 hover:text-indigo-500"
         >
           Create Account
         </TabsTrigger>

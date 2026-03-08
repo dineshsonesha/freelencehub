@@ -1,25 +1,20 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import { AuthProvider } from './context/AuthContext';
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider, useAppTheme } from './context/ThemeContext';
 import { LayoutProvider } from './context/LayoutContext';
 import ProtectedRoute from './utils/ProtectedRoute';
 
 /**
  * Wraps auth pages so they always render in light mode.
- * Removes `.dark` from <html> on mount, restores the user's saved
- * preference on unmount (when they navigate into the app).
+ * Uses ThemeContext's forceLightCount so that ThemeContext itself
+ * applies light-mode CSS variables — no class-toggle race condition.
  */
 function ForceLight({ children }) {
+  const { pushForceLight, popForceLight } = useAppTheme();
   useEffect(() => {
-    document.documentElement.classList.remove('dark');
-    return () => {
-      // Restore dark class if user had dark theme saved
-      const saved = localStorage.getItem('theme');
-      if (saved === 'dark') {
-        document.documentElement.classList.add('dark');
-      }
-    };
+    pushForceLight();
+    return () => popForceLight();
   }, []);
   return children;
 }
