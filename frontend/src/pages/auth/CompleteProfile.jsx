@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authApi } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
-import Swal from 'sweetalert2';
+import swal from '../../utils/swal';
 import {
   Phone, ShieldCheck, ArrowRight, RotateCcw, CheckCircle2, Loader2,
   Briefcase, Globe, Star,
@@ -120,7 +120,7 @@ export default function CompleteProfile() {
       setCountdown(60);
       setTimeout(() => otpRefs.current[0]?.focus(), 100);
     } catch (err) {
-      Swal.fire({ icon: 'error', title: 'Failed to send OTP', text: err.message || 'Please try again' });
+      swal.error('Failed to send OTP', err.message || 'Please try again');
     } finally {
       setLoading(false);
     }
@@ -138,10 +138,10 @@ export default function CompleteProfile() {
       const token = sessionStorage.getItem('token');
       login(res.data.user, token);
 
-      Swal.fire({ icon: 'success', title: 'Phone verified!', toast: true, position: 'top-end', showConfirmButton: false, timer: 2200 });
+      swal.successToast('Phone verified!');
       navigate(resolveDashboardPath(res.data.user.role), { replace: true });
     } catch (err) {
-      Swal.fire({ icon: 'error', title: 'Invalid OTP', text: err.message || 'Please try again' });
+      swal.error('Invalid OTP', err.message || 'Please try again');
       setOtp(['', '', '', '', '', '']);
       otpRefs.current[0]?.focus();
     } finally {
@@ -180,9 +180,9 @@ export default function CompleteProfile() {
       setCountdown(60);
       setOtp(['', '', '', '', '', '']);
       otpRefs.current[0]?.focus();
-      Swal.fire({ icon: 'success', title: 'New OTP sent', toast: true, position: 'top-end', showConfirmButton: false, timer: 2000 });
+      swal.successToast('New OTP sent');
     } catch (err) {
-      Swal.fire({ icon: 'error', title: 'Could not resend', text: err.message });
+      swal.error('Could not resend', err.message);
     } finally {
       setLoading(false);
     }

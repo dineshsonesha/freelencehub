@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { tasksApi, walletApi, disputesApi } from '../../lib/api';
 import { Search, Briefcase, DollarSign, Loader2, AlertTriangle, Scale } from 'lucide-react';
+import swal from '../../utils/swal';
 import Swal from 'sweetalert2';
 
 const STATUS_COLOR = {
@@ -41,9 +42,7 @@ export default function MonitorTasks() {
     const bid = task.acceptedBidAmount || task.budget;
     const fee = Math.round(bid * 0.1);
     const pay = bid - fee;
-    const { value } = await Swal.fire({
-      icon: 'question',
-      title: 'Release Payment to Developer?',
+    const { value } = await swal.show({
       html: `
         <p class="text-sm text-slate-600 mb-3">
           <b>₹${bid?.toLocaleString()}</b> held in escrow.<br/>
@@ -70,16 +69,16 @@ export default function MonitorTasks() {
     try {
       await walletApi.adminReleaseEscrow(task._id, value);
       await load();
-      Swal.fire({ icon: 'success', title: 'Payment Released!', text: `₹${pay?.toLocaleString()} sent to developer.`, timer: 2500, showConfirmButton: false, toast: true, position: 'top-end' });
+      swal.successToast('Payment Released!', `₹${pay?.toLocaleString()} sent to developer.`);
     } catch (e) {
-      Swal.fire({ icon: 'error', title: 'Release Failed', text: e.message });
+      swal.error('Release Failed', e.message);
     }
     setActionId(null);
   };
 
   const adminResolveDispute = async (task) => {
     const bid = task.acceptedBidAmount || task.budget;
-    const { value } = await Swal.fire({
+    const { value } = await swal.show({
       title: 'Resolve Dispute',
       html: `
         <p class="text-sm text-slate-500 mb-3">Escrow: <b>₹${bid?.toLocaleString()}</b></p>
@@ -119,9 +118,9 @@ export default function MonitorTasks() {
     try {
       await disputesApi.resolve(task._id, value);
       await load();
-      Swal.fire({ icon: 'success', title: 'Dispute Resolved!', text: `Resolution: ${value.resolutionType}`, timer: 2500, showConfirmButton: false, toast: true, position: 'top-end' });
+      swal.successToast('Dispute Resolved!', `Resolution: ${value.resolutionType}`);
     } catch (e) {
-      Swal.fire({ icon: 'error', title: 'Resolution Failed', text: e.message });
+      swal.error('Resolution Failed', e.message);
     }
     setActionId(null);
   };

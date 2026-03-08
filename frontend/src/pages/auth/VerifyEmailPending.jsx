@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authApi } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
-import Swal from 'sweetalert2';
+import swal from '../../utils/swal';
 import { Mail, Briefcase, ShieldCheck, RefreshCw, Loader2, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -87,17 +87,9 @@ export default function VerifyEmailPending() {
       const res = await authApi.sendVerificationEmail();
       if (!res.success) throw new Error(res.error || 'Could not resend email');
       setCountdown(60);
-      Swal.fire({
-        icon: 'success',
-        title: 'Email resent!',
-        text: 'Check your inbox for the new verification link.',
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-      });
+      swal.successToast('Email resent!', 'Check your inbox for the new verification link.');
     } catch (err) {
-      Swal.fire({ icon: 'error', title: 'Failed to resend', text: err.message });
+      swal.error('Failed to resend', err.message);
     } finally {
       setLoading(false);
     }

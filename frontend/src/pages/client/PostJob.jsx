@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { tasksApi } from '../../lib/api';
 import { Loader2, PlusCircle, Tag, X } from 'lucide-react';
 import { TECH_TAGS } from '../../constants/techTags';
-import Swal from 'sweetalert2';
+import swal from '../../utils/swal';
 
 export default function PostJob() {
   const navigate = useNavigate();
@@ -32,11 +32,10 @@ export default function PostJob() {
   const handleSubmit = async e => {
     e.preventDefault();
     if (form.techSkills.length === 0) {
-      return Swal.fire({
+      return swal.show({
         icon: 'warning',
         title: 'Add required skills',
         text: 'Please select at least one skill tag from the list.',
-        confirmButtonColor: '#4f46e5',
       });
     }
     setLoading(true);
@@ -49,24 +48,11 @@ export default function PostJob() {
         techSkills:  form.techSkills,
       });
       if (res.success) {
-        Swal.fire({
-          icon: 'success',
-          title: 'Job Posted!',
-          text: 'Your job has been successfully posted to the marketplace.',
-          timer: 2000,
-          showConfirmButton: false,
-          toast: true,
-          position: 'top-end',
-        });
+        swal.successToast('Job Posted!', 'Your job has been successfully posted to the marketplace.');
         navigate('/client/my-jobs');
       }
     } catch (err) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Failed to post job',
-        text: err.message || 'Please check your inputs and try again.',
-        confirmButtonColor: '#4f46e5',
-      });
+      swal.error('Failed to post job', err.message || 'Please check your inputs and try again.');
     } finally {
       setLoading(false);
     }

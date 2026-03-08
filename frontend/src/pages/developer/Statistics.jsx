@@ -61,13 +61,13 @@ function avgBidByMonth(items) {
 const ChartTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-white border border-slate-100 rounded-2xl shadow-xl px-4 py-3 text-sm min-w-[130px]">
-      {label && <p className="font-bold text-slate-600 text-xs uppercase tracking-wide mb-2">{label}</p>}
+    <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-xl px-4 py-3 text-sm min-w-[130px]">
+      {label && <p className="font-bold text-slate-400 text-xs uppercase tracking-wide mb-2">{label}</p>}
       {payload.map((p, i) => (
         <div key={i} className="flex items-center gap-2 mb-1 last:mb-0">
           <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: p.color }} />
-          <span className="text-slate-500 text-xs">{p.name}:</span>
-          <span className="font-bold text-slate-800 text-xs">{p.value}</span>
+          <span className="text-slate-400 text-xs">{p.name}:</span>
+          <span className="font-bold text-slate-200 text-xs">{p.value}</span>
         </div>
       ))}
     </div>
@@ -77,9 +77,9 @@ const ChartTooltip = ({ active, payload, label }) => {
 const BidTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-white border border-slate-200 rounded-xl shadow-lg px-4 py-3 text-sm">
-      <p className="font-bold text-slate-700 mb-1 truncate max-w-[160px]">{label}</p>
-      <p className="text-indigo-600 font-semibold">{fmtCur(payload[0].value)}</p>
+    <div className="bg-slate-900 border border-slate-700 rounded-xl shadow-lg px-4 py-3 text-sm">
+      <p className="font-bold text-slate-300 mb-1 truncate max-w-[160px]">{label}</p>
+      <p className="text-indigo-400 font-semibold">{fmtCur(payload[0].value)}</p>
     </div>
   );
 };
@@ -87,13 +87,13 @@ const BidTooltip = ({ active, payload, label }) => {
 const CurrencyTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-white border border-slate-200 rounded-xl shadow-lg px-4 py-3 text-sm min-w-[150px]">
-      <p className="font-bold text-slate-600 text-xs mb-2">{label}</p>
+    <div className="bg-slate-900 border border-slate-700 rounded-xl shadow-lg px-4 py-3 text-sm min-w-[150px]">
+      <p className="font-bold text-slate-400 text-xs mb-2">{label}</p>
       {payload.map((p, i) => (
         <div key={i} className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: p.color }} />
-          <span className="text-slate-500 text-xs">{p.name}:</span>
-          <span className="font-bold text-slate-800 text-xs">{fmtCur(p.value)}</span>
+          <span className="text-slate-400 text-xs">{p.name}:</span>
+          <span className="font-bold text-slate-200 text-xs">{fmtCur(p.value)}</span>
         </div>
       ))}
     </div>
@@ -102,7 +102,7 @@ const CurrencyTooltip = ({ active, payload, label }) => {
 
 /* skeleton */
 const SkeletonBox = ({ className }) => (
-  <div className={`bg-slate-100 animate-pulse rounded-2xl ${className}`} />
+  <div className={`bg-slate-800 animate-pulse rounded-2xl ${className}`} />
 );
 
 /* card header */
@@ -111,7 +111,7 @@ function CardHeader({ title, sub, icon: Icon, right }) {
     <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
       <div className="flex items-center gap-3">
         {Icon && (
-          <div className="w-8 h-8 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 bg-slate-100 rounded-xl flex items-center justify-center shrink-0">
             <Icon className="w-4 h-4 text-slate-500" />
           </div>
         )}
@@ -133,7 +133,7 @@ function StatCard({ icon: Icon, label, value, sub, color, bg }) {
         <Icon className={`w-5 h-5 ${color}`} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[1.45rem] font-extrabold text-slate-900 leading-none tracking-tight">{value}</p>
+        <p className="text-[1.4rem] font-extrabold text-slate-900 leading-none tracking-tight">{value}</p>
         <p className="text-xs font-semibold text-slate-500 mt-1">{label}</p>
         {sub && <p className="text-[11px] text-slate-400 mt-0.5">{sub}</p>}
       </div>

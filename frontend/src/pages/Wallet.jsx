@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
-import Swal from 'sweetalert2';
+import swal from '../utils/swal';
 
 const loadRazorpayScript = () =>
   new Promise(resolve => {
@@ -70,19 +70,8 @@ export default function Wallet() {
   };
   useEffect(() => { load(); }, []);
 
-  const handleSuccess = (message) => {
-    Swal.fire({
-      icon: 'success', title: 'Success!', text: message,
-      timer: 2500, showConfirmButton: false, toast: true, position: 'top-end',
-    });
-  };
-  const handleError = (error) => {
-    Swal.fire({
-      icon: 'error', title: 'Transaction Failed',
-      text: error.message || 'Something went wrong. Please try again.',
-      confirmButtonColor: '#4f46e5',
-    });
-  };
+  const handleSuccess = (message) => swal.successToast('Success!', message);
+  const handleError = (error) => swal.error('Transaction Failed', error.message || 'Something went wrong. Please try again.');
 
   const payViaRazorpay = async () => {
     const amt = parseFloat(addAmt);

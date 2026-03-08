@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { authApi } from '../../lib/api';
 import { Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react';
-import Swal from 'sweetalert2';
+import swal from '../../utils/swal';
 
 export default function AdminLogin() {
   const [form, setForm]       = useState({ email: '', password: '' });
@@ -21,26 +21,11 @@ export default function AdminLogin() {
       if (res.data.user.role !== 'ADMIN') throw new Error('Access denied. Admin only.');
       login(res.data.user, res.data.token);
       
-      Swal.fire({
-        icon: 'success',
-        title: 'Admin Access Granted',
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
-      });
+      swal.successToast('Admin Access Granted');
 
       navigate('/dashboard/admin', { replace: true });
     } catch (err) { 
-      Swal.fire({
-        icon: 'error',
-        title: 'Access Denied',
-        text: err.message || 'Invalid admin credentials.',
-        confirmButtonColor: '#3b82f6',
-        background: '#1e293b',
-        color: '#fff'
-      });
+      swal.error('Access Denied', err.message || 'Invalid admin credentials.');
     } finally { setLoading(false); }
   };
 

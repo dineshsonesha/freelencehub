@@ -9,7 +9,7 @@ import { GoogleLogin } from "@react-oauth/google";
 import { authApi } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useNavigate } from "react-router-dom";
-import Swal from 'sweetalert2';
+import swal from '@/utils/swal';
 
 const resolveDashboardPath = (role) => {
   const normalizedRole = (role || '').toString().toUpperCase();
@@ -36,14 +36,7 @@ const LoginForm = () => {
       const { user, token } = res.data;
       login(user, token);
       
-      Swal.fire({
-        icon: 'success',
-        title: 'Welcome back!',
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 2500,
-      });
+      swal.successToast('Welcome back!');
 
       if (user.role !== 'ADMIN' && res.data.isProfileComplete === false) {
         navigate('/complete-profile', { replace: true });
@@ -51,11 +44,7 @@ const LoginForm = () => {
         navigate(resolveDashboardPath(user.role), { replace: true });
       }
     } catch (error) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Login failed',
-        text: error.message || 'Could not sign in',
-      });
+      swal.error('Login failed', error.message || 'Could not sign in');
     } finally {
       setIsLoading(false);
     }
@@ -73,14 +62,7 @@ const LoginForm = () => {
       const { user, token } = res.data;
       login(user, token);
 
-      Swal.fire({
-        icon: 'success',
-        title: 'Signed in with Google',
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 2500,
-      });
+      swal.successToast('Signed in with Google');
 
       if (user.role !== 'ADMIN' && res.data.isProfileComplete === false) {
         navigate('/complete-profile', { replace: true });
@@ -89,11 +71,7 @@ const LoginForm = () => {
       }
     } catch (error) {
       console.error(error);
-      Swal.fire({
-        icon: 'error',
-        title: 'Google sign-in failed',
-        text: error.message || 'Could not sign in with Google',
-      });
+      swal.error('Google sign-in failed', error.message || 'Could not sign in with Google');
     }
   };
 
@@ -189,11 +167,7 @@ const LoginForm = () => {
           onSuccess={handleGoogleSuccess}
           onError={() => {
             console.log("Google Login Failed");
-            Swal.fire({
-              icon: 'error',
-              title: 'Google sign-in failed',
-              text: 'Could not sign in with Google',
-            });
+            swal.error('Google sign-in failed', 'Could not sign in with Google');
           }}
           theme="outline"
           size="large"

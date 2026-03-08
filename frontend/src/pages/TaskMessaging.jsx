@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { MessageSquare, Send, ChevronLeft, Loader2, Circle } from 'lucide-react';
 import { Skeleton } from '../components/ui/skeleton';
 import { EmptyState } from '../components/ui/empty-state';
+import swal from '../utils/swal';
 import Swal from 'sweetalert2';
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
@@ -43,7 +44,7 @@ export default function TaskMessaging() {
           if (acc) setDevId(acc.developerId?._id || acc.developerId);
         }
       })
-      .catch(err => Swal.fire('Error', err.message || 'Failed to load chat', 'error'))
+      .catch(err => swal.error('Error', err.message || 'Failed to load chat'))
       .finally(() => setLoading(false));
   }, [taskId]);
 
@@ -74,13 +75,13 @@ export default function TaskMessaging() {
 
     // Payment / workflow events
     socket.on('escrow_held', ({ message: msg }) => {
-      Swal.fire({ icon: 'success', title: 'Payment Received!', text: msg || 'Client has paid. Work can now begin!', timer: 3000, toast: true, position: 'top-end', showConfirmButton: false });
+      swal.successToast('Payment Received!', msg || 'Client has paid. Work can now begin!');
     });
     socket.on('task_submitted', ({ message: msg }) => {
-      Swal.fire({ icon: 'info', title: 'Work Submitted!', text: msg || 'Developer submitted work for review.', timer: 3000, toast: true, position: 'top-end', showConfirmButton: false });
+      swal.infoToast('Work Submitted!', msg || 'Developer submitted work for review.');
     });
     socket.on('payment_released', ({ message: msg }) => {
-      Swal.fire({ icon: 'success', title: 'Payment Released!', text: msg || 'Admin has released the payment to the developer.', timer: 4000, toast: true, position: 'top-end', showConfirmButton: false });
+      swal.successToast('Payment Released!', msg || 'Admin has released the payment to the developer.');
     });
 
     return () => { socket.emit('leave_task_room', taskId); socket.disconnect(); };
@@ -108,7 +109,7 @@ export default function TaskMessaging() {
 
     const receiverId = getReceiverId();
     if (!receiverId) {
-      return Swal.fire('Error', 'No recipient found for this task. Ensure a proposal has been accepted.', 'error');
+      return swal.error('Error', 'No recipient found for this task. Ensure a proposal has been accepted.');
     }
 
     setSending(true);
@@ -132,7 +133,7 @@ export default function TaskMessaging() {
     } catch (err) {
       // Rollback
       setMessages(prev => prev.filter(m => m._id !== optimistic._id));
-      Swal.fire('Error', err.message || 'Failed to send message', 'error');
+      swal.error('Error', err.message || 'Failed to send message');
     } finally {
       setSending(false);
     }

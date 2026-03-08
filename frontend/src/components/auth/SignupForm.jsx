@@ -8,7 +8,7 @@ import { GoogleLogin } from "@react-oauth/google";
 import { authApi } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useNavigate } from "react-router-dom";
-import Swal from 'sweetalert2';
+import swal from '@/utils/swal';
 
 const resolveDashboardPath = (role) => {
   const normalizedRole = (role || '').toString().toUpperCase();
@@ -75,14 +75,7 @@ const SignupForm = () => {
       const { user, token } = res.data;
       login(user, token);
       
-      Swal.fire({
-        icon: 'success',
-        title: 'Account created successfully!',
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 2500,
-      });
+      swal.successToast('Account created successfully!');
 
       if (user.role !== 'ADMIN' && res.data.isProfileComplete === false) {
         navigate('/complete-profile', { replace: true });
@@ -90,11 +83,7 @@ const SignupForm = () => {
         navigate(resolveDashboardPath(user.role), { replace: true });
       }
     } catch (error) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Signup failed',
-        text: error.message || 'Could not create account',
-      });
+      swal.error('Signup failed', error.message || 'Could not create account');
     } finally {
       setIsLoading(false);
     }
@@ -112,14 +101,7 @@ const SignupForm = () => {
       const { user, token } = res.data;
       login(user, token);
 
-      Swal.fire({
-        icon: 'success',
-        title: 'Signed up successfully with Google',
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 2500,
-      });
+      swal.successToast('Signed up successfully with Google');
 
       if (user.role !== 'ADMIN' && res.data.isProfileComplete === false) {
         navigate('/complete-profile', { replace: true });
@@ -128,11 +110,7 @@ const SignupForm = () => {
       }
     } catch (error) {
       console.error(error);
-      Swal.fire({
-        icon: 'error',
-        title: 'Google signup failed',
-        text: error.message || 'Could not sign up with Google',
-      });
+      swal.error('Google signup failed', error.message || 'Could not sign up with Google');
     }
   };
 
@@ -298,11 +276,7 @@ const SignupForm = () => {
         onSuccess={handleGoogleSignup}
         onError={() => {
           console.log("Google Signup Failed");
-          Swal.fire({
-            icon: 'error',
-            title: 'Google signup failed',
-            text: 'Could not sign up with Google',
-          });
+          swal.error('Google signup failed', 'Could not sign up with Google');
         }}
         theme="outline"
         size="large"

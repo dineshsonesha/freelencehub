@@ -6,7 +6,7 @@ import {
   CreditCard, CheckCircle, AlertTriangle, Plus, Clock, Eye,
   Search, IndianRupee, Pencil,
 } from 'lucide-react';
-import Swal from 'sweetalert2';
+import swal from '../../utils/swal';
 
 // ─── constants ──────────────────────────────────────────────────────────────
 const STATUS_META = {
@@ -66,12 +66,11 @@ export default function MyJobs() {
 
   const holdEscrow = async (task) => {
     const bidAmount = task.acceptedBidAmount || task.budget;
-    const confirm = await Swal.fire({
+    const confirm = await swal.confirm({
       icon: 'question',
       title: 'Pay for Project',
-      html: `Pay <b>₹${bidAmount?.toLocaleString()}</b> to start this project?<br><small class="text-slate-500">The payment is held by the admin and only released to the developer after you approve the completed work (10% platform fee applies).</small>`,
+      html: `Pay <b>₹${bidAmount?.toLocaleString()}</b> to start this project?<br><small>The payment is held by the admin and only released to the developer after you approve the completed work (10% platform fee applies).</small>`,
       confirmButtonText: 'Yes, Pay Now',
-      showCancelButton: true,
       confirmButtonColor: '#4f46e5',
     });
     if (!confirm.isConfirmed) return;
@@ -79,36 +78,34 @@ export default function MyJobs() {
     try {
       await walletApi.holdEscrow(task._id);
       await load();
-      Swal.fire({ icon: 'success', title: 'Payment Sent!', text: `₹${bidAmount?.toLocaleString()} is now held by the admin.`, timer: 2500, showConfirmButton: false, toast: true, position: 'top-end' });
+      swal.successToast('Payment Sent!', `₹${bidAmount?.toLocaleString()} is now held by the admin.`);
     } catch (e) {
-      Swal.fire({ icon: 'error', title: 'Payment Failed', text: e.message, confirmButtonText: 'Add Funds', showCancelButton: true }).then(r => { if (r.isConfirmed) navigate('/client/wallet'); });
+      swal.confirm({ icon: 'error', title: 'Payment Failed', text: e.message, confirmButtonText: 'Add Funds' }).then(r => { if (r.isConfirmed) navigate('/client/wallet'); });
     }
     setActionId(null);
   };
 
   const requestCompletion = async () => {
-    await Swal.fire({
+    await swal.show({
       icon: 'info',
       title: 'Work Submitted',
       html: 'Your approval has been recorded.<br/>Admin will verify and release payment to the developer.',
-      confirmButtonColor: '#4f46e5',
     });
   };
 
   const deleteTask = async (taskId) => {
-    const confirm = await Swal.fire({ icon: 'warning', title: 'Delete this job?', text: 'This action cannot be undone.', confirmButtonText: 'Delete', showCancelButton: true, confirmButtonColor: '#dc2626' });
+    const confirm = await swal.confirm({ icon: 'warning', title: 'Delete this job?', text: 'This action cannot be undone.', confirmButtonText: 'Delete', confirmButtonColor: '#dc2626' });
     if (!confirm.isConfirmed) return;
     try { await tasksApi.delete(taskId); setTasks(t => t.filter(x => x._id !== taskId)); }
-    catch (e) { Swal.fire({ icon: 'error', title: 'Delete Failed', text: e.message }); }
+    catch (e) { swal.error('Delete Failed', e.message); }
   };
 
   const raiseDispute = async (task) => {
-    const confirm = await Swal.fire({
+    const confirm = await swal.confirm({
       icon: 'warning',
       title: 'Raise a Dispute?',
-      html: `<p class="text-sm text-slate-600">This will escalate <b>${task.title.slice(0, 50)}</b> to admin review. Use this only if the issue cannot be resolved directly with the developer.</p>`,
+      html: `<p class="text-sm">This will escalate <b>${task.title.slice(0, 50)}</b> to admin review. Use this only if the issue cannot be resolved directly with the developer.</p>`,
       confirmButtonText: 'Raise Dispute',
-      showCancelButton: true,
       confirmButtonColor: '#dc2626',
     });
     if (!confirm.isConfirmed) return;
@@ -116,9 +113,9 @@ export default function MyJobs() {
     try {
       await disputesApi.raise(task._id);
       await load();
-      Swal.fire({ icon: 'info', title: 'Dispute Raised', text: 'Admin has been notified and will review the case.', timer: 3000, showConfirmButton: false, toast: true, position: 'top-end' });
+      swal.infoToast('Dispute Raised', 'Admin has been notified and will review the case.');
     } catch (e) {
-      Swal.fire({ icon: 'error', title: 'Failed', text: e.message });
+      swal.error('Failed', e.message);
     }
     setActionId(null);
   };

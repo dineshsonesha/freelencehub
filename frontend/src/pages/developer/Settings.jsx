@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { usersApi } from '../../lib/api';
 import { Settings as SettingsIcon, Lock, Bell, Shield, User, Key, Code2, Link as LinkIcon } from 'lucide-react';
-import Swal from 'sweetalert2';
+import swal from '../../utils/swal';
 
 export default function DeveloperSettings() {
   const { user } = useAuth();
@@ -14,18 +14,18 @@ export default function DeveloperSettings() {
   const handlePasswordChange = async (e) => {
     e.preventDefault();
     if (pwForm.newPass !== pwForm.confirm) {
-      return Swal.fire({ icon: 'error', title: 'Mismatch', text: 'New passwords do not match.' });
+      return swal.error('Mismatch', 'New passwords do not match.');
     }
     if (pwForm.newPass.length < 6) {
-      return Swal.fire({ icon: 'error', title: 'Too short', text: 'Password must be at least 6 characters.' });
+      return swal.error('Too short', 'Password must be at least 6 characters.');
     }
     setSaving(true);
     try {
       await usersApi.update({ password: pwForm.newPass });
       setPwForm({ current: '', newPass: '', confirm: '' });
-      Swal.fire({ icon: 'success', title: 'Password Updated', toast: true, position: 'top-end', timer: 2500, showConfirmButton: false });
+      swal.successToast('Password Updated');
     } catch (err) {
-      Swal.fire({ icon: 'error', title: 'Update Failed', text: err.message });
+      swal.error('Update Failed', err.message);
     } finally { setSaving(false); }
   };
 

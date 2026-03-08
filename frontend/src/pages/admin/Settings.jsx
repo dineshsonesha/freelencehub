@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Shield, Bell, Lock, Globe, Info } from 'lucide-react';
-import Swal from 'sweetalert2';
+import swal from '../../utils/swal';
 
 export default function AdminSettings() {
   const { user } = useAuth();
@@ -11,13 +11,13 @@ export default function AdminSettings() {
 
   const handlePw = async e => {
     e.preventDefault();
-    if (pw.next !== pw.confirm) return Swal.fire('Error','Passwords do not match.','error');
-    if (pw.next.length < 8)    return Swal.fire('Error','Password must be 8+ characters.','error');
+    if (pw.next !== pw.confirm) return swal.error('Error', 'Passwords do not match.');
+    if (pw.next.length < 8)    return swal.error('Error', 'Password must be 8+ characters.');
     setSaving(true);
     await new Promise(r => setTimeout(r, 700));
     setSaving(false);
     setPw({ current:'', next:'', confirm:'' });
-    Swal.fire('Updated!','Password changed successfully.','success');
+    swal.successToast('Updated!', 'Password changed successfully.');
   };
 
   const toggleNotif = key => setNotif(n => ({ ...n, [key]: !n[key] }));

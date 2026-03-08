@@ -7,7 +7,7 @@ import {
   Users, FileText, TrendingUp, Star, Shield,
   Globe, MapPin, BarChart2, Award, UserCheck, Layers, ExternalLink,
 } from 'lucide-react';
-import Swal from 'sweetalert2';
+import swal from '../../utils/swal';
 
 const DURATION_OPTIONS = [
   'Less than 1 week', '1–2 weeks', '2–4 weeks',
@@ -222,20 +222,14 @@ export default function JobDetails() {
         estimatedDuration: form.estimatedDuration,
       });
       if (res.success) {
-        Swal.fire({
+        swal.show({
           icon: 'success',
           title: 'Proposal Submitted!',
           html: 'The client will review your proposal and get back to you.<br/><small style="color:#94a3b8">You can track the status under My Proposals.</small>',
-          confirmButtonColor: '#4f46e5',
         }).then(() => navigate('/developer/my-proposals'));
       }
     } catch (err) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Submission Failed',
-        text: err.message || 'Could not submit proposal. Please try again.',
-        confirmButtonColor: '#4f46e5',
-      });
+      swal.error('Submission Failed', err.message || 'Could not submit proposal. Please try again.');
     } finally {
       setSubmitting(false);
     }

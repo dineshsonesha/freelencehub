@@ -7,7 +7,7 @@ import {
   TrendingUp, Star, Shield, Award, Layers, BarChart2, Activity,
   AlertCircle, UserCheck, ExternalLink, FileText, Link2,
 } from "lucide-react";
-import Swal from "sweetalert2";
+import swal from '../../utils/swal';
 
 // helpers
 const fmtINR  = n => (n ? `\u20B9${Number(n).toLocaleString("en-IN")}` : "\u2014");
@@ -177,9 +177,9 @@ export default function ClientProfile() {
       if (form.profilePicture !== undefined) updateUser({ profilePicture: form.profilePicture });
       await load();
       setShowEdit(false);
-      Swal.fire({ icon: "success", title: "Profile updated!", toast: true, position: "top-end", showConfirmButton: false, timer: 2000 });
+      swal.successToast('Profile updated!');
     } catch (err) {
-      Swal.fire({ icon: "error", title: "Update failed", text: err.message });
+      swal.error('Update failed', err.message);
     } finally { setSaving(false); }
   };
 
@@ -188,8 +188,8 @@ export default function ClientProfile() {
       await usersApi.update({ coverPhoto: coverInput });
       setData(d => ({ ...d, profile: { ...d.profile, coverPhoto: coverInput } }));
       setEditingCover(false);
-      Swal.fire({ icon: "success", title: "Cover updated", toast: true, position: "top-end", showConfirmButton: false, timer: 1500 });
-    } catch (err) { Swal.fire({ icon: "error", title: "Failed", text: err.message }); }
+      swal.successToast('Cover updated');
+    } catch (err) { swal.error('Failed', err.message); }
   };
 
   if (loading) return <Skeleton />;

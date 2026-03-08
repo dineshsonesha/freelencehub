@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { usersApi } from '../../lib/api';
-import Swal from 'sweetalert2';
+import swal from '../../utils/swal';
 import {
   Loader2, Pencil, Plus, Trash2, X, Save, Mail, Phone, Calendar,
   Github, Globe, Linkedin, Briefcase, Code2, CheckCircle2, Clock,
@@ -26,7 +26,7 @@ const AVAILABILITY_META = {
 // ── Modal wrapper ──────────────────────────────────────────────────────────
 function Modal({ title, onClose, children, wide = false }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div
         className={`bg-white rounded-2xl shadow-2xl w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} max-h-[90vh] overflow-y-auto`}
         onClick={e => e.stopPropagation()}
@@ -147,7 +147,7 @@ export default function DeveloperProfile() {
       setProfile(prev => ({ ...prev, ...u, ...p }));
       closeModal();
     } catch (err) {
-      Swal.fire({ icon: 'error', title: 'Save failed', text: err.message, confirmButtonColor: '#6366f1' });
+      swal.error('Save failed', err.message);
     } finally {
       setSaving(false);
     }
@@ -161,7 +161,7 @@ export default function DeveloperProfile() {
   // ── Portfolio: add ───────────────────────────────────────────────────────
   const handleAddPortfolio = async () => {
     if (!form.title?.trim()) {
-      Swal.fire({ icon: 'warning', title: 'Title required', text: 'Please enter a project title.', confirmButtonColor: '#6366f1' });
+      swal.show({ icon: 'warning', title: 'Title required', text: 'Please enter a project title.' });
       return;
     }
     setSaving(true);
@@ -176,7 +176,7 @@ export default function DeveloperProfile() {
       setProfile(prev => ({ ...prev, portfolio: [...(prev.portfolio || []), res.data] }));
       closeModal();
     } catch (err) {
-      Swal.fire({ icon: 'error', title: 'Failed to add', text: err.message, confirmButtonColor: '#6366f1' });
+      swal.error('Failed to add', err.message);
     } finally {
       setSaving(false);
     }
@@ -184,16 +184,16 @@ export default function DeveloperProfile() {
 
   // ── Portfolio: delete ────────────────────────────────────────────────────
   const handleDeletePortfolio = async (itemId) => {
-    const result = await Swal.fire({
+    const result = await swal.confirm({
       title: 'Remove portfolio item?', text: 'This cannot be undone.', icon: 'warning',
-      showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#94a3b8', confirmButtonText: 'Remove',
+      confirmButtonColor: '#ef4444', confirmButtonText: 'Remove',
     });
     if (!result.isConfirmed) return;
     try {
       await usersApi.deletePortfolioItem(itemId);
       setProfile(prev => ({ ...prev, portfolio: (prev.portfolio || []).filter(p => (p._id || p.id) !== itemId) }));
     } catch (err) {
-      Swal.fire({ icon: 'error', title: 'Failed', text: err.message, confirmButtonColor: '#6366f1' });
+      swal.error('Failed', err.message);
     }
   };
 

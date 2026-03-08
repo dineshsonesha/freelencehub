@@ -6,7 +6,7 @@ import {
   FileText, TrendingUp,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
+import swal from '../../utils/swal';
 
 const STATUS_META = {
   PAYMENT_HELD: { label: 'Ready to Start',       cls: 'bg-amber-100 text-amber-700 border-amber-200',    accent: 'bg-amber-400',   progress: 15 },
@@ -31,30 +31,29 @@ export default function ActiveProjects() {
   useEffect(() => { load(); }, []);
 
   const submitWork = async (taskId) => {
-    const confirm = await Swal.fire({
+    const confirm = await swal.confirm({
       icon: 'question', title: 'Submit Work for Review?',
       html: 'The client will be notified to review your submission. An admin will then verify and release the payment to your wallet.',
-      confirmButtonText: 'Submit Work', showCancelButton: true, confirmButtonColor: '#7c3aed',
+      confirmButtonText: 'Submit Work',
     });
     if (!confirm.isConfirmed) return;
     setSubmittingId(taskId);
     try {
       await tasksApi.submit(taskId);
       await load();
-      Swal.fire({ icon: 'success', title: 'Work Submitted!', text: 'The client will review your submission.', timer: 2500, showConfirmButton: false, toast: true, position: 'top-end' });
+      swal.successToast('Work Submitted!', 'The client will review your submission.');
     } catch (e) {
-      Swal.fire({ icon: 'error', title: 'Submission Failed', text: e.message });
+      swal.error('Submission Failed', e.message);
     }
     setSubmittingId(null);
   };
 
   const raiseDispute = async (task) => {
-    const confirm = await Swal.fire({
+    const confirm = await swal.confirm({
       icon: 'warning',
       title: 'Raise a Dispute?',
-      html: `<p class="text-sm text-slate-600">Raising a dispute will escalate task <b>${task.title.slice(0,50)}</b> to an admin for review. Use this only if you cannot resolve the issue directly.</p>`,
+      html: `<p class="text-sm text-slate-400">Raising a dispute will escalate task <b>${task.title.slice(0,50)}</b> to an admin for review. Use this only if you cannot resolve the issue directly.</p>`,
       confirmButtonText: 'Raise Dispute',
-      showCancelButton: true,
       confirmButtonColor: '#dc2626',
     });
     if (!confirm.isConfirmed) return;
@@ -62,9 +61,9 @@ export default function ActiveProjects() {
     try {
       await disputesApi.raise(task._id);
       await load();
-      Swal.fire({ icon: 'info', title: 'Dispute Raised', text: 'Admin has been notified and will review the case.', timer: 3000, showConfirmButton: false, toast: true, position: 'top-end' });
+      swal.infoToast('Dispute Raised', 'Admin has been notified and will review the case.');
     } catch (e) {
-      Swal.fire({ icon: 'error', title: 'Failed', text: e.message });
+      swal.error('Failed', e.message);
     }
     setActionId(null);
   };

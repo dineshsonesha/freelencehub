@@ -6,7 +6,7 @@ import {
   ChevronLeft, FileText, MessageSquare, Zap, ShieldCheck,
   CircleDot, Mail, CalendarClock,
 } from 'lucide-react';
-import Swal from 'sweetalert2';
+import swal from '../../utils/swal';
 
 const loadRazorpayScript = () =>
   new Promise(resolve => {
@@ -95,15 +95,12 @@ export default function Proposals() {
     try {
       await action(id);
       await reload();
-      Swal.fire({
-        icon: 'success', title: `Proposal ${actionName}`,
-        text: actionName === 'Accepted'
+      swal.successToast(`Proposal ${actionName}`,
+        actionName === 'Accepted'
           ? 'Developer assigned! Please fund the project escrow to begin work.'
-          : `The proposal has been ${actionName.toLowerCase()}.`,
-        timer: 3000, showConfirmButton: false, toast: true, position: 'top-end',
-      });
+          : `The proposal has been ${actionName.toLowerCase()}.`);
     } catch (e) {
-      Swal.fire({ icon: 'error', title: 'Action Failed', text: e.message || `Could not ${actionName.toLowerCase()} proposal.`, confirmButtonColor: '#4f46e5' });
+      swal.error('Action Failed', e.message || `Could not ${actionName.toLowerCase()} proposal.`);
     } finally { setActionId(null); }
   };
 
@@ -115,24 +112,23 @@ export default function Proposals() {
       const bidAmount  = task?.acceptedBidAmount ?? task?.budget ?? 0;
 
       if (balance >= bidAmount) {
-        const confirm = await Swal.fire({
+        const confirm = await swal.confirm({
           icon: 'question', title: 'Fund Project Escrow',
           html: `
             <p>Pay <strong>Rs.${bidAmount.toLocaleString()}</strong> from your wallet to start this project?</p>
-            <p class="text-sm text-slate-500 mt-2">Payment is held securely and released to the developer only after <strong>you approve</strong> the work. A 10% platform fee applies on release.</p>
-            <div class="mt-3 flex items-center justify-center gap-1.5 text-xs text-emerald-600 font-medium">
+            <p style="margin-top:8px;font-size:13px">Payment is held securely and released to the developer only after <strong>you approve</strong> the work. A 10% platform fee applies on release.</p>
+            <div style="margin-top:12px;font-size:12px;color:#10b981">
               Wallet balance: Rs.${balance.toLocaleString()}
             </div>`,
           confirmButtonText: 'Yes, Pay from Wallet',
-          showCancelButton: true,
           confirmButtonColor: '#059669',
         });
         if (!confirm.isConfirmed) { setPayingId(null); return; }
         await walletApi.holdEscrow(proposalTaskId);
         await reload();
-        Swal.fire({
+        swal.confirm({
           icon: 'success', title: 'Payment Sent!',
-          html: `<p>Rs.${bidAmount.toLocaleString()} is now held securely.</p><p class="text-sm text-slate-500 mt-1">The developer can now start working.</p>`,
+          html: `<p>Rs.${bidAmount.toLocaleString()} is now held securely.</p><p style="margin-top:4px;font-size:13px">The developer can now start working.</p>`,
           confirmButtonText: 'Open Chat', confirmButtonColor: '#059669',
           showCancelButton: true, cancelButtonText: 'Later',
         }).then(r => { if (r.isConfirmed) navigate(`/client/messages/task/${proposalTaskId}`); });
@@ -140,11 +136,11 @@ export default function Proposals() {
       }
 
       const shortfall = bidAmount - balance;
-      const choice = await Swal.fire({
+      const choice = await swal.show({
         icon: 'warning', title: 'Insufficient Wallet Balance',
         html: `
           <p>Your wallet has <strong>Rs.${balance.toLocaleString()}</strong> but this project costs <strong>Rs.${bidAmount.toLocaleString()}</strong>.</p>
-          <p class="text-sm text-slate-500 mt-1">You need Rs.${shortfall.toLocaleString()} more. Pay the full amount directly via Razorpay.</p>`,
+          <p style="margin-top:4px;font-size:13px">You need Rs.${shortfall.toLocaleString()} more. Pay the full amount directly via Razorpay.</p>`,
         confirmButtonText: 'Pay Rs.' + bidAmount.toLocaleString() + ' via Razorpay',
         showDenyButton: true,
         denyButtonText: 'Top-up Wallet Instead',
@@ -187,7 +183,7 @@ export default function Proposals() {
         rzp.open();
       });
 
-      Swal.fire({
+      swal.confirm({
         icon: 'success', title: 'Payment Successful!',
           html: `<p>Rs.${bidAmount.toLocaleString()} paid via Razorpay and held in escrow.</p>`,
         confirmButtonText: 'Open Chat', confirmButtonColor: '#059669',
@@ -196,7 +192,7 @@ export default function Proposals() {
 
     } catch (e) {
       if (e.message !== 'Payment cancelled') {
-        Swal.fire({ icon: 'error', title: 'Payment Failed', text: e.message, confirmButtonColor: '#059669' });
+        swal.error('Payment Failed', e.message);
       }
     } finally { setPayingId(null); }
   };
