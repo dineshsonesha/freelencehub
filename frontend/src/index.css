@@ -89,6 +89,29 @@ a {
 ::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.7); }
 .dark ::-webkit-scrollbar-thumb { background: rgba(71,85,105,0.6); }
 
+/* ── Browser autofill overrides ───────────────────────────────────
+   Chrome/Safari inject their own yellow or blue tinted bg + text
+   color into autofilled inputs. We neutralise that here.           */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: #0f172a !important;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  caret-color: #0f172a;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark input:-webkit-autofill:active {
+  -webkit-text-fill-color: #f1f5f9 !important;
+  -webkit-box-shadow: 0 0 0 1000px #0a1525 inset !important;
+  caret-color: #f1f5f9;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 

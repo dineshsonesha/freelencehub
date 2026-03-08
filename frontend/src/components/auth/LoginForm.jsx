@@ -79,7 +79,7 @@ const LoginForm = () => {
     <div className="grid gap-6">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
-            <Label htmlFor="email" className="text-slate-600">Work Email</Label>
+            <Label htmlFor="email" className="text-slate-700 font-medium">Work Email</Label>
             <Input
               id="email"
               placeholder="name@company.com"
@@ -91,13 +91,13 @@ const LoginForm = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="h-11 border-slate-200 bg-white focus-visible:ring-indigo-500"
+              className="h-11 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:ring-indigo-500/30 focus-visible:border-indigo-400"
             />
         </div>
         
         <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password" className="text-slate-600">Password</Label>
+              <Label htmlFor="password" className="text-slate-700 font-medium">Password</Label>
               <a href="#" className="text-xs font-medium text-indigo-600 hover:text-indigo-500 hover:underline">
                 Forgot password?
               </a>
@@ -113,7 +113,7 @@ const LoginForm = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="h-11 border-slate-200 bg-white pr-10 focus-visible:ring-indigo-500"
+                className="h-11 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 pr-10 focus-visible:ring-indigo-500/30 focus-visible:border-indigo-400"
               />
               <Button
                 type="button"
@@ -141,7 +141,7 @@ const LoginForm = () => {
             </label>
         </div>
 
-        <Button disabled={isLoading} className="w-full h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-medium shadow-md transition-all">
+        <Button disabled={isLoading} className="w-full h-11 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold shadow-md hover:shadow-indigo-200 hover:shadow-lg transition-all duration-200">
             {isLoading ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (

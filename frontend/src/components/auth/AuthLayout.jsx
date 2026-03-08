@@ -3,7 +3,7 @@ import AuthTabs from './AuthTabs';
 
 export default function AuthLayout() {
   return (
-    <div className="min-h-screen w-full lg:grid lg:grid-cols-2 overflow-hidden bg-slate-50">
+    <div className="min-h-screen w-full lg:grid lg:grid-cols-2 overflow-hidden" style={{ backgroundColor: '#f8fafc' }}>
       
       {/* LEFT SIDE: Branding Panel */}
       <div className="relative hidden h-full flex-col justify-between bg-slate-900 p-12 text-white lg:flex dark:border-r overflow-hidden">
@@ -73,7 +73,7 @@ export default function AuthLayout() {
       </div>
 
       {/* RIGHT SIDE: Form Area */}
-      <div className="flex h-screen flex-col overflow-y-auto bg-white">
+      <div className="flex h-screen flex-col overflow-y-auto" style={{ backgroundColor: '#ffffff' }}>
         <div className="flex flex-1 flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto flex w-full flex-col space-y-8 sm:w-[420px]">
             

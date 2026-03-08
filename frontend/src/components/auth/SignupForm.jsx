@@ -120,14 +120,14 @@ const SignupForm = () => {
         
         {/* Account Type Selector - Pro Cards */}
         <div className="space-y-3">
-            <Label className="text-slate-600 text-xs uppercase tracking-wider font-semibold">I want to...</Label>
-            <div className="grid grid-cols-2 gap-4">
+            <Label className="text-slate-500 text-[11px] uppercase tracking-widest font-bold">I want to...</Label>
+            <div className="grid grid-cols-2 gap-3">
               {/* Freelancer Card */}
               <div 
-                className={`group cursor-pointer relative flex flex-col items-start gap-3 rounded-xl border p-4 transition-all duration-200 
+                className={`group cursor-pointer relative flex flex-col items-start gap-3 rounded-xl border-2 p-4 transition-all duration-200 
                   ${userType === 'freelancer' 
-                    ? 'border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600' 
-                    : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50'}`}
+                    ? 'border-indigo-600 bg-indigo-50 shadow-sm' 
+                    : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50/80 hover:shadow-sm'}`}
                 onClick={() => setUserType('freelancer')}
               >
                 <div className={`p-2 rounded-lg ${userType === 'freelancer' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-white'}`}>
@@ -144,10 +144,10 @@ const SignupForm = () => {
               
               {/* Client Card */}
               <div 
-                className={`group cursor-pointer relative flex flex-col items-start gap-3 rounded-xl border p-4 transition-all duration-200
+                className={`group cursor-pointer relative flex flex-col items-start gap-3 rounded-xl border-2 p-4 transition-all duration-200
                   ${userType === 'client' 
-                    ? 'border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600' 
-                    : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50'}`}
+                    ? 'border-indigo-600 bg-indigo-50 shadow-sm' 
+                    : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50/80 hover:shadow-sm'}`}
                 onClick={() => setUserType('client')}
               >
                 <div className={`p-2 rounded-lg ${userType === 'client' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-white'}`}>
@@ -166,44 +166,44 @@ const SignupForm = () => {
 
         <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-                <Label htmlFor="firstname">First name</Label>
+                <Label htmlFor="firstname" className="text-slate-700 font-medium">First name</Label>
                 <Input 
                   id="firstname" 
                   placeholder="Jane" 
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   required
-                  className="h-11 border-slate-200 focus-visible:ring-indigo-500" 
+                  className="h-11 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:ring-indigo-500/30 focus-visible:border-indigo-400" 
                 />
             </div>
             <div className="space-y-2">
-                <Label htmlFor="lastname">Last name</Label>
+                <Label htmlFor="lastname" className="text-slate-700 font-medium">Last name</Label>
                 <Input 
                   id="lastname" 
                   placeholder="Doe" 
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   required
-                  className="h-11 border-slate-200 focus-visible:ring-indigo-500" 
+                  className="h-11 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:ring-indigo-500/30 focus-visible:border-indigo-400" 
                 />
             </div>
         </div>
 
         <div className="space-y-2">
-            <Label htmlFor="signup-email">Work Email</Label>
+            <Label htmlFor="signup-email" className="text-slate-700 font-medium">Work Email</Label>
             <Input 
               id="signup-email" 
               type="email" 
               placeholder="name@company.com" 
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-11 border-slate-200 focus-visible:ring-indigo-500" 
+              className="h-11 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:ring-indigo-500/30 focus-visible:border-indigo-400" 
               required 
             />
         </div>
 
         <div className="space-y-2">
-            <Label htmlFor="signup-password">Password</Label>
+            <Label htmlFor="signup-password" className="text-slate-700 font-medium">Password</Label>
             <div className="relative">
               <Input 
                 id="signup-password" 
@@ -211,7 +211,7 @@ const SignupForm = () => {
                 placeholder="Create a strong password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-11 border-slate-200 pr-10 focus-visible:ring-indigo-500"
+                className="h-11 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 pr-10 focus-visible:ring-indigo-500/30 focus-visible:border-indigo-400"
                 required
               />
               <Button
@@ -256,7 +256,7 @@ const SignupForm = () => {
             </p>
         </div>
         
-        <Button disabled={isLoading} className="w-full h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-medium shadow-md transition-all mt-2">
+        <Button disabled={isLoading} className="w-full h-11 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold shadow-md hover:shadow-indigo-200 hover:shadow-lg transition-all duration-200 mt-2">
             {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Create Account"}
         </Button>
       </form>

@@ -104,7 +104,7 @@ export default function VerifyEmailPending() {
     <div className="min-h-screen lg:grid lg:grid-cols-2">
       <BrandPanel />
 
-      <div className="flex min-h-screen flex-col items-center justify-center bg-white p-8">
+      <div className="flex min-h-screen flex-col items-center justify-center p-8" style={{ backgroundColor: '#ffffff' }}>
         <div className="w-full max-w-sm space-y-8">
           {/* Icon */}
           <div className="flex justify-center">

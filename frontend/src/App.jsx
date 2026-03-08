@@ -1,8 +1,28 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { LayoutProvider } from './context/LayoutContext';
 import ProtectedRoute from './utils/ProtectedRoute';
+
+/**
+ * Wraps auth pages so they always render in light mode.
+ * Removes `.dark` from <html> on mount, restores the user's saved
+ * preference on unmount (when they navigate into the app).
+ */
+function ForceLight({ children }) {
+  useEffect(() => {
+    document.documentElement.classList.remove('dark');
+    return () => {
+      // Restore dark class if user had dark theme saved
+      const saved = localStorage.getItem('theme');
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    };
+  }, []);
+  return children;
+}
 
 // Auth
 import AuthPage           from './pages/auth/AuthPage';
@@ -65,15 +85,15 @@ export default function App() {
         <LayoutProvider>
           <AuthProvider>
             <Routes>
-              {/* ── Public ──────────────────────────────────────── */}
-              <Route path="/auth"        element={<AuthPage />} />
-              <Route path="/admin/login" element={<AdminLogin />} />
-              <Route path="/verify-email" element={<VerifyEmail />} />
+              {/* ── Public (always light mode) ──────────────── */}
+              <Route path="/auth"        element={<ForceLight><AuthPage /></ForceLight>} />
+              <Route path="/admin/login" element={<ForceLight><AdminLogin /></ForceLight>} />
+              <Route path="/verify-email" element={<ForceLight><VerifyEmail /></ForceLight>} />
               <Route
                 path="/verify-email-pending"
                 element={
                   <ProtectedRoute allowedRoles={['CLIENT', 'DEVELOPER']}>
-                    <VerifyEmailPending />
+                    <ForceLight><VerifyEmailPending /></ForceLight>
                   </ProtectedRoute>
                 }
               />
@@ -81,7 +101,7 @@ export default function App() {
                 path="/complete-profile"
                 element={
                   <ProtectedRoute allowedRoles={['CLIENT', 'DEVELOPER']}>
-                    <CompleteProfile />
+                    <ForceLight><CompleteProfile /></ForceLight>
                   </ProtectedRoute>
                 }
               />
