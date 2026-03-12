@@ -52,6 +52,7 @@ router.get('/:id/client-profile', auth, userController.getClientPublicProfile); 
 router.get('/:id/developer-profile', auth, userController.getDeveloperPublicProfile); // enriched public developer profile
 router.post('/portfolio', auth, roleCheck('DEVELOPER'), userController.addPortfolioItem);
 router.delete('/portfolio/:itemId', auth, roleCheck('DEVELOPER'), userController.deletePortfolioItem);
+router.patch('/:id/block', auth, roleCheck('ADMIN'), userController.toggleBlock);
 router.get('/:id', auth, roleCheck('ADMIN'), userController.getUserById);
 router.put('/profile', auth, userController.updateProfile);
 

@@ -320,6 +320,7 @@ class WalletService {
     const transactions = await Transaction.find({})
       .populate('fromUserId', 'name email role')
       .populate('toUserId', 'name email role')
+      .populate({ path: 'referenceId', select: 'title clientId developerId budget acceptedBidAmount', populate: [{ path: 'clientId', select: 'name' }, { path: 'developerId', select: 'name' }] })
       .sort({ createdAt: -1 });
 
     return transactions;

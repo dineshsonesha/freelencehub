@@ -1,6 +1,10 @@
 import React, { createContext, useContext, useState } from 'react';
 
-const LayoutContext = createContext();
+const LayoutContext =
+  (import.meta.hot?.data?.LayoutContext) ?? createContext();
+if (import.meta.hot) {
+  import.meta.hot.data.LayoutContext = LayoutContext;
+}
 
 export const useLayout = () => useContext(LayoutContext);
 

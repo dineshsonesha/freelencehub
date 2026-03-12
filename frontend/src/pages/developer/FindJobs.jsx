@@ -84,7 +84,7 @@ export default function FindJobs() {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search jobs by title or keywords…"
-              className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 bg-slate-50 focus:bg-white transition-all"
+              className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-emerald-500/20 focus:border-emerald-400 dark:focus:border-emerald-600/60 bg-slate-50 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-800 transition-all"
             />
           </div>
 
@@ -95,17 +95,17 @@ export default function FindJobs() {
               onClick={() => setShowFilters(v => !v)}
               className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-all ${
                 showFilters
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-200'
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-200 dark:shadow-none'
                   : hasActiveFilters
-                    ? 'bg-indigo-50 text-indigo-700 border-indigo-300'
-                    : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-600'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-700/60'
+                    : 'bg-white dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-600/60 hover:text-emerald-600 dark:hover:text-emerald-400'
               }`}
             >
               <SlidersHorizontal className="w-4 h-4 shrink-0"/>
               <span>Filters</span>
               {activeFilterCount > 0 && (
                 <span className={`flex items-center justify-center min-w-[18px] h-[18px] rounded-full text-[10px] font-bold px-1 ${
-                  showFilters ? 'bg-white/25 text-white' : 'bg-indigo-600 text-white'
+                  showFilters ? 'bg-white/25 text-white' : 'bg-emerald-600 text-white dark:bg-emerald-500'
                 }`}>
                   {activeFilterCount}
                 </span>
@@ -119,7 +119,7 @@ export default function FindJobs() {
               <select
                 value={sort}
                 onChange={e => setSort(e.target.value)}
-                className="appearance-none w-full pl-9 pr-8 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 bg-white text-slate-700 cursor-pointer hover:border-slate-300 transition-all"
+                className="appearance-none w-full pl-9 pr-8 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-emerald-500/20 focus:border-emerald-400 dark:focus:border-emerald-600/60 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 transition-all"
               >
                 {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
@@ -130,10 +130,10 @@ export default function FindJobs() {
 
         {/* ── Active chips (panel closed) ───────────────────────────────────── */}
         {!showFilters && hasActiveFilters && (
-          <div className="flex items-center gap-2 px-3 pb-3 sm:px-4 sm:pb-4 flex-wrap border-t border-slate-100 pt-3">
+          <div className="flex items-center gap-2 px-3 pb-3 sm:px-4 sm:pb-4 flex-wrap border-t border-slate-100 dark:border-slate-700/60 pt-3">
             <span className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Filtered by:</span>
             {search && (
-              <span className="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full pl-3 pr-2 py-1 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700/50 rounded-full pl-3 pr-2 py-1 text-xs font-semibold">
                 <Search className="w-3 h-3 opacity-60"/>
                 {search.length > 22 ? search.slice(0, 22) + '…' : search}
                 <button onClick={() => setSearch('')} className="w-4 h-4 rounded-full bg-indigo-200 hover:bg-indigo-300 flex items-center justify-center transition-colors ml-0.5">
@@ -142,7 +142,7 @@ export default function FindJobs() {
               </span>
             )}
             {skill && (
-              <span className="inline-flex items-center gap-1.5 bg-violet-50 text-violet-700 border border-violet-200 rounded-full pl-3 pr-2 py-1 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 bg-violet-50 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-700/50 rounded-full pl-3 pr-2 py-1 text-xs font-semibold">
                 <Code2 className="w-3 h-3 opacity-60"/>
                 {skill}
                 <button onClick={() => setSkill('')} className="w-4 h-4 rounded-full bg-violet-200 hover:bg-violet-300 flex items-center justify-center transition-colors ml-0.5">
@@ -151,7 +151,7 @@ export default function FindJobs() {
               </span>
             )}
             {budgetIdx !== 0 && (
-              <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full pl-3 pr-2 py-1 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/50 rounded-full pl-3 pr-2 py-1 text-xs font-semibold">
                 <Wallet className="w-3 h-3 opacity-60"/>
                 {BUDGET_PRESETS[budgetIdx].label}
                 <button onClick={() => setBudgetIdx(0)} className="w-4 h-4 rounded-full bg-emerald-200 hover:bg-emerald-300 flex items-center justify-center transition-colors ml-0.5">
@@ -168,8 +168,8 @@ export default function FindJobs() {
 
         {/* ── Expanded filter panel ─────────────────────────────────────────── */}
         {showFilters && (
-          <div className="border-t border-slate-100">
-            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          <div className="border-t border-slate-100 dark:border-slate-700/60">
+            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-700/60">
 
               {/* Tech Skill column */}
               <div className="px-5 py-4">
@@ -182,10 +182,10 @@ export default function FindJobs() {
                   <select
                     value={skill}
                     onChange={e => setSkill(e.target.value)}
-                    className={`appearance-none w-full px-4 pr-10 py-2.5 border rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 bg-white cursor-pointer transition-all ${
+                    className={`appearance-none w-full px-4 pr-10 py-2.5 border rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-emerald-500/20 focus:border-emerald-400 bg-white dark:bg-slate-800/60 cursor-pointer transition-all ${
                       skill
-                        ? 'border-violet-300 bg-violet-50 text-violet-800'
-                        : 'border-slate-200 text-slate-600 hover:border-slate-300'
+                        ? 'border-violet-300 dark:border-violet-700/60 bg-violet-50 dark:bg-violet-900/20 text-violet-800 dark:text-violet-300'
+                        : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
                     }`}
                   >
                     <option value="">All Skills</option>
@@ -211,8 +211,8 @@ export default function FindJobs() {
                     <button key={i} onClick={() => setBudgetIdx(i)}
                       className={`px-3.5 py-2 rounded-lg text-xs font-bold border transition-all duration-150 ${
                         budgetIdx === i
-                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-200'
-                          : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50'
+                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-900/30 dark:shadow-none'
+                          : 'bg-white dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-600/60 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/20'
                       }`}>
                       {p.label}
                     </button>
@@ -222,7 +222,7 @@ export default function FindJobs() {
             </div>
 
             {/* Panel footer */}
-            <div className="flex items-center justify-between px-5 py-3 border-t border-slate-100 bg-slate-50/50">
+            <div className="flex items-center justify-between px-5 py-3 border-t border-slate-100 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-800/30">
               <span className="text-xs text-slate-400">
                 {activeFilterCount === 0 ? 'No filters applied' : `${activeFilterCount} filter${activeFilterCount > 1 ? 's' : ''} active`}
               </span>
@@ -254,20 +254,20 @@ export default function FindJobs() {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[1,2,3,4].map(i => (
-            <div key={i} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm animate-pulse space-y-3">
-              <div className="h-4 bg-slate-200 rounded-lg w-1/2"/>
-              <div className="h-3 bg-slate-100 rounded-lg w-full"/>
-              <div className="h-3 bg-slate-100 rounded-lg w-3/4"/>
+            <div key={i} className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 shadow-sm animate-pulse space-y-3">
+              <div className="h-4 bg-slate-200 dark:bg-slate-700/70 rounded-lg w-1/2"/>
+              <div className="h-3 bg-slate-100 dark:bg-slate-700/50 rounded-lg w-full"/>
+              <div className="h-3 bg-slate-100 dark:bg-slate-700/50 rounded-lg w-3/4"/>
               <div className="flex gap-2">
-                <div className="h-5 bg-slate-100 rounded-full w-16"/>
-                <div className="h-5 bg-slate-100 rounded-full w-16"/>
+                <div className="h-5 bg-slate-100 dark:bg-slate-700/50 rounded-full w-16"/>
+                <div className="h-5 bg-slate-100 dark:bg-slate-100/10 rounded-full w-16"/>
               </div>
-              <div className="h-9 bg-slate-100 rounded-xl w-full"/>
+              <div className="h-9 bg-slate-100 dark:bg-slate-700/50 rounded-xl w-full"/>
             </div>
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-14 text-center shadow-sm">
+        <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-14 text-center shadow-sm">
           <div className="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Briefcase className="w-7 h-7 text-indigo-300"/>
           </div>
@@ -286,13 +286,13 @@ export default function FindJobs() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filtered.map(task => (
             <div key={task._id}
-              className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col border-t-4 border-t-indigo-500">
+              className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm hover:shadow-md dark:hover:shadow-slate-900/50 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col border-t-4 border-t-emerald-500 dark:border-t-emerald-500">
               <div className="p-4 sm:p-5 flex flex-col flex-1 gap-3">
 
                 {/* Title + meta inline on mobile */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-extrabold text-slate-900 text-sm leading-snug capitalize line-clamp-2 hover:text-indigo-600 transition-colors">
+                    <h3 className="font-extrabold text-slate-900 dark:text-slate-100 text-sm leading-snug capitalize line-clamp-2">
                       {task.title}
                     </h3>
                     {task.clientId?.name && (
@@ -300,7 +300,7 @@ export default function FindJobs() {
                     )}
                   </div>
                   {/* Budget badge — visible on all screens */}
-                  <span className="flex items-center gap-0.5 font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-lg text-xs shrink-0">
+                  <span className="flex items-center gap-0.5 font-bold text-emerald-600 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-100 dark:border-emerald-800/50 px-2.5 py-1 rounded-lg text-xs shrink-0">
                     <IndianRupee className="w-3 h-3"/>{task.budget?.toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -313,12 +313,12 @@ export default function FindJobs() {
                 {/* Skills */}
                 <div className="flex gap-1.5 flex-wrap">
                   {(task.techSkills || []).slice(0, 3).map(s => (
-                    <span key={s} className="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full text-[10px] font-semibold whitespace-nowrap">
+                    <span key={s} className="bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-full text-[10px] font-semibold whitespace-nowrap">
                       {s}
                     </span>
                   ))}
                   {(task.techSkills?.length || 0) > 3 && (
-                    <span className="bg-slate-100 text-slate-400 px-2 py-1 rounded-full text-[10px] font-semibold whitespace-nowrap">
+                    <span className="bg-slate-100 dark:bg-slate-700/40 text-slate-400 dark:text-slate-500 px-2 py-1 rounded-full text-[10px] font-semibold whitespace-nowrap">
                       +{task.techSkills.length - 3}
                     </span>
                   )}
@@ -338,7 +338,7 @@ export default function FindJobs() {
                 {/* CTA */}
                 <Link
                   to={`/developer/find-jobs/${task._id}`}
-                  className="mt-auto w-full flex items-center justify-center py-2.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-bold rounded-xl transition-colors shadow-sm shadow-indigo-200"
+                  className="mt-auto w-full flex items-center justify-center py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-colors shadow-sm shadow-emerald-900/20"
                 >
                   View &amp; Apply
                 </Link>

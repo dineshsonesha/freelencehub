@@ -1,30 +1,49 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { tasksApi, walletApi, disputesApi } from '../../lib/api';
-import { Search, Briefcase, DollarSign, Loader2, AlertTriangle, Scale } from 'lucide-react';
+import { Search, Briefcase, DollarSign, Loader2, Scale, X } from 'lucide-react';
 import swal from '../../utils/swal';
 import Swal from 'sweetalert2';
+import { useAppTheme } from '../../context/ThemeContext';
 
-const STATUS_COLOR = {
-  OPEN:         'bg-blue-100 text-blue-700',
-  PAYMENT_HELD: 'bg-amber-100 text-amber-700',
-  IN_PROGRESS:  'bg-indigo-100 text-indigo-700',
-  SUBMITTED:    'bg-purple-100 text-purple-700',
-  COMPLETED:    'bg-green-100 text-green-700',
-  CANCELLED:    'bg-red-100 text-red-700',
-  DISPUTED:     'bg-rose-100 text-rose-700',
-  REFUNDED:     'bg-slate-100 text-slate-600',
+const STATUSES = ['ALL','OPEN','PAYMENT_HELD','IN_PROGRESS','SUBMITTED','DISPUTED','COMPLETED','CANCELLED','REFUNDED'];
+
+// ── Dark theme status/filter META ──────────────────────────────────────────
+const STATUS_META_D = {
+  OPEN:         { label: 'Open',             dot: 'bg-sky-400',     pill: 'bg-sky-500/15 text-sky-300 border border-sky-500/30' },
+  PAYMENT_HELD: { label: 'In Progress',      dot: 'bg-amber-400',   pill: 'bg-amber-500/15 text-amber-300 border border-amber-500/30' },
+  IN_PROGRESS:  { label: 'In Progress',      dot: 'bg-indigo-400',  pill: 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30' },
+  SUBMITTED:    { label: 'Awaiting Approval',dot: 'bg-violet-400',  pill: 'bg-violet-500/15 text-violet-300 border border-violet-500/30' },
+  COMPLETED:    { label: 'Completed',        dot: 'bg-emerald-400', pill: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' },
+  CANCELLED:    { label: 'Cancelled',        dot: 'bg-rose-400',    pill: 'bg-rose-500/15 text-rose-300 border border-rose-500/30' },
+  DISPUTED:     { label: 'Disputed',         dot: 'bg-rose-400',    pill: 'bg-rose-500/15 text-rose-300 border border-rose-500/30', pulse: true },
+  REFUNDED:     { label: 'Refunded',         dot: 'bg-slate-500',   pill: 'bg-slate-500/15 text-slate-400 border border-slate-500/30' },
 };
-const STATUS_LABEL = {
-  OPEN:         'Open',
-  PAYMENT_HELD: 'Paid • In Progress',
-  IN_PROGRESS:  'In Progress',
-  SUBMITTED:    'Awaiting Approval',
-  COMPLETED:    'Completed',
-  CANCELLED:    'Cancelled',
-  DISPUTED:     'Disputed',
-  REFUNDED:     'Refunded',
+// ── Filter bar META (single, theme-aware via textL/textD/badgeL/badgeD) ────
+const FILTER_META = {
+  ALL:          { label: 'All',         textL: 'text-amber-600',   textD: 'text-amber-400',   badgeL: 'bg-amber-100 text-amber-600',     badgeD: 'bg-amber-500/20 text-amber-300'    },
+  OPEN:         { label: 'Open',        textL: 'text-sky-600',     textD: 'text-sky-400',     badgeL: 'bg-sky-100 text-sky-600',         badgeD: 'bg-sky-500/20 text-sky-300'        },
+  PAYMENT_HELD: { label: 'Held',        textL: 'text-amber-600',   textD: 'text-amber-400',   badgeL: 'bg-amber-100 text-amber-600',     badgeD: 'bg-amber-500/20 text-amber-300'    },
+  IN_PROGRESS:  { label: 'In Progress', textL: 'text-indigo-600',  textD: 'text-indigo-400',  badgeL: 'bg-indigo-100 text-indigo-600',   badgeD: 'bg-indigo-500/20 text-indigo-300'  },
+  SUBMITTED:    { label: 'Submitted',   textL: 'text-violet-600',  textD: 'text-violet-400',  badgeL: 'bg-violet-100 text-violet-600',   badgeD: 'bg-violet-500/20 text-violet-300'  },
+  DISPUTED:     { label: 'Disputed',    textL: 'text-rose-600',    textD: 'text-rose-400',    badgeL: 'bg-rose-100 text-rose-600',       badgeD: 'bg-rose-500/20 text-rose-300'      },
+  COMPLETED:    { label: 'Completed',   textL: 'text-emerald-600', textD: 'text-emerald-400', badgeL: 'bg-emerald-100 text-emerald-600', badgeD: 'bg-emerald-500/20 text-emerald-300' },
+  CANCELLED:    { label: 'Cancelled',   textL: 'text-red-600',     textD: 'text-red-400',     badgeL: 'bg-red-100 text-red-600',         badgeD: 'bg-red-500/20 text-red-300'        },
+  REFUNDED:     { label: 'Refunded',    textL: 'text-slate-600',   textD: 'text-slate-400',   badgeL: 'bg-slate-200 text-slate-600',     badgeD: 'bg-slate-500/20 text-slate-400'    },
 };
+
+// ── Light theme STATUS META ───────────────────────────────────────────────
+const STATUS_META_L = {
+  OPEN:         { label: 'Open',             dot: 'bg-sky-500',     pill: 'bg-sky-50 text-sky-700 border border-sky-200' },
+  PAYMENT_HELD: { label: 'In Progress',      dot: 'bg-amber-500',   pill: 'bg-amber-50 text-amber-700 border border-amber-200' },
+  IN_PROGRESS:  { label: 'In Progress',      dot: 'bg-indigo-500',  pill: 'bg-indigo-50 text-indigo-700 border border-indigo-200' },
+  SUBMITTED:    { label: 'Awaiting Approval',dot: 'bg-violet-500',  pill: 'bg-violet-50 text-violet-700 border border-violet-200' },
+  COMPLETED:    { label: 'Completed',        dot: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-700 border border-emerald-200' },
+  CANCELLED:    { label: 'Cancelled',        dot: 'bg-rose-500',    pill: 'bg-rose-50 text-rose-700 border border-rose-200' },
+  DISPUTED:     { label: 'Disputed',         dot: 'bg-rose-500',    pill: 'bg-rose-50 text-rose-700 border border-rose-200', pulse: true },
+  REFUNDED:     { label: 'Refunded',         dot: 'bg-slate-400',   pill: 'bg-slate-100 text-slate-600 border border-slate-200' },
+};
+const fmtInr = n => `₹${(n || 0).toLocaleString('en-IN')}`;
 
 export default function MonitorTasks() {
   const navigate                  = useNavigate();
@@ -33,6 +52,10 @@ export default function MonitorTasks() {
   const [search, setSearch]       = useState('');
   const [filter, setFilter]       = useState('ALL');
   const [actionId, setActionId]   = useState(null);
+
+  const { mode } = useAppTheme();
+  const isDark = mode === 'dark';
+  const STATUS_META = isDark ? STATUS_META_D : STATUS_META_L;
 
   const load = () =>
     tasksApi.getAll().then(r => setTasks(r.data || [])).catch(console.error).finally(() => setLoading(false));
@@ -125,79 +148,185 @@ export default function MonitorTasks() {
     setActionId(null);
   };
 
+  const countOf = s => s === 'ALL' ? tasks.length : tasks.filter(t => t.status === s).length;
+
   const filtered = tasks.filter(t =>
-    (filter==='ALL' || t.status===filter) &&
+    (filter === 'ALL' || t.status === filter) &&
     (!search || t.title?.toLowerCase().includes(search.toLowerCase()))
   );
 
-  if (loading) return <div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"/></div>;
+  if (loading) return (
+    <div className="space-y-4 animate-pulse">
+      <div className={`h-12 rounded-2xl ${isDark ? 'bg-white/[0.04] border border-white/[0.06]' : 'bg-slate-100 border border-slate-200'}`} />
+      <div className={`rounded-2xl overflow-hidden ${isDark ? 'border border-white/[0.07] bg-[#0a1628]' : 'border border-slate-200 bg-white'}`}>
+        {[...Array(6)].map((_, i) => (
+          <div key={i} className={`flex items-center gap-4 px-6 py-4 border-b ${isDark ? 'border-white/[0.05]' : 'border-slate-100'}`}>
+            <div className="flex-1 space-y-1.5">
+              <div className={`h-3.5 w-48 rounded ${isDark ? 'bg-white/[0.07]' : 'bg-slate-100'}`} />
+              <div className={`h-3 w-32 rounded ${isDark ? 'bg-white/[0.04]' : 'bg-slate-100'}`} />
+            </div>
+            <div className={`h-5 w-24 rounded-full ${isDark ? 'bg-white/[0.07]' : 'bg-slate-100'}`} />
+            <div className={`h-7 w-28 rounded-lg ${isDark ? 'bg-white/[0.07]' : 'bg-slate-100'}`} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 animate-fade-in">
-      <h1 className="text-2xl font-bold text-slate-900">Monitor Tasks</h1>
-      <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
-        <div className="relative flex-1 min-w-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"/>
-          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search tasks..."
-            className="w-full pl-9 pr-3 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"/>
-        </div>
-        <div className="flex gap-2 flex-wrap">
-          {['ALL','OPEN','PAYMENT_HELD','IN_PROGRESS','SUBMITTED','DISPUTED','COMPLETED','CANCELLED','REFUNDED'].map(s=>(
-            <button key={s} onClick={()=>setFilter(s)}
-              className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors ${filter===s?'bg-blue-600 text-white':'bg-white border border-slate-300 text-slate-600 hover:bg-slate-50'}`}>
-              {s.replace(/_/g,' ')}
+    <div className="space-y-4">
+
+      {/* Toolbar */}
+      <div className="flex flex-col gap-3">
+
+        {/* Search */}
+        <div className="relative">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+          <input
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Search tasks…"
+            className={`w-full pl-10 pr-9 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 transition ${
+              isDark
+                ? 'border-white/[0.08] bg-white/[0.05] text-slate-200 placeholder-slate-500 focus:ring-amber-500/40 focus:border-amber-500/50'
+                : 'border-slate-200 bg-white text-slate-800 placeholder-slate-400 focus:ring-indigo-500/30 focus:border-indigo-400 shadow-sm'
+            }`}
+          />
+          {search && (
+            <button onClick={() => setSearch('')} className={`absolute right-3 top-1/2 -translate-y-1/2 transition ${isDark ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-600'}`}>
+              <X className="w-3.5 h-3.5" />
             </button>
-          ))}
+          )}
+        </div>
+
+        {/* Status filter bar */}
+        <div className={`flex items-center gap-1 p-1 rounded-xl flex-wrap border ${
+          isDark ? 'bg-slate-800/60 border-slate-700/50' : 'bg-slate-100 border-slate-200'
+        }`}>
+          {STATUSES.map(s => {
+            const fm = FILTER_META[s];
+            const count = countOf(s);
+            const isActive = filter === s;
+            const activeText  = isDark ? fm.textD  : fm.textL;
+            const activeBadge = isDark ? fm.badgeD : fm.badgeL;
+            return (
+              <button
+                key={s}
+                onClick={() => setFilter(s)}
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 ${
+                  isActive
+                    ? `${isDark ? 'bg-slate-700 shadow-sm shadow-slate-900/50' : 'bg-white shadow-sm'} ${activeText}`
+                    : isDark ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                {fm.label}
+                {count > 0 && (
+                  <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold ${
+                    isActive ? activeBadge : isDark ? 'bg-slate-700/60 text-slate-400' : 'bg-slate-200 text-slate-500'
+                  }`}>{count}</span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
+
+      {/* Table / empty */}
       {filtered.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 text-center py-16">
-          <Briefcase className="w-12 h-12 text-slate-300 mx-auto mb-4"/>
-          <p className="text-slate-500">No tasks found</p>
+        <div className={`flex flex-col items-center py-20 gap-3 rounded-2xl border ${isDark ? 'border-white/[0.07] bg-[#0a1628]' : 'border-slate-200 bg-white shadow-sm'}`}>
+          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+            <Briefcase className="w-6 h-6 text-amber-400" />
+          </div>
+          <p className={`font-medium text-sm ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>No tasks found</p>
+          <p className={`text-xs ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>Try a different search or filter</p>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className={`rounded-2xl overflow-hidden ${isDark ? 'border border-white/[0.07] bg-[#0a1628]' : 'border border-slate-200 bg-white shadow-sm'}`}>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200">
-                <tr>
-                  {['Title','Client','Developer','Budget','Status','Skills','Actions'].map(h=>(
-                    <th key={h} className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{h}</th>
+            <table className="w-full text-sm min-w-[900px]">
+              <thead>
+                <tr className={`border-b ${isDark ? 'border-white/[0.06] bg-white/[0.025]' : 'border-slate-200 bg-slate-50'}`}>
+                  {['Title', 'Client', 'Developer', 'Budget', 'Status', 'Skills', 'Actions'].map(h => (
+                    <th key={h} className={`text-left px-5 py-3.5 text-[10px] font-bold uppercase tracking-[0.12em] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filtered.map(t => {
+              <tbody>
+                {filtered.map((t, idx) => {
                   const busy = actionId === t._id;
+                  const sm = STATUS_META[t.status] ?? { label: t.status?.replace(/_/g,' '), dot: 'bg-slate-500', pill: 'bg-slate-500/15 text-slate-400 border border-slate-500/25' };
                   return (
-                    <tr key={t._id} className="hover:bg-slate-50">
-                      <td className="px-6 py-3 font-medium text-slate-800 max-w-xs truncate capitalize">{t.title}</td>
-                      <td className="px-6 py-3 text-slate-500">{t.clientId?.name || '—'}</td>
-                      <td className="px-6 py-3 text-slate-500">{t.developerId?.name || '—'}</td>
-                      <td className="px-6 py-3 text-emerald-600 font-semibold">₹{(t.acceptedBidAmount || t.budget)?.toLocaleString()}</td>
-                      <td className="px-6 py-3">
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${STATUS_COLOR[t.status]||'bg-slate-100 text-slate-600'}`}>
-                          {STATUS_LABEL[t.status] || t.status?.replace(/_/g,' ')}
+                    <tr key={t._id} className={`transition-colors ${idx < filtered.length - 1 ? (isDark ? 'border-b border-white/[0.05]' : 'border-b border-slate-100') : ''} ${isDark ? 'hover:bg-white/[0.025]' : 'hover:bg-slate-50'}`}>
+
+                      {/* Title */}
+                      <td className="px-5 py-4 max-w-[180px]">
+                        <p className={`font-semibold text-sm capitalize truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>{t.title}</p>
+                      </td>
+
+                      {/* Client */}
+                      <td className={`px-5 py-4 text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>{t.clientId?.name || '—'}</td>
+
+                      {/* Developer */}
+                      <td className={`px-5 py-4 text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>{t.developerId?.name || '—'}</td>
+
+                      {/* Budget */}
+                      <td className={`px-5 py-4 font-bold text-sm whitespace-nowrap ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
+                        {fmtInr(t.acceptedBidAmount || t.budget)}
+                      </td>
+
+                      {/* Status */}
+                      <td className="px-5 py-4">
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border whitespace-nowrap ${sm.pill}`}>
+                          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${sm.dot} ${sm.pulse ? 'animate-pulse' : ''}`} />
+                          {sm.label}
                         </span>
                       </td>
-                      <td className="px-6 py-3 text-slate-500 max-w-xs truncate">{t.techSkills?.join(', ') || '—'}</td>
-                      <td className="px-6 py-3">
+
+                      {/* Skills */}
+                      <td className={`px-5 py-4 text-xs max-w-[180px] truncate ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                        {t.techSkills?.join(', ') || '—'}
+                      </td>
+
+                      {/* Actions */}
+                      <td className="px-5 py-4">
                         <div className="flex flex-wrap gap-2">
-                          <button onClick={() => navigate(`/admin/tasks/${t._id}/arbitration`)}
-                            className="flex items-center gap-1 px-3 py-1.5 bg-slate-600 hover:bg-slate-700 text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap">
+                          <button
+                            onClick={() => navigate(`/admin/tasks/${t._id}/arbitration`)}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all whitespace-nowrap border ${
+                              isDark
+                                ? 'bg-white/[0.06] border-white/[0.10] text-slate-300 hover:bg-white/[0.12] hover:text-white hover:border-white/[0.22] hover:shadow-[0_0_16px_rgba(255,255,255,0.06)]'
+                                : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200 hover:text-slate-900'
+                            }`}
+                          >
                             View Detail
                           </button>
+
                           {t.status === 'SUBMITTED' && (
-                            <button onClick={() => adminRelease(t)} disabled={busy}
-                              className="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 whitespace-nowrap">
-                              {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin"/> : <DollarSign className="w-3.5 h-3.5"/>}
+                            <button
+                              onClick={() => adminRelease(t)}
+                              disabled={busy}
+                              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all duration-200 disabled:opacity-50 whitespace-nowrap border ${
+                                isDark
+                                  ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500 hover:text-white hover:border-emerald-500 hover:shadow-[0_0_20px_rgba(16,185,129,0.35)]'
+                                  : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-500 hover:shadow-[0_4px_16px_rgba(16,185,129,0.25)]'
+                              }`}
+                            >
+                              {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <DollarSign className="w-3.5 h-3.5" />}
                               Release Payment
                             </button>
                           )}
+
                           {t.status === 'DISPUTED' && (
-                            <button onClick={() => adminResolveDispute(t)} disabled={busy}
-                              className="flex items-center gap-1 px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 whitespace-nowrap">
-                              {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin"/> : <Scale className="w-3.5 h-3.5"/>}
+                            <button
+                              onClick={() => adminResolveDispute(t)}
+                              disabled={busy}
+                              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all duration-200 disabled:opacity-50 whitespace-nowrap border ${
+                                isDark
+                                  ? 'bg-rose-500/15 border-rose-500/30 text-rose-400 hover:bg-rose-500 hover:text-white hover:border-rose-500 hover:shadow-[0_0_20px_rgba(244,63,94,0.35)]'
+                                  : 'bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-600 hover:text-white hover:border-rose-500 hover:shadow-[0_4px_16px_rgba(244,63,94,0.25)]'
+                              }`}
+                            >
+                              {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Scale className="w-3.5 h-3.5" />}
                               Resolve Dispute
                             </button>
                           )}
@@ -209,11 +338,21 @@ export default function MonitorTasks() {
               </tbody>
             </table>
           </div>
-          <div className="px-6 py-3 border-t border-slate-100 bg-slate-50 text-xs text-slate-500">
-            Showing {filtered.length} of {tasks.length} tasks
+
+          {/* Footer */}
+          <div className={`px-5 py-3 border-t flex items-center justify-between ${isDark ? 'border-white/[0.05] bg-white/[0.02]' : 'border-slate-100 bg-slate-50'}`}>
+            <p className={`text-xs ${isDark ? 'text-slate-600' : 'text-slate-500'}`}>
+              Showing <span className={`font-semibold ${isDark ? 'text-amber-400' : 'text-amber-600'}`}>{filtered.length}</span> of <span className={`font-semibold ${isDark ? 'text-slate-400' : 'text-slate-700'}`}>{tasks.length}</span> tasks
+            </p>
+            {filter !== 'ALL' && (
+              <button onClick={() => setFilter('ALL')} className={`text-xs transition-colors flex items-center gap-1 ${isDark ? 'text-slate-500 hover:text-amber-400' : 'text-slate-400 hover:text-amber-600'}`}>
+                <X className="w-3 h-3" /> Clear filter
+              </button>
+            )}
           </div>
         </div>
       )}
     </div>
   );
 }
+

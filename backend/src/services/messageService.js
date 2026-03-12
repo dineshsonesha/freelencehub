@@ -151,13 +151,26 @@ class MessageService {
     const admins   = await User.find({ role: 'ADMIN' }).select('_id');
     const adminIds = admins.map(a => a._id);
 
-    const messages = await Message.find({
-      taskId,
-      $or: [
-        { senderId:   { $in: adminIds } },
-        { receiverId: { $in: adminIds } },
-      ],
-    })
+    // Admins see the full support inbox for the task (all parties).
+    // Non-admins only see their own thread: messages they sent to admin,
+    // and messages that admin addressed specifically to them.
+    const query = isAdmin_
+      ? {
+          taskId,
+          $or: [
+            { senderId:   { $in: adminIds } },
+            { receiverId: { $in: adminIds } },
+          ],
+        }
+      : {
+          taskId,
+          $or: [
+            { senderId: userId,             receiverId: { $in: adminIds } }, // user → admin
+            { senderId: { $in: adminIds },  receiverId: userId             }, // admin → user
+          ],
+        };
+
+    const messages = await Message.find(query)
       .populate('senderId',   'name email role')
       .populate('receiverId', 'name email role')
       .sort({ createdAt: 1 });

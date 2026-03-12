@@ -34,6 +34,7 @@ import AdminLayout     from './layouts/AdminLayout';
 // Client pages
 import ClientDashboard   from './pages/client/Dashboard';
 import PostJob           from './pages/client/PostJob';
+import UpdateJob         from './pages/client/UpdateJob';
 import MyJobs            from './pages/client/MyJobs';
 import JobDetail         from './pages/client/JobDetail';
 import ClientProposals   from './pages/client/Proposals';
@@ -65,8 +66,13 @@ import MonitorTasks     from './pages/admin/MonitorTasks';
 import Commissions      from './pages/admin/Commissions';
 import AdminSettings    from './pages/admin/Settings';
 import AdminStats       from './pages/admin/Stats';
+import AdminStatistics from './pages/admin/Statistics';
+import ClientStats     from './pages/client/Statistics';
 import DisputeSummary   from './pages/admin/DisputeSummary';
 import TaskArbitration  from './pages/admin/TaskArbitration';
+
+// Landing
+import Landing                 from './pages/Landing';
 
 // Shared
 import TaskMessaging           from './pages/TaskMessaging';
@@ -101,8 +107,8 @@ export default function App() {
                 }
               />
 
-              {/* Convenience redirects */}
-              <Route path="/" element={<Navigate to="/auth" replace />} />
+              {/* Landing page */}
+              <Route path="/" element={<Landing />} />
               <Route path="/dashboard/client"     element={<Navigate to="/client/dashboard"    replace />} />
               <Route path="/dashboard/freelancer" element={<Navigate to="/developer/dashboard" replace />} />
               <Route path="/dashboard/admin"      element={<Navigate to="/admin/dashboard"     replace />} />
@@ -119,10 +125,12 @@ export default function App() {
                 <Route index                        element={<Navigate to="dashboard" replace />} />
                 <Route path="dashboard"             element={<ClientDashboard />} />
                 <Route path="post-job"              element={<PostJob />} />
+                <Route path="update-job/:taskId"     element={<UpdateJob />} />
                 <Route path="my-jobs"               element={<MyJobs />} />
                 <Route path="my-jobs/:taskId"      element={<JobDetail />} />
                 <Route path="all-proposals"         element={<AllProposals />} />
                 <Route path="proposals"             element={<AllProposals />} />
+                <Route path="statistics"            element={<ClientStats />} />
                 <Route path="proposals/:taskId"     element={<ClientProposals />} />
                 <Route path="wallet"                element={<ClientWallet />} />
                 <Route path="messages/task/:taskId" element={<TaskMessaging />} />
@@ -178,7 +186,8 @@ export default function App() {
                 <Route path="dispute"               element={<DisputeSummary />} />
                 <Route path="users"                 element={<ManageUsers />} />
                 <Route path="tasks"                 element={<MonitorTasks />} />
-                <Route path="stats"                 element={<AdminStats />} />
+                <Route path="statistics"            element={<AdminStatistics />} />
+                <Route path="stats"                 element={<AdminStatistics />} />
                 <Route path="settings"              element={<AdminSettings />} />
                 <Route path="messages/task/:taskId" element={<TaskMessaging />} />
                 <Route path="tasks/:taskId/arbitration" element={<TaskArbitration />} />

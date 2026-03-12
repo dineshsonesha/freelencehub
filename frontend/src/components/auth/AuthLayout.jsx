@@ -19,7 +19,7 @@ export default function AuthLayout() {
            <div className="bg-indigo-600 p-2 rounded-lg">
              <Briefcase className="h-6 w-6 text-white" />
            </div>
-           <span className="text-2xl font-bold tracking-tight">WorkSphere</span>
+           <span className="text-2xl font-bold tracking-tight">Freelancer Hub</span>
         </div>
 
         {/* Main Branding Content */}

@@ -4,10 +4,10 @@ import { tasksApi, proposalsApi } from '../../lib/api';
 import { Briefcase, Users, ChevronRight, IndianRupee, Clock, Plus } from 'lucide-react';
 
 const STATUS_META = {
-  OPEN:         { label: 'Open',              cls: 'bg-sky-100 text-sky-700 border-sky-200'           },
-  PAYMENT_HELD: { label: 'Funded',            cls: 'bg-amber-100 text-amber-700 border-amber-200'     },
-  IN_PROGRESS:  { label: 'In Progress',       cls: 'bg-indigo-100 text-indigo-700 border-indigo-200'  },
-  SUBMITTED:    { label: 'Awaiting Approval', cls: 'bg-violet-100 text-violet-700 border-violet-200'  },
+  OPEN:         { label: 'Open',              cls: 'bg-sky-100 text-sky-700 border-sky-200',         gradient: 'from-sky-400 to-cyan-400'      },
+  PAYMENT_HELD: { label: 'Funded',            cls: 'bg-amber-100 text-amber-700 border-amber-200',   gradient: 'from-amber-400 to-orange-400'  },
+  IN_PROGRESS:  { label: 'In Progress',       cls: 'bg-indigo-100 text-indigo-700 border-indigo-200',gradient: 'from-indigo-400 to-violet-400' },
+  SUBMITTED:    { label: 'Awaiting Approval', cls: 'bg-violet-100 text-violet-700 border-violet-200', gradient: 'from-violet-400 to-purple-400' },
 };
 
 const fmtCur = n => n ? `₹${Number(n).toLocaleString('en-IN')}` : '—';
@@ -85,22 +85,20 @@ export default function AllProposals() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {tasks.map(task => {
             const count = counts[task._id] ?? 0;
-            const sm = STATUS_META[task.status] || { label: task.status, cls: 'bg-slate-100 text-slate-500 border-slate-200' };
-            const accentColor = task.status === 'OPEN' ? 'border-l-sky-400'
-              : task.status === 'PAYMENT_HELD' ? 'border-l-amber-400'
-              : task.status === 'SUBMITTED' ? 'border-l-violet-400'
-              : 'border-l-indigo-400';
+            const sm = STATUS_META[task.status] || { label: task.status, cls: 'bg-slate-100 text-slate-500 border-slate-200', gradient: 'from-slate-300 to-slate-400' };
             return (
               <Link key={task._id} to={`/client/proposals/${task._id}`}
-                className={`flex flex-col bg-white rounded-2xl border border-slate-200 border-l-4 ${accentColor} shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group`}>
+                className="flex flex-col bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-200 overflow-hidden group">
+                {/* Top status gradient bar */}
+                <div className={`h-0.5 bg-gradient-to-r ${sm.gradient}`} />
                 <div className="flex flex-col flex-1 p-5 gap-3">
 
                   {/* Row 1 — Title + status + chevron */}
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-bold text-slate-800 text-sm leading-snug group-hover:text-indigo-600 transition-colors capitalize flex-1 min-w-0 line-clamp-2">
+                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm leading-snug capitalize flex-1 min-w-0 line-clamp-2">
                       {task.title}
                     </h3>
-                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-500 transition-colors shrink-0 mt-0.5" />
+                    <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 shrink-0 mt-0.5" />
                   </div>
 
                   {/* Row 2 — Description */}

@@ -21,6 +21,7 @@ export const clientNav = [
   { label: 'Post a Job',   path: '/client/post-job',      icon: AddCircleOutlined },
   { label: 'My Jobs',      path: '/client/my-jobs',       icon: WorkOutlined },
   { label: 'All Proposals',path: '/client/all-proposals', icon: ListAltOutlined },
+  { label: 'Statistics',   path: '/client/statistics',    icon: BarChartOutlined },
   { label: 'Wallet',       path: '/client/wallet',        icon: AccountBalanceWalletOutlined },
   { label: 'Profile',      path: '/client/profile',       icon: PersonOutlined },
   { label: 'Settings',     path: '/client/settings',      icon: SettingsOutlined },
@@ -43,6 +44,6 @@ export const adminNav = [
   { label: 'Disputes',         path: '/admin/disputes',    icon: GavelOutlined },
   { label: 'Manage Users',     path: '/admin/users',       icon: PeopleOutlined },
   { label: 'Monitor Tasks',    path: '/admin/tasks',       icon: WorkOutlined },
-  { label: 'Stats & Analytics',path: '/admin/stats',       icon: BarChartOutlined },
+  { label: 'Statistics',        path: '/admin/statistics',  icon: BarChartOutlined },
   { label: 'Settings',         path: '/admin/settings',    icon: SettingsOutlined },
 ];

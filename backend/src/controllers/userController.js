@@ -203,6 +203,20 @@ class UserController {
       res.status(400).json({ success: false, error: error.message });
     }
   }
+
+  async toggleBlock(req, res) {
+    try {
+      const User = require('../models/User');
+      const user = await User.findById(req.params.id);
+      if (!user) return res.status(404).json({ success: false, error: 'User not found' });
+      if (user.role === 'ADMIN') return res.status(403).json({ success: false, error: 'Cannot block an admin' });
+      user.isActive = !user.isActive;
+      await user.save();
+      res.status(200).json({ success: true, data: { isActive: user.isActive } });
+    } catch (error) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
 }
 
 module.exports = new UserController();

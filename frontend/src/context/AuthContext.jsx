@@ -1,7 +1,13 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authApi } from '../lib/api';
 
-const AuthContext = createContext();
+// Preserve the same context object across HMR reloads so that
+// useContext() in already-loaded modules still resolves correctly.
+const AuthContext =
+  (import.meta.hot?.data?.AuthContext) ?? createContext();
+if (import.meta.hot) {
+  import.meta.hot.data.AuthContext = AuthContext;
+}
 
 export const useAuth = () => {
   const ctx = useContext(AuthContext);

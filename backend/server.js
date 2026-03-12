@@ -20,6 +20,7 @@ const messageRoutes    = require('./src/routes/messageRoutes');
 const disputeRoutes    = require('./src/routes/disputeRoutes');
 const monitoringRoutes = require('./src/routes/monitoringRoutes');
 const projectRoutes    = require('./src/routes/projectRoutes');
+const adminRoutes      = require('./src/routes/adminRoutes');
 
 // Initialize Express app
 const app    = express();
@@ -143,6 +144,7 @@ app.use('/api/messages',   messageRoutes);
 app.use('/api/disputes',   disputeRoutes);
 app.use('/api/monitoring', monitoringRoutes);
 app.use('/api/projects',  projectRoutes);
+app.use('/api/admin',     adminRoutes);
 
 // ── 404 handler ────────────────────────────────────────────────────────────
 app.use((req, res) => {

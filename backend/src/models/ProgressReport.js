@@ -40,12 +40,19 @@ const progressReportSchema = new mongoose.Schema({
       message: 'Maximum 5 evidence links allowed',
     },
   },
-  /** PENDING → submitted, not yet reviewed by admin
-   *  REVIEWED → admin has acknowledged the report  
-   *  FLAGGED  → admin flagged as concern (inactivity, suspicious progress) */
+  /**
+   * PENDING          → developer submitted, no one has acted yet
+   * CLIENT_ACCEPTED   → client explicitly accepted this report
+   * CLIENT_DECLINED   → client declined with a written reason (admin arbitration needed)
+   * REVIEWED          → admin has reviewed and confirmed the report
+   * FLAGGED           → admin flagged a concern (inactivity, suspicious progress, override)
+   *
+   * Only REVIEWED and FLAGGED are set by admin actions.
+   * CLIENT_ACCEPTED / CLIENT_DECLINED are set when the client responds.
+   */
   status: {
     type: String,
-    enum: ['PENDING', 'REVIEWED', 'FLAGGED'],
+    enum: ['PENDING', 'CLIENT_ACCEPTED', 'CLIENT_DECLINED', 'REVIEWED', 'FLAGGED'],
     default: 'PENDING',
   },
   adminNote: {

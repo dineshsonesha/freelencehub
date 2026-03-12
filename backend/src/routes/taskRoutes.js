@@ -20,6 +20,7 @@ router.patch('/:id/reports/:reportId',           roleCheck('ADMIN'),          ta
 router.get('/:id/detail',                                                     taskController.getTaskArbitrationDetail);
 
 router.get('/:id', taskController.getTaskById);
+router.put('/:id', roleCheck('CLIENT'), taskController.updateTask);
 router.put('/:id/status',  taskController.updateTaskStatus);
 router.put('/:id/assign',  taskController.assignDeveloper);
 router.put('/:id/submit',   roleCheck('DEVELOPER'), taskController.submitTask);

@@ -1,4 +1,6 @@
-﻿@tailwind base;
+﻿@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -346,4 +348,222 @@ input:-webkit-autofill:active {
 .shadow-soft { box-shadow: 0 2px 8px rgba(0,0,0,0.07),0 1px 2px rgba(0,0,0,0.05); }
 .dark .shadow-soft { box-shadow: 0 2px 8px rgba(0,0,0,0.4),0 1px 2px rgba(0,0,0,0.3); }
 
-h1,h2,h3,h4,h5,h6 { font-weight:700; letter-spacing:-0.025em; line-height:1.2; }
+h1,h2,h3,h4,h5,h6 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-weight:700; letter-spacing:-0.025em; line-height:1.2; }
+p, span, a, li, td, th, label, button { letter-spacing: -0.005em; }
+
+/* ── Typography refinements ──────────────────────────────────────────────── */
+body { font-feature-settings: 'kern' 1, 'rlig' 1, 'calt' 1; font-size: 15px; }
+
+/* ── Additional dark neutral backgrounds ─────────────────────────────────── */
+.dark .bg-slate-300 { background-color: #2a3f5c; }
+.dark .bg-slate-400 { background-color: #3d5a80; }
+
+/* ── Dropdown option styling in dark ─────────────────────────────────────── */
+.dark select option { background-color: #0f1d32; color: #f1f5f9; }
+
+/* ── Additional dark hover utilities (panel-aware) ───────────────────────── */
+.dark .hover\:bg-emerald-50:hover        { background-color: rgba(16,185,129,0.1); }
+.dark .hover\:bg-violet-50:hover         { background-color: rgba(139,92,246,0.1); }
+.dark .hover\:bg-rose-50:hover           { background-color: rgba(244,63,94,0.08); }
+.dark .hover\:bg-amber-50:hover          { background-color: rgba(245,158,11,0.1); }
+.dark .hover\:bg-teal-50:hover           { background-color: rgba(20,184,166,0.08); }
+.dark .hover\:bg-sky-50:hover            { background-color: rgba(14,165,233,0.08); }
+.dark .hover\:bg-slate-50\/60:hover      { background-color: rgba(15,29,50,0.6); }
+.dark .hover\:bg-indigo-50\/40:hover     { background-color: rgba(99,102,241,0.1); }
+.dark .hover\:bg-indigo-950\/30:hover    { background-color: rgba(30,27,75,0.35); }
+.dark .hover\:bg-emerald-950\/30:hover   { background-color: rgba(2,44,34,0.35); }
+.dark .hover\:bg-emerald-950\/40:hover   { background-color: rgba(2,44,34,0.45); }
+.dark .hover\:bg-slate-700\/40:hover     { background-color: rgba(51,65,85,0.4); }
+.dark .hover\:bg-slate-800\/50:hover     { background-color: rgba(30,41,59,0.5); }
+
+/* ── Focus ring improvements ─────────────────────────────────────────────── */
+.dark .focus\:ring-emerald-500\/30:focus { --tw-ring-color: rgba(16,185,129,0.3); }
+.dark .focus\:border-emerald-400:focus   { border-color: rgba(52,211,153,0.6); }
+
+/* ================================================================
+   REUSABLE HOVER UTILITIES
+   Reference design: Recent Proposals row on the client dashboard.
+   These can be applied via className="card-hover", "row-hover", etc.
+   ================================================================ */
+@layer components {
+  /* Card: smooth lift + shadow — zero text-color changes */
+  .card-hover {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .card-hover:hover { transform: translateY(-4px); }
+
+  /* Row / list-item: bg-only shift, identical to Recent Proposals */
+  .row-hover {
+    transition: background-color 0.15s ease;
+    cursor: pointer;
+  }
+  .row-hover:hover           { background-color: rgba(248,250,252,0.85); }
+  .dark .row-hover:hover     { background-color: #1A2332; }
+
+  /* Primary button: lift + deeper shadow on hover */
+  .btn-hover-primary {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn-hover-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  }
+  .dark .btn-hover-primary:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
+
+  /* Generic elevate: accent tiles, wallet cards, stat blocks */
+  .hover-elevate {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .hover-elevate:hover { transform: translateY(-3px); }
+}
+
+/* ── Active state chroma badges ─────────────────────────────────────────── */
+.dark .bg-indigo-200  { background-color: rgba(99,102,241,0.3); }
+.dark .bg-violet-200  { background-color: rgba(139,92,246,0.3); }
+.dark .bg-emerald-200 { background-color: rgba(16,185,129,0.3); }
+.dark .bg-rose-200    { background-color: rgba(244,63,94,0.3); }
+.dark .bg-amber-200   { background-color: rgba(245,158,11,0.3); }
+.dark .bg-sky-200     { background-color: rgba(14,165,233,0.3); }
+
+/* ── Card micro-interaction helpers ─────────────────────────────────────── */
+.card-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.card-lift:hover { transform: translateY(-2px); }
+.dark .card-lift:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06); }
+
+/* ── Global button standardized hover effects ────────────────────────────
+   Apply btn-action to any secondary/chat/view button for unified lift+shadow.
+   Apply btn-primary-action to any primary CTA (Post Job, Update, Apply, etc.)
+   ────────────────────────────────────────────────────────────────────────── */
+.btn-action {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.15s ease;
+}
+.btn-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+.dark .btn-action:hover {
+  box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+}
+
+.btn-primary-action {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.15s ease;
+}
+.btn-primary-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(79,70,229,0.35);
+}
+.dark .btn-primary-action:hover {
+  box-shadow: 0 6px 22px rgba(79,70,229,0.5);
+}
+
+.btn-danger-action {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.15s ease;
+}
+.btn-danger-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(220,38,38,0.2);
+}
+.dark .btn-danger-action:hover {
+  box-shadow: 0 4px 16px rgba(220,38,38,0.4);
+}
+
+.btn-success-action {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.15s ease;
+}
+.btn-success-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(16,185,129,0.3);
+}
+.dark .btn-success-action:hover {
+  box-shadow: 0 4px 16px rgba(16,185,129,0.45);
+}
+
+/* ================================================================
+   LANDING PAGE — GLOSSY DARK DESIGN SYSTEM
+   ================================================================ */
+
+/* ── Fonts ── */
+.font-grotesk { font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif; }
+.font-inter   { font-family: 'Inter', sans-serif; }
+
+/* ── Base wrapper ── */
+.landing-glossy {
+  background: #03080f;
+  color: #f1f5f9;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ── Global background blob layer ── */
+.landing-glossy-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.landing-glossy-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.45;
+  will-change: transform;
+  animation: blob-drift 18s ease-in-out infinite alternate;
+}
+
+.landing-glossy-blob-a {
+  width: 55vw; height: 55vw;
+  top: -15%; left: -10%;
+  background: radial-gradient(circle, rgba(79,70,229,0.35) 0%, rgba(99,102,241,0.12) 60%, transparent 100%);
+  animation-delay: 0s;
+  animation-duration: 22s;
+}
+
+.landing-glossy-blob-b {
+  width: 45vw; height: 45vw;
+  top: 20%; right: -8%;
+  background: radial-gradient(circle, rgba(59,130,246,0.28) 0%, rgba(96,165,250,0.10) 60%, transparent 100%);
+  animation-delay: -7s;
+  animation-duration: 18s;
+}
+
+.landing-glossy-blob-c {
+  width: 40vw; height: 40vw;
+  bottom: -10%; left: 35%;
+  background: radial-gradient(circle, rgba(139,92,246,0.22) 0%, rgba(167,139,250,0.08) 60%, transparent 100%);
+  animation-delay: -14s;
+  animation-duration: 20s;
+}
+
+/* Ensure all page sections sit above the blobs */
+.landing-glossy > *:not(.landing-glossy-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Keyframes ── */
+@keyframes blob-drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(3%, -4%) scale(1.07); }
+  66%  { transform: translate(-4%, 3%) scale(0.95); }
+  100% { transform: translate(2%, 2%) scale(1.03); }
+}
+
+@keyframes landing-float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-14px); }
+}
+
+@keyframes landing-glow {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50%       { opacity: 0.9; transform: scale(1.35); }
+}
+
+.animate-landing-float {
+  animation: landing-float 5.5s ease-in-out infinite;
+}
+
+.animate-landing-glow {
+  animation: landing-glow 3s ease-in-out infinite;
+}
+

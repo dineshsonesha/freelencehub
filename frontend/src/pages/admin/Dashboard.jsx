@@ -1,482 +1,700 @@
-﻿import { useEffect, useState } from 'react';
-import { usersApi, tasksApi, walletApi, disputesApi } from '../../lib/api';
+﻿import { useEffect, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { adminApi } from '../../lib/api';
 import {
-  Users, Briefcase, DollarSign, AlertTriangle, TrendingUp,
-  Trophy, Shield, Star, ChevronRight,
+  Users, Briefcase, DollarSign, AlertTriangle,
+  Trophy, Shield, ArrowUpRight, ArrowDownRight, Activity,
+  CheckCircle2, Clock, Zap, ExternalLink,
 } from 'lucide-react';
 import {
-  AreaChart, Area, LineChart, Line,
+  AreaChart, Area, BarChart, Bar, Cell, LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip as ReTooltip,
   Legend, ResponsiveContainer,
 } from 'recharts';
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-const fmtCur = n => `₹${(n||0).toLocaleString('en-IN')}`;
-const fmtCpct = n => {
-  if (n >= 100_000) return `₹${(n/100_000).toFixed(1)}L`;
-  if (n >= 1000)    return `₹${(n/1000).toFixed(1)}k`;
-  return `₹${(n||0)}`;
+const round2   = n => Math.round((n || 0) * 100) / 100;
+const fmtCur   = n => `₹${round2(n).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+const fmtShort = n => {
+  const v = round2(n);
+  if (v >= 1_00_00_000) return `₹${(v / 1_00_00_000).toFixed(1)}Cr`;
+  if (v >= 1_00_000)    return `₹${(v / 1_00_000).toFixed(1)}L`;
+  if (v >= 1_000)       return `₹${(v / 1_000).toFixed(1)}k`;
+  return `₹${v}`;
 };
-const avatarBg = n => { const p = ['bg-violet-500','bg-indigo-500','bg-sky-500','bg-teal-500','bg-amber-500','bg-rose-500']; return p[(n?.charCodeAt(0)||0)%p.length]; };
-const initials = n => (n||'').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'?';
-const fmt = d => d ? new Date(d).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'2-digit'}) : '—';
+const fmtDate  = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : '—';
+const avatarBg = n => {
+  const p = ['bg-violet-500','bg-indigo-500','bg-sky-500','bg-teal-500','bg-amber-500','bg-rose-500','bg-pink-500','bg-cyan-500'];
+  return p[(n?.charCodeAt(0) || 0) % p.length];
+};
+const initials   = n => (n || '').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?';
+const capitalize = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 
-const PRIORITY_COLOR = {
-  high:   { bg: 'bg-rose-100',   text: 'text-rose-700'   },
-  medium: { bg: 'bg-amber-100',  text: 'text-amber-700'  },
-  low:    { bg: 'bg-sky-100',    text: 'text-sky-700'    },
+const PRIORITY_BADGE = {
+  high:   'bg-rose-50 text-rose-600 border-rose-200',
+  medium: 'bg-amber-50 text-amber-600 border-amber-200',
+  low:    'bg-sky-50 text-sky-600 border-sky-200',
 };
-const ROLE_CLS = {
-  DEVELOPER: { bg: 'bg-violet-100', text: 'text-violet-700' },
-  CLIENT:    { bg: 'bg-emerald-100',text: 'text-emerald-700'},
-  ADMIN:     { bg: 'bg-slate-100',  text: 'text-slate-600'  },
+const ROLE_BADGE = {
+  DEVELOPER: 'bg-violet-50 text-violet-600 border-violet-200',
+  CLIENT:    'bg-emerald-50 text-emerald-600 border-emerald-200',
+  ADMIN:     'bg-slate-100 text-slate-600 border-slate-200',
 };
-
-const getLast6Months = () => {
-  const now = new Date();
-  return Array.from({ length: 6 }, (_, i) => {
-    const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
-    return { label: d.toLocaleString('en', { month: 'short' }), year: d.getFullYear(), month: d.getMonth() };
-  });
-};
-const groupByMonth = (items, getDate, months) => {
-  const map = {};
-  months.forEach(m => { map[`${m.year}-${m.month}`] = 0; });
-  items.forEach(item => {
-    const d = new Date(getDate(item));
-    const key = `${d.getFullYear()}-${d.getMonth()}`;
-    if (key in map) map[key] += 1;
-  });
-  return months.map(m => ({ label: m.label, value: map[`${m.year}-${m.month}`] }));
-};
-const sumByMonth = (txns, type, months) => {
-  const map = {};
-  months.forEach(m => { map[`${m.year}-${m.month}`] = 0; });
-  txns.filter(t => t.type === type).forEach(t => {
-    const d = new Date(t.createdAt);
-    const key = `${d.getFullYear()}-${d.getMonth()}`;
-    if (key in map) map[key] += t.amount || 0;
-  });
-  return months.map(m => ({ label: m.label, value: map[`${m.year}-${m.month}`] }));
+const tooltipStyle = {
+  borderRadius: 8, fontSize: 11,
+  backgroundColor: '#FFFFFF', color: '#374151',
+  border: '1px solid #E2E8F0',
+  boxShadow: '0 4px 16px rgba(0,0,0,0.10)',
+  padding: '8px 12px',
 };
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
-function KpiCard({ title, value, subtitle, icon: Icon, color, iconBg }) {
+function Badge({ children, className = '' }) {
   return (
-    <div className="relative bg-white rounded-2xl border border-slate-200 shadow-sm p-5 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-      <div className={`absolute top-0 left-0 right-0 h-0.5 ${color}`} />
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2 truncate">{title}</p>
-          <p className="text-3xl font-extrabold text-slate-900 tracking-tight leading-none">{value}</p>
-          {subtitle && <p className="text-xs text-slate-400 mt-2">{subtitle}</p>}
-        </div>
-        <div className={`p-3 rounded-xl shrink-0 ${iconBg}`}>
-          <Icon className={`w-5 h-5 ${color.replace('bg-', 'text-')}`} />
-        </div>
-      </div>
-    </div>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide border ${className}`}>
+      {children}
+    </span>
   );
 }
 
-function SectionCard({ title, subtitle, badge, children }) {
+function Card({ children, className = '' }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-        <div>
-          <h3 className="font-bold text-slate-800">{title}</h3>
-          {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}
-        </div>
-        {badge}
-      </div>
+    <div className={`bg-white rounded-2xl border border-slate-200 shadow-sm ${className}`}>
       {children}
     </div>
   );
 }
 
-const tooltipStyle = { borderRadius: 10, fontSize: 12, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.12)' };
+function SectionHeader({ title, subtitle, badge }) {
+  return (
+    <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+      <div>
+        <h3 className="font-bold text-slate-800 text-sm">{title}</h3>
+        {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}
+      </div>
+      {badge}
+    </div>
+  );
+}
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+function EmptyState({ message }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-14 gap-3">
+      <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center">
+        <Activity className="w-5 h-5 text-slate-300" />
+      </div>
+      <p className="text-xs text-slate-400 font-medium">{message}</p>
+    </div>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="space-y-5 pb-8 animate-pulse">
+      <div className="h-36 bg-slate-100 rounded-2xl border border-slate-200" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[...Array(4)].map((_, i) => <div key={i} className="h-28 bg-slate-100 rounded-2xl border border-slate-200" />)}
+      </div>
+      <div className="grid grid-cols-3 gap-4">
+        {[...Array(3)].map((_, i) => <div key={i} className="h-16 bg-slate-100 rounded-xl border border-slate-200" />)}
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <div className="lg:col-span-3 h-72 bg-slate-100 rounded-2xl border border-slate-200" />
+        <div className="lg:col-span-2 h-72 bg-slate-100 rounded-2xl border border-slate-200" />
+      </div>
+    </div>
+  );
+}
+
+function KpiCard({ title, value, subtitle, icon: Icon, gradient, iconColor, trend, trendLabel, trendUp = true }) {
+  return (
+    <div className="relative bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md p-5 hover:-translate-y-0.5 transition-all duration-300 overflow-hidden">
+      <div className="relative flex items-start justify-between gap-3">
+        <div className="flex-1 min-w-0">
+          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-[0.15em] mb-3">{title}</p>
+          <p className="text-[28px] font-black text-slate-800 tracking-tight leading-none tabular-nums">{value}</p>
+          {subtitle && <p className="text-xs text-slate-400 mt-2 leading-snug">{subtitle}</p>}
+          {trend != null && (
+            <div className={`inline-flex items-center gap-1 mt-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+              trendUp
+                ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
+                : 'bg-rose-50 text-rose-600 border-rose-200'
+            }`}>
+              {trendUp ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
+              <span>{trend}</span>
+              {trendLabel && <span className="font-normal opacity-70">&nbsp;{trendLabel}</span>}
+            </div>
+          )}
+        </div>
+        <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-gradient-to-br ${gradient}`}>
+          <Icon className={`w-5 h-5 ${iconColor}`} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const AxisTick = ({ x, y, payload }) => (
+  <text x={x} y={y + 14} fill="#94A3B8" textAnchor="middle" fontSize={10} fontWeight={500}>
+    {payload.value}
+  </text>
+);
+
 export default function AdminDashboard() {
   const [data, setData]   = useState(null);
   const [error, setError] = useState(null);
+  const navigate          = useNavigate();
 
-  useEffect(() => {
-    Promise.all([usersApi.getAll(), tasksApi.getAll(), walletApi.getAllTransactions(), disputesApi.getAll()])
-      .then(([uRes, tRes, txRes, dRes]) => setData({
-        users: uRes.data || [], tasks: tRes.data || [], txns: txRes.data || [], disputes: dRes.data || [],
-      }))
-      .catch(err => setError(err.message));
+  const load = useCallback(() => {
+    setError(null);
+    adminApi.getDashboard()
+      .then(res => setData(res.data?.data || res.data))
+      .catch(err => setError(err.message || 'Failed to load dashboard'));
   }, []);
 
+  useEffect(load, [load]);
+
   if (error) return (
-    <div className="flex flex-col items-center py-20 gap-3">
-      <AlertTriangle className="w-10 h-10 text-rose-400" />
-      <p className="font-semibold text-slate-700">{error}</p>
-      <button onClick={() => window.location.reload()} className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors">Retry</button>
+    <div className="flex flex-col items-center py-24 gap-4">
+      <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center">
+        <AlertTriangle className="w-6 h-6 text-rose-500" />
+      </div>
+      <p className="font-semibold text-slate-500">{error}</p>
+      <button onClick={load} className="px-5 py-2 text-sm bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-500 transition-colors">
+        Retry
+      </button>
     </div>
   );
 
-  if (!data) return (
-    <div className="flex items-center justify-center h-64">
-      <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-    </div>
-  );
+  if (!data) return <DashboardSkeleton />;
 
-  const { users, tasks, txns, disputes } = data;
-  const months = getLast6Months();
-  const now    = new Date();
+  const {
+    stats, revenueChart, projectActivityChart, userGrowthChart,
+    latestCommissions, topDevelopers, recentUsers, activeDisputes,
+  } = data;
 
-  const clients        = users.filter(u => u.role === 'CLIENT');
-  const devs           = users.filter(u => u.role === 'DEVELOPER');
-  const activeTasks    = tasks.filter(t => ['OPEN','PAYMENT_HELD','IN_PROGRESS','SUBMITTED'].includes(t.status));
-  const completedTasks = tasks.filter(t => t.status === 'COMPLETED');
-
-  const commissionTxns = txns.filter(t => t.type === 'CREDIT_PLATFORM');
-  const totalRevenue   = commissionTxns.reduce((s, t) => s + (t.amount||0), 0);
-  const monthlyRevenue = commissionTxns
-    .filter(t => { const d = new Date(t.createdAt); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); })
-    .reduce((s, t) => s + (t.amount||0), 0);
-
-  const escrowTxns    = txns.filter(t => t.type === 'ESCROW_HOLD');
-  const escrowVolume  = escrowTxns.reduce((s, t) => s + (t.amount||0), 0);
-  const monthlyEscrow = escrowTxns
-    .filter(t => { const d = new Date(t.createdAt); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); })
-    .reduce((s, t) => s + (t.amount||0), 0);
-
-  const escrowByMonth     = sumByMonth(txns, 'ESCROW_HOLD', months);
-  const commissionByMonth = sumByMonth(txns, 'CREDIT_PLATFORM', months);
-  const revenueChart = months.map((m, i) => ({ month: m.label, revenue: escrowByMonth[i].value, commission: commissionByMonth[i].value }));
-
-  const clientGrowth    = groupByMonth(clients, u => u.createdAt, months);
-  const devGrowth       = groupByMonth(devs,    u => u.createdAt, months);
-  const userGrowthChart = months.map((m, i) => ({ month: m.label, clients: clientGrowth[i].value, developers: devGrowth[i].value }));
-
-  const latestCommissions = [...commissionTxns]
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5)
-    .map(tx => {
-      const task = tasks.find(t => t._id === (tx.referenceId?._id || tx.referenceId));
-      const dev  = users.find(u => u._id === (task?.developerId?._id || task?.developerId));
-      return { id: tx._id, job: task?.title || 'Commission', developer: dev?.name || 'Unknown', commission: tx.amount, date: fmt(tx.createdAt) };
-    });
-
-  const devEarnings = {};
-  txns.filter(t => t.type === 'CREDIT_DEVELOPER').forEach(t => {
-    const uid = t.toUserId?._id || t.toUserId;
-    if (!uid) return;
-    devEarnings[uid] = (devEarnings[uid]||0) + (t.amount||0);
-  });
-  const topDevelopers = Object.entries(devEarnings).sort((a,b) => b[1]-a[1]).slice(0,5).map(([uid, earnings]) => {
-    const dev  = users.find(u => u._id === uid);
-    const jobs = completedTasks.filter(t => (t.developerId?._id||t.developerId) === uid).length;
-    return { id: uid, name: dev?.name||'Unknown', avatar: dev?.avatar||'', earnings, jobs };
-  });
-
-  const recentUsers = [...users]
-    .sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt)).slice(0,6)
-    .map(u => ({
-      id: u._id, name: u.name, email: u.email, avatar: u.avatar||'',
-      role: u.role, status: u.status||'active', joined: fmt(u.createdAt),
-    }));
-
-  const enrichedDisputes = disputes.slice(0,4).map(d => {
-    const amt = d.acceptedBidAmount||d.budget||0;
-    const priority = amt>=15000?'high':amt>=7000?'medium':'low';
-    const daysOpen = Math.max(1, Math.floor((Date.now()-new Date(d.updatedAt||d.createdAt))/86400000));
-    return { id: d._id, title: d.title, client: d.clientId?.name||'Client', developer: d.developerId?.name||'Developer', amount: amt, priority, daysOpen };
-  });
+  const maxJobs = topDevelopers[0]?.completedProjects || 1;
+  const devPerfChart = topDevelopers.map(d => ({
+    name:     (d.name || 'Dev').split(' ')[0],
+    jobs:     d.completedProjects,
+    earnings: round2(d.totalEarnings),
+  }));
+  const completionRate = stats.totalProjects > 0
+    ? `${Math.round((stats.completedProjects / stats.totalProjects) * 100)}%`
+    : '—';
 
   return (
-    <div className="space-y-5 pb-8">
+    <div className="space-y-5 pb-10">
 
-      {/* ── Welcome Banner ───────────────────────────────────────────── */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-indigo-900 to-violet-900 rounded-2xl p-6 text-white shadow-xl shadow-indigo-900/30">
-        <div className="absolute top-0 right-0 w-72 h-72 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4 pointer-events-none" />
-        <div className="absolute bottom-0 right-48 w-48 h-48 bg-white/[0.03] rounded-full translate-y-1/3 pointer-events-none" />
-        <div className="relative flex items-center justify-between flex-wrap gap-4">
+      {/* Welcome Banner */}
+      <div
+        className="relative overflow-hidden rounded-2xl p-6 text-white"
+        style={{ background: 'linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #312e81 100%)' }}
+      >
+        <div className="absolute top-0 right-0 w-72 h-72 rounded-full opacity-10 blur-3xl bg-indigo-300 pointer-events-none" />
+        <div className="absolute bottom-0 left-1/3 w-48 h-48 rounded-full opacity-5 blur-3xl bg-violet-400 pointer-events-none" />
+        <div className="relative flex items-center justify-between flex-wrap gap-5">
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <Shield className="w-3.5 h-3.5 text-indigo-300 opacity-80" />
-              <span className="text-[10px] uppercase tracking-[0.2em] text-indigo-300 font-bold">Admin Control Center</span>
+            <div className="flex items-center gap-2 mb-2.5">
+              <div className="w-5 h-5 rounded-md bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center">
+                <Shield className="w-3 h-3 text-indigo-300" />
+              </div>
+              <span className="text-[10px] uppercase tracking-[0.25em] text-indigo-300/70 font-semibold">Admin Control Center</span>
             </div>
-            <h1 className="text-2xl font-extrabold tracking-tight mb-1">Platform Overview</h1>
-            <p className="text-indigo-200 text-sm">
-              {users.length.toLocaleString()} users &middot; {activeTasks.length} active jobs &middot; {disputes.length} open disputes
+            <h1 className="text-2xl font-black tracking-tight mb-1.5">Platform Overview</h1>
+            <p className="text-white/50 text-sm">
+              {stats.totalUsers.toLocaleString()} users
+              <span className="mx-2 opacity-30">&middot;</span>
+              {stats.activeProjects} active jobs
+              <span className="mx-2 opacity-30">&middot;</span>
+              {stats.activeDisputes} open disputes
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {[
-              { label: 'Revenue MTD',   value: fmtCpct(monthlyRevenue), dot: 'bg-amber-400'  },
-              { label: 'Escrow MTD',    value: fmtCpct(monthlyEscrow),  dot: 'bg-indigo-300' },
-              { label: 'Total Revenue', value: fmtCpct(totalRevenue),   dot: 'bg-emerald-400'},
-              { label: 'Completed',     value: completedTasks.length,   dot: 'bg-pink-300'   },
-            ].map(({ label, value, dot }) => (
-              <div key={label} className="px-3.5 py-2.5 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl hover:bg-white/[0.15] transition-colors">
-                <div className="flex items-center gap-1.5 mb-1">
-                  <div className={`w-1.5 h-1.5 rounded-full ${dot}`} />
-                  <span className="text-[10px] text-indigo-200">{label}</span>
-                </div>
-                <p className="text-base font-extrabold leading-none">{value}</p>
+              { label: 'Revenue MTD',   value: fmtShort(stats.revenueMTD),   color: 'text-amber-300'   },
+              { label: 'Escrow MTD',    value: fmtShort(stats.escrowMTD),    color: 'text-sky-300'     },
+              { label: 'Total Revenue', value: fmtShort(stats.totalRevenue), color: 'text-emerald-300' },
+              { label: 'Completed',     value: stats.completedProjects,       color: 'text-pink-300'    },
+            ].map(({ label, value, color }) => (
+              <div key={label} className="px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/[0.08] transition-colors">
+                <p className="text-[9px] text-white/35 uppercase tracking-[0.15em] mb-1 font-medium">{label}</p>
+                <p className={`text-sm font-black leading-none ${color}`}>{value}</p>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* ── KPI Cards ────────────────────────────────────────────────── */}
+      {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <KpiCard title="Total Users"      value={users.length.toLocaleString()}  icon={Users}         color="bg-indigo-500"  iconBg="bg-indigo-50"  subtitle={`${clients.length} clients · ${devs.length} devs`} />
-        <KpiCard title="Platform Revenue" value={fmtCpct(totalRevenue)}           icon={DollarSign}    color="bg-amber-500"   iconBg="bg-amber-50"   subtitle="Commissions all-time" />
-        <KpiCard title="Active Jobs"      value={activeTasks.length}              icon={Briefcase}     color="bg-emerald-500" iconBg="bg-emerald-50" subtitle={`${completedTasks.length} completed`} />
-        <KpiCard title="Open Disputes"    value={disputes.length}                 icon={AlertTriangle} color="bg-rose-500"    iconBg="bg-rose-50"    subtitle="Requires attention" />
+        <KpiCard
+          title="Total Users"
+          value={stats.totalUsers.toLocaleString()}
+          subtitle={`${stats.totalClients} clients · ${stats.totalDevelopers} devs`}
+          icon={Users}
+          gradient="from-indigo-500/15 to-indigo-600/5"
+          iconColor="text-indigo-500"
+          trend={`+${stats.totalDevelopers}`}
+          trendLabel="developers"
+          trendUp={true}
+        />
+        <KpiCard
+          title="Platform Revenue"
+          value={fmtShort(stats.totalRevenue)}
+          subtitle="All-time commissions"
+          icon={DollarSign}
+          gradient="from-amber-500/15 to-amber-600/5"
+          iconColor="text-amber-500"
+          trend={fmtShort(stats.revenueMTD)}
+          trendLabel="this month"
+          trendUp={stats.revenueMTD > 0}
+        />
+        <KpiCard
+          title="Total Projects"
+          value={stats.totalProjects.toLocaleString()}
+          subtitle={`${stats.activeProjects} active · ${stats.completedProjects} done`}
+          icon={Briefcase}
+          gradient="from-emerald-500/15 to-emerald-600/5"
+          iconColor="text-emerald-500"
+          trend={`${stats.completedProjects}`}
+          trendLabel="completed"
+          trendUp={true}
+        />
+        <KpiCard
+          title="Active Disputes"
+          value={stats.activeDisputes}
+          subtitle="Requires attention"
+          icon={AlertTriangle}
+          gradient="from-rose-500/15 to-rose-600/5"
+          iconColor="text-rose-500"
+          trend={stats.activeDisputes > 0 ? `${stats.activeDisputes} open` : 'All clear'}
+          trendUp={stats.activeDisputes === 0}
+        />
       </div>
 
-      {/* ── Charts Row ───────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-
-        {/* Escrow & Commission chart — 3/5 */}
-        <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-          <div className="flex items-start justify-between mb-1">
+      {/* Quick Stats Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {[
+          {
+            icon: Zap,
+            label: 'Escrow Balance',
+            value: fmtShort(stats.escrowTotal),
+            sub: `${fmtShort(stats.escrowMTD)} this month`,
+            color: 'text-violet-600',
+            iconBg: 'bg-violet-50 border-violet-200',
+          },
+          {
+            icon: CheckCircle2,
+            label: 'Completion Rate',
+            value: completionRate,
+            sub: `${stats.completedProjects} of ${stats.totalProjects} projects`,
+            color: 'text-emerald-600',
+            iconBg: 'bg-emerald-50 border-emerald-200',
+          },
+          {
+            icon: Clock,
+            label: 'Active Jobs',
+            value: stats.activeProjects,
+            sub: 'Currently in progress',
+            color: 'text-sky-600',
+            iconBg: 'bg-sky-50 border-sky-200',
+          },
+        ].map(({ icon: Icon, label, value, sub, color, iconBg }) => (
+          <div key={label} className="bg-white rounded-xl border border-slate-200 shadow-sm px-5 py-4 flex items-center gap-4">
+            <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${iconBg}`}>
+              <Icon className={`w-4 h-4 ${color}`} />
+            </div>
             <div>
-              <h3 className="font-bold text-slate-800">Escrow Volume & Commission</h3>
+              <p className="text-[9px] text-slate-400 font-semibold uppercase tracking-[0.12em]">{label}</p>
+              <p className={`text-lg font-black leading-tight ${color}`}>{value}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{sub}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Revenue Chart + User Growth */}
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <Card className="lg:col-span-3 p-6">
+          <div className="flex items-start justify-between mb-4">
+            <div>
+              <h3 className="font-bold text-slate-800">Revenue &amp; Escrow Volume</h3>
               <p className="text-xs text-slate-400 mt-0.5">Last 6 months · INR</p>
             </div>
-            <span className="flex items-center gap-1 px-2.5 py-1 bg-emerald-50 border border-emerald-200 rounded-lg text-xs font-bold text-emerald-600">
-              <TrendingUp className="w-3 h-3" /> Live
-            </span>
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 border border-emerald-200 rounded-lg">
+              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-[10px] font-bold text-emerald-600">Live</span>
+            </div>
           </div>
-          <div className="flex gap-6 mb-4 mt-3">
+          <div className="flex flex-wrap gap-6 mb-5">
             {[
-              { label: 'Total Escrow',    val: fmtCpct(escrowVolume),   color: 'text-amber-600'   },
-              { label: 'Escrow (MTD)',    val: fmtCpct(monthlyEscrow),  color: 'text-amber-500'   },
-              { label: 'Commission MTD',  val: fmtCpct(monthlyRevenue), color: 'text-indigo-600'  },
+              { label: 'Total Revenue', val: fmtShort(stats.totalRevenue), color: 'text-amber-500'    },
+              { label: 'Revenue MTD',   val: fmtShort(stats.revenueMTD),   color: 'text-amber-400' },
+              { label: 'Escrow Total',  val: fmtShort(stats.escrowTotal),  color: 'text-indigo-500'   },
             ].map(k => (
               <div key={k.label}>
-                <p className="text-[10px] text-slate-400 uppercase tracking-wide">{k.label}</p>
-                <p className={`text-base font-extrabold ${k.color}`}>{k.val}</p>
+                <p className="text-[9px] text-slate-400 uppercase tracking-[0.12em] font-medium mb-1">{k.label}</p>
+                <p className={`text-base font-black ${k.color}`}>{k.val}</p>
               </div>
             ))}
           </div>
-          <ResponsiveContainer width="100%" height={200}>
-            <AreaChart data={revenueChart} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="rvG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%"  stopColor="#f59e0b" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#f59e0b" stopOpacity={0}    />
-                </linearGradient>
-                <linearGradient id="cmG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%"  stopColor="#6366f1" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#6366f1" stopOpacity={0}    />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
-              <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10 }} tickFormatter={v => `₹${(v/1000).toFixed(0)}k`} axisLine={false} tickLine={false} />
-              <ReTooltip formatter={v => [fmtCur(v)]} contentStyle={tooltipStyle} />
-              <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
-              <Area type="monotone" dataKey="revenue"    name="Escrow Volume" stroke="#f59e0b" strokeWidth={2.5} fill="url(#rvG)" dot={false} activeDot={{ r: 5 }} />
-              <Area type="monotone" dataKey="commission" name="Commission"    stroke="#6366f1" strokeWidth={2}   fill="url(#cmG)" dot={false} activeDot={{ r: 4 }} />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
+          {revenueChart.every(r => r.commission === 0 && r.escrow === 0) ? (
+            <EmptyState message="No revenue data yet" />
+          ) : (
+            <ResponsiveContainer width="100%" height={200}>
+              <AreaChart data={revenueChart} margin={{ top: 5, right: 5, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="gComm" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%"  stopColor="#F59E0B" stopOpacity={0.18} />
+                    <stop offset="95%" stopColor="#F59E0B" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="gEsc" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%"  stopColor="#6366F1" stopOpacity={0.14} />
+                    <stop offset="95%" stopColor="#6366F1" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="2 4" stroke="#F1F5F9" />
+                <XAxis dataKey="month" tick={<AxisTick />} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: '#94A3B8', fontSize: 10 }} tickFormatter={v => `₹${(v / 1000).toFixed(0)}k`} axisLine={false} tickLine={false} />
+                <ReTooltip formatter={v => [fmtCur(v)]} contentStyle={tooltipStyle} cursor={{ stroke: '#E2E8F0', strokeWidth: 1 }} />
+                <Legend iconType="circle" iconSize={6} wrapperStyle={{ fontSize: 11, color: '#94A3B8', paddingTop: 8 }} />
+                <Area type="monotone" dataKey="commission" name="Commission"    stroke="#F59E0B" strokeWidth={2} fill="url(#gComm)" dot={false} activeDot={{ r: 4, fill: '#F59E0B', strokeWidth: 0 }} />
+                <Area type="monotone" dataKey="escrow"     name="Escrow Volume" stroke="#6366F1" strokeWidth={2} fill="url(#gEsc)"  dot={false} activeDot={{ r: 4, fill: '#6366F1', strokeWidth: 0 }} />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
+        </Card>
 
-        {/* User Growth chart — 2/5 */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <Card className="lg:col-span-2 p-6">
           <h3 className="font-bold text-slate-800">User Growth</h3>
-          <p className="text-xs text-slate-400 mt-0.5 mb-3">Clients vs Developers · 6 months</p>
-          <div className="flex gap-6 mb-4">
+          <p className="text-xs text-slate-400 mt-0.5 mb-4">New signups · last 6 months</p>
+          <div className="flex gap-5 mb-4">
             {[
-              { label: 'Clients', val: clients.length, color: 'text-emerald-600' },
-              { label: 'Devs',    val: devs.length,    color: 'text-indigo-600'  },
-              { label: 'Total',   val: users.length,   color: 'text-sky-600'    },
+              { label: 'Clients', val: stats.totalClients,    color: 'text-emerald-600', dot: 'bg-emerald-500' },
+              { label: 'Devs',    val: stats.totalDevelopers, color: 'text-indigo-600',  dot: 'bg-indigo-500'  },
+              { label: 'Total',   val: stats.totalUsers,      color: 'text-sky-600',     dot: 'bg-sky-500'     },
             ].map(k => (
-              <div key={k.label}>
-                <p className="text-[10px] text-slate-400 uppercase tracking-wide">{k.label}</p>
-                <p className={`text-base font-extrabold ${k.color}`}>{k.val}</p>
+              <div key={k.label} className="flex items-center gap-2">
+                <div className={`w-2 h-2 rounded-full shrink-0 ${k.dot}`} />
+                <div>
+                  <p className="text-[9px] text-slate-400 uppercase tracking-wide font-medium">{k.label}</p>
+                  <p className={`text-sm font-black ${k.color}`}>{k.val}</p>
+                </div>
               </div>
             ))}
           </div>
-          <ResponsiveContainer width="100%" height={200}>
-            <LineChart data={userGrowthChart} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
-              <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-              <ReTooltip contentStyle={tooltipStyle} />
-              <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
-              <Line type="monotone" dataKey="clients"    name="New Clients"    stroke="#10b981" strokeWidth={2.5} dot={{ r: 3, fill: '#10b981' }} activeDot={{ r: 5 }} />
-              <Line type="monotone" dataKey="developers" name="New Developers" stroke="#6366f1" strokeWidth={2.5} dot={{ r: 3, fill: '#6366f1' }} activeDot={{ r: 5 }} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+          {userGrowthChart.every(r => r.clients === 0 && r.developers === 0) ? (
+            <EmptyState message="No signup data for last 6 months" />
+          ) : (
+            <ResponsiveContainer width="100%" height={200}>
+              <LineChart data={userGrowthChart} margin={{ top: 5, right: 5, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="2 4" stroke="#F1F5F9" />
+                <XAxis dataKey="month" tick={<AxisTick />} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: '#94A3B8', fontSize: 10 }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <ReTooltip contentStyle={tooltipStyle} cursor={{ stroke: '#E2E8F0' }} />
+                <Legend iconType="circle" iconSize={6} wrapperStyle={{ fontSize: 11, color: '#94A3B8', paddingTop: 8 }} />
+                <Line type="monotone" dataKey="clients"    name="Clients"    stroke="#10B981" strokeWidth={2} dot={{ r: 3, fill: '#10B981', strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                <Line type="monotone" dataKey="developers" name="Developers" stroke="#6366F1" strokeWidth={2} dot={{ r: 3, fill: '#6366F1', strokeWidth: 0 }} activeDot={{ r: 5 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          )}
+        </Card>
       </div>
 
-      {/* ── Commissions + Disputes ────────────────────────────────────── */}
+      {/* Project Activity + Developer Performance */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <Card className="p-6">
+          <h3 className="font-bold text-slate-800 mb-0.5">Project Activity</h3>
+          <p className="text-xs text-slate-400 mb-5">Jobs posted per month · last 6 months</p>
+          {projectActivityChart.every(r => r.projects === 0) ? (
+            <EmptyState message="No project activity yet" />
+          ) : (
+            <ResponsiveContainer width="100%" height={195}>
+              <BarChart data={projectActivityChart} margin={{ top: 5, right: 5, left: 0, bottom: 0 }} barSize={30}>
+                <CartesianGrid strokeDasharray="2 4" stroke="#F1F5F9" vertical={false} />
+                <XAxis dataKey="month" tick={<AxisTick />} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: '#94A3B8', fontSize: 10 }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <ReTooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(99,102,241,0.05)' }} />
+                <Bar dataKey="projects" name="Projects Posted" radius={[5, 5, 0, 0]}>
+                  {projectActivityChart.map((_, i) => (
+                    <Cell key={i} fill={`rgba(99,102,241,${0.4 + i * 0.1})`} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </Card>
 
-        {/* Latest Commissions */}
-        <SectionCard
+        <Card className="p-6">
+          <h3 className="font-bold text-slate-800 mb-0.5">Developer Performance</h3>
+          <p className="text-xs text-slate-400 mb-5">Top 5 by completed projects</p>
+          {devPerfChart.length === 0 ? (
+            <EmptyState message="No completed projects yet" />
+          ) : (
+            <ResponsiveContainer width="100%" height={195}>
+              <BarChart data={devPerfChart} layout="vertical" margin={{ top: 0, right: 5, left: 0, bottom: 0 }} barSize={18}>
+                <CartesianGrid strokeDasharray="2 4" stroke="#F1F5F9" horizontal={false} />
+                <XAxis type="number" tick={{ fill: '#94A3B8', fontSize: 10 }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <YAxis type="category" dataKey="name" tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} width={55} />
+                <ReTooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(245,158,11,0.05)' }} />
+                <Bar dataKey="jobs" name="Completed Projects" radius={[0, 5, 5, 0]}>
+                  {devPerfChart.map((_, i) => (
+                    <Cell key={i} fill={['#F59E0B','#6366F1','#10B981','#0EA5E9','#8B5CF6'][i] || '#CBD5E1'} fillOpacity={0.9} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </Card>
+      </div>
+
+      {/* Latest Commissions Table */}
+      <Card>
+        <SectionHeader
           title="Latest Commissions"
           subtitle="Most recent platform earnings"
-          badge={<span className="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold">{commissionTxns.length} total</span>}
-        >
-          {latestCommissions.length === 0 ? (
-            <p className="py-10 text-center text-slate-400 text-sm">No commission records yet</p>
-          ) : (
-            <div className="divide-y divide-slate-50">
-              {latestCommissions.map(c => (
-                <div key={c.id} className="flex items-center gap-3 px-6 py-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
-                    <span className="text-amber-700 text-[11px] font-extrabold">10%</span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-800 truncate">{c.job}</p>
-                    <p className="text-xs text-slate-400">{c.developer} · {c.date}</p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-sm font-bold text-emerald-600">+{fmtCpct(c.commission)}</p>
-                    <span className="text-[10px] font-bold bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded">Collected</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </SectionCard>
+          badge={
+            <span className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-600 text-[10px] font-bold">
+              {fmtShort(stats.totalRevenue)} total
+            </span>
+          }
+        />
+        {latestCommissions.filter(c => c.taskTitle).length === 0 ? (
+          <EmptyState message="No commission records yet" />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm min-w-[640px]">
+              <thead>
+                <tr className="border-b border-slate-100">
+                  {['Project', 'Client', 'Developer', 'Project Value', 'Commission', 'Date'].map(h => (
+                    <th key={h} className="text-left text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] px-6 py-3">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {latestCommissions.filter(c => c.taskTitle).map((c, idx, arr) => (
+                  <tr
+                    key={String(c.id)}
+                    className={`hover:bg-slate-50 transition-colors ${idx < arr.length - 1 ? 'border-b border-slate-100' : ''}`}
+                  >
+                    <td className="px-6 py-3.5">
+                      <p className="font-semibold text-slate-800 max-w-[160px] truncate">{c.taskTitle}</p>
+                    </td>
+                    <td className="px-6 py-3.5">
+                      <div className="flex items-center gap-2">
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(c.clientName)}`}>
+                          {initials(c.clientName || 'C')}
+                        </div>
+                        <span className="text-slate-500 truncate max-w-[110px]">{c.clientName || '—'}</span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-3.5">
+                      <div className="flex items-center gap-2">
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(c.developerName)}`}>
+                          {initials(c.developerName || 'D')}
+                        </div>
+                        <span className="text-slate-500 truncate max-w-[110px]">{c.developerName || '—'}</span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-3.5 font-semibold text-slate-600">{c.projectValue > 0 ? fmtShort(c.projectValue) : '—'}</td>
+                    <td className="px-6 py-3.5">
+                      <span className="inline-flex items-center gap-1.5 font-bold text-emerald-600">
+                        +{fmtCur(c.commissionAmount)}
+                        <span className="text-[9px] bg-emerald-50 border border-emerald-200 text-emerald-600 px-1.5 py-0.5 rounded font-bold">10%</span>
+                      </span>
+                    </td>
+                    <td className="px-6 py-3.5 text-xs text-slate-400">{fmtDate(c.date)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
 
-        {/* Active Disputes */}
-        <SectionCard
+      {/* Active Disputes Table */}
+      <Card>
+        <SectionHeader
           title="Active Disputes"
-          subtitle="Requires admin attention"
-          badge={<span className="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-600 text-xs font-bold">{disputes.length}</span>}
-        >
-          {enrichedDisputes.length === 0 ? (
-            <p className="py-10 text-center text-slate-400 text-sm">No active disputes 🎉</p>
-          ) : (
-            <div className="divide-y divide-slate-50">
-              {enrichedDisputes.map(d => {
-                const pc = PRIORITY_COLOR[d.priority];
-                return (
-                  <div key={d.id} className="px-6 py-3.5">
-                    <div className="flex items-start justify-between gap-2 mb-1">
-                      <p className="text-sm font-semibold text-slate-800 flex-1">{d.title}</p>
-                      <p className="text-sm font-bold text-rose-600 shrink-0">{fmtCpct(d.amount)}</p>
-                    </div>
-                    <p className="text-xs text-slate-400 mb-2">
-                      {d.client} <span className="text-slate-300 mx-1">vs</span> {d.developer} ·{' '}
-                      <span className={d.daysOpen >= 5 ? 'text-rose-500 font-semibold' : 'text-amber-500 font-semibold'}>{d.daysOpen}d open</span>
-                    </p>
-                    <div className="flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">In Review</span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${pc.bg} ${pc.text}`}>{d.priority}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </SectionCard>
-      </div>
+          subtitle="Projects requiring admin attention"
+          badge={
+            <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${
+              stats.activeDisputes > 0
+                ? 'bg-rose-50 border-rose-200 text-rose-600'
+                : 'bg-emerald-50 border-emerald-200 text-emerald-600'
+            }`}>
+              {stats.activeDisputes > 0 ? `${stats.activeDisputes} open` : 'All clear'}
+            </span>
+          }
+        />
+        {activeDisputes.length === 0 ? (
+          <EmptyState message="No active disputes — great news! 🎉" />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm min-w-[560px]">
+              <thead>
+                <tr className="border-b border-slate-100">
+                  {['Project', 'Client', 'Developer', 'Amount', 'Days Open', 'Status', ''].map(h => (
+                    <th key={h} className="text-left text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] px-6 py-3">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {activeDisputes.map((d, idx) => (
+                  <tr
+                    key={String(d.id)}
+                    className={`hover:bg-slate-50 transition-colors ${idx < activeDisputes.length - 1 ? 'border-b border-slate-100' : ''}`}
+                  >
+                    <td className="px-6 py-3.5">
+                      <p className="font-semibold text-slate-800 max-w-[160px] truncate">{d.title}</p>
+                    </td>
+                    <td className="px-6 py-3.5">
+                      <div className="flex items-center gap-2">
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(d.clientName)}`}>
+                          {initials(d.clientName)}
+                        </div>
+                        <span className="text-slate-500 truncate max-w-[110px]">{d.clientName}</span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-3.5">
+                      <div className="flex items-center gap-2">
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(d.developerName)}`}>
+                          {initials(d.developerName)}
+                        </div>
+                        <span className="text-slate-500 truncate max-w-[110px]">{d.developerName}</span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-3.5 font-bold text-rose-600">{fmtShort(d.amount)}</td>
+                    <td className="px-6 py-3.5">
+                      <span className={`font-bold text-sm ${
+                        d.daysOpen >= 7 ? 'text-rose-500' : d.daysOpen >= 3 ? 'text-amber-500' : 'text-slate-400'
+                      }`}>{d.daysOpen}d</span>
+                    </td>
+                    <td className="px-6 py-3.5">
+                      <Badge className="bg-amber-50 text-amber-600 border-amber-200">In Review</Badge>
+                    </td>
+                    <td className="px-6 py-3.5">
+                      <button
+                        onClick={() => navigate(`/admin/tasks/${d.id}/arbitration`)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-600 hover:bg-indigo-100 hover:border-indigo-300 text-xs font-semibold transition-colors"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        Review
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
 
-      {/* ── Recent Users + Top Developers ────────────────────────────── */}
+      {/* Recent Users + Top Developers */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
 
-        {/* Recent Sign-ups — 3/5 */}
-        <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-            <div>
-              <h3 className="font-bold text-slate-800">Recent Sign-ups</h3>
-              <p className="text-xs text-slate-400 mt-0.5">Latest users joining the platform</p>
-            </div>
-            <span className="px-2.5 py-1 text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-lg">{users.length} total</span>
-          </div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-slate-50 border-b border-slate-100">
-                {['User','Role','Status','Joined'].map(h => (
-                  <th key={h} className="text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider px-6 py-2.5">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50">
-              {recentUsers.map(u => {
-                const rc = ROLE_CLS[u.role] || ROLE_CLS.ADMIN;
-                const statusCls = u.status?.toLowerCase() === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500';
-                return (
-                  <tr key={u.id} className="hover:bg-slate-50/70 transition-colors">
+        <Card className="lg:col-span-3 overflow-hidden">
+          <SectionHeader
+            title="Recent Sign-ups"
+            subtitle="Latest users joining the platform"
+            badge={
+              <span className="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-600 text-[10px] font-bold">
+                {stats.totalUsers} total
+              </span>
+            }
+          />
+          {recentUsers.length === 0 ? (
+            <EmptyState message="No users yet" />
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-slate-100">
+                  {['User', 'Role', 'Status', 'Joined'].map(h => (
+                    <th key={h} className="text-left text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] px-6 py-3">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {recentUsers.map((u, idx) => (
+                  <tr
+                    key={String(u._id)}
+                    className={`hover:bg-slate-50 transition-colors ${idx < recentUsers.length - 1 ? 'border-b border-slate-100' : ''}`}
+                  >
                     <td className="px-6 py-3">
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-3">
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${avatarBg(u.name)}`}>
                           {initials(u.name)}
                         </div>
                         <div>
-                          <p className="font-semibold text-slate-800 leading-tight">{u.name}</p>
-                          <p className="text-xs text-slate-400">{u.email}</p>
+                          <p className="font-semibold text-slate-800 leading-tight">{u.name || '—'}</p>
+                          <p className="text-[10px] text-slate-400 mt-0.5">{u.email}</p>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-3">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${rc.bg} ${rc.text}`}>{u.role}</span>
+                      <Badge className={ROLE_BADGE[u.role] || ROLE_BADGE.ADMIN}>{u.role}</Badge>
                     </td>
                     <td className="px-6 py-3">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusCls}`}>{u.status || 'active'}</span>
+                      <Badge className={
+                        u.isActive !== false
+                          ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
+                          : 'bg-slate-100 text-slate-400 border-slate-200'
+                      }>
+                        {u.isActive !== false ? 'active' : 'inactive'}
+                      </Badge>
                     </td>
-                    <td className="px-6 py-3 text-xs text-slate-400">{u.joined}</td>
+                    <td className="px-6 py-3 text-xs text-slate-400">{fmtDate(u.createdAt)}</td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Card>
 
-        {/* Top Developers — 2/5 */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100">
-            <Trophy className="w-4 h-4 text-amber-500" />
-            <div>
-              <h3 className="font-bold text-slate-800">Top Developers</h3>
-              <p className="text-xs text-slate-400 mt-0.5">Ranked by total earnings</p>
-            </div>
-          </div>
+        <Card className="lg:col-span-2 overflow-hidden">
+          <SectionHeader
+            title="Top Developers"
+            subtitle="Ranked by completed projects"
+            badge={<Trophy className="w-4 h-4 text-amber-500" />}
+          />
           {topDevelopers.length === 0 ? (
-            <p className="py-10 text-center text-slate-400 text-sm">No payout data yet</p>
+            <EmptyState message="No completed projects yet" />
           ) : (
-            <div className="divide-y divide-slate-50">
+            <div>
               {topDevelopers.map((dev, idx) => {
-                const maxEarnings = topDevelopers[0].earnings;
-                const pct = maxEarnings > 0 ? (dev.earnings / maxEarnings) * 100 : 0;
-                const barColors = ['bg-amber-400','bg-indigo-500','bg-emerald-500','bg-sky-500','bg-slate-400'];
-                const barColor  = barColors[idx] || 'bg-slate-400';
-                const medalColors = ['text-amber-500','text-slate-400','text-amber-700'];
+                const pct       = maxJobs > 0 ? (dev.completedProjects / maxJobs) * 100 : 0;
+                const barColor  = ['bg-amber-500','bg-indigo-500','bg-emerald-500','bg-sky-500','bg-slate-400'][idx] || 'bg-slate-300';
+                const rankColor = idx === 0 ? 'text-amber-500' : idx === 1 ? 'text-slate-400' : idx === 2 ? 'text-amber-700' : 'text-slate-300';
                 return (
-                  <div key={dev.id} className="px-6 py-3.5">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${idx < 3 ? 'bg-amber-50' : 'bg-slate-50'}`}>
-                        {idx < 3
-                          ? <Star className={`w-3.5 h-3.5 ${medalColors[idx]}`} />
-                          : <span className="text-[11px] text-slate-400 font-bold">{idx+1}</span>}
-                      </div>
+                  <div
+                    key={String(dev.userId)}
+                    className={`px-6 py-4 hover:bg-slate-50 transition-colors ${idx < topDevelopers.length - 1 ? 'border-b border-slate-100' : ''}`}
+                  >
+                    <div className="flex items-center gap-3 mb-2.5">
+                      <span className={`text-sm font-black w-5 text-center shrink-0 tabular-nums ${rankColor}`}>#{idx + 1}</span>
                       <div className={`w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${avatarBg(dev.name)}`}>
                         {initials(dev.name)}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-baseline justify-between gap-1">
+                        <div className="flex items-baseline justify-between gap-2">
                           <p className="text-sm font-semibold text-slate-800 truncate">{dev.name}</p>
-                          <p className="text-sm font-bold text-emerald-600 shrink-0">{fmtCpct(dev.earnings)}</p>
+                          <p className="text-sm font-black text-emerald-600 shrink-0">{fmtShort(dev.totalEarnings)}</p>
                         </div>
-                        <p className="text-[10px] text-slate-400">{dev.jobs} completed job{dev.jobs !== 1 ? 's' : ''}</p>
+                        <p className="text-[10px] text-slate-400 mt-0.5">
+                          {dev.completedProjects} project{dev.completedProjects !== 1 ? 's' : ''}
+                        </p>
                       </div>
                     </div>
-                    <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div className={`h-full rounded-full transition-all duration-500 ${barColor}`} style={{ width: `${pct}%` }} />
+                    <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden ml-8">
+                      <div className={`h-full rounded-full transition-all duration-700 ease-out ${barColor}`} style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
               })}
             </div>
           )}
-        </div>
+        </Card>
       </div>
 
     </div>
   );
 }
-

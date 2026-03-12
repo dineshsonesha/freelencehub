@@ -51,6 +51,7 @@ export const usersApi = {
   viewById:                  (id)  => api.get(`/users/${id}/view`),
   getClientPublicProfile:    (id)  => api.get(`/users/${id}/client-profile`),
   getDeveloperPublicProfile: (id)  => api.get(`/users/${id}/developer-profile`),
+  toggleBlock:               (id)  => api.patch(`/users/${id}/block`, {}),
   getProfile:                ()    => api.get('/users/profile'),
   update:                    (data)=> api.put('/users/profile', data),
   getDevelopers:             ()    => api.get('/users/developers'),
@@ -61,6 +62,7 @@ export const usersApi = {
 // ── Tasks ──────────────────────────────────────────────────────────────────
 export const tasksApi = {
   create:       (data)   => api.post('/tasks', data),
+  update:       (id, data) => api.put(`/tasks/${id}`, data),
   getAll:       (params) => {
     // Strip undefined/null so URLSearchParams doesn't produce "key=undefined"
     const clean = Object.fromEntries(Object.entries(params || {}).filter(([, v]) => v != null));
@@ -156,4 +158,10 @@ export const monitoringApi = {
 
   // Admin: irreversibly execute resolution and settle escrow
   executeResolution: (taskId, data)      => api.post(`/monitoring/${taskId}/resolution/execute`, data),
+};
+
+// ── Admin ─────────────────────────────────────────────────────────────────────
+export const adminApi = {
+  getDashboard:   () => api.get('/admin/dashboard'),
+  getCommissions: () => api.get('/admin/commissions'),
 };

@@ -2,7 +2,11 @@ import React, { createContext, useContext, useState, useMemo, useEffect } from '
 import { createTheme, ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 
-const ThemeContext = createContext();
+const ThemeContext =
+  (import.meta.hot?.data?.ThemeContext) ?? createContext();
+if (import.meta.hot) {
+  import.meta.hot.data.ThemeContext = ThemeContext;
+}
 
 export const useAppTheme = () => useContext(ThemeContext);
 

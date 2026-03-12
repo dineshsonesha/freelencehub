@@ -61,26 +61,26 @@ export default function AdminStats() {
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-fade-in">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Platform Statistics</h1>
-        <p className="text-slate-500 text-sm mt-1">Real-time analytics overview.</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Platform Statistics</h1>
+        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Real-time analytics overview.</p>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         {stats.map(({label,value,sub,icon:Icon,color,bg})=>(
-          <div key={label} className="bg-white rounded-xl border border-slate-200 p-5 shadow-soft">
+          <div key={label} className="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-[#2A3446] p-5 shadow-soft hover:shadow-md hover:-translate-y-1 transition-all duration-200">
             <div className={`inline-flex p-2 rounded-lg ${bg} mb-3`}><Icon className={`w-5 h-5 ${color}`}/></div>
-            <p className="text-2xl font-bold text-slate-900">{value}</p>
-            <p className="text-sm font-medium text-slate-700 mt-0.5">{label}</p>
-            <p className="text-xs text-slate-400 mt-0.5">{sub}</p>
+            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{value}</p>
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-200 mt-0.5">{label}</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{sub}</p>
           </div>
         ))}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Task Breakdown */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-soft">
-          <h2 className="font-semibold text-slate-800 mb-4">Task Status Breakdown</h2>
+        <div className="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-[#2A3446] p-6 shadow-soft">
+          <h2 className="font-semibold text-slate-800 dark:text-slate-100 mb-4">Task Status Breakdown</h2>
           <div className="space-y-3">
             {taskBreakdown.map(({label,count,icon:Icon,cls})=>{
               const pct = d.tasks.length ? Math.round(count/d.tasks.length*100) : 0;
@@ -89,10 +89,10 @@ export default function AdminStats() {
                 <div className={`p-1.5 rounded-lg ${cls.split(' ')[1]}`}><Icon className={`w-4 h-4 ${cls.split(' ')[0]}`}/></div>
                 <div className="flex-1">
                   <div className="flex justify-between text-sm mb-1">
-                    <span className="font-medium text-slate-700">{label}</span>
-                    <span className="text-slate-500">{count} ({pct}%)</span>
+                    <span className="font-medium text-slate-700 dark:text-slate-200">{label}</span>
+                    <span className="text-slate-500 dark:text-slate-400">{count} ({pct}%)</span>
                   </div>
-                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="h-2 bg-slate-100 dark:bg-slate-700/50 rounded-full overflow-hidden">
                     <div className="h-full bg-current rounded-full transition-all duration-700" style={{width:`${pct}%`, color: cls.split(' ')[0].replace('text-','').startsWith('amber')?'#f59e0b':cls.split(' ')[0].replace('text-','').startsWith('blue')?'#3b82f6':cls.split(' ')[0].replace('text-','').startsWith('emerald')?'#10b981':'#f43f5e'}}/>
                   </div>
                 </div>
@@ -102,27 +102,27 @@ export default function AdminStats() {
         </div>
 
         {/* User Distribution */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-soft">
-          <h2 className="font-semibold text-slate-800 mb-4">User Distribution</h2>
+        <div className="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-[#2A3446] p-6 shadow-soft">
+          <h2 className="font-semibold text-slate-800 dark:text-slate-100 mb-4">User Distribution</h2>
           <div className="space-y-4">
             {usersByRole.map(({label,value,pct,color})=>(
               <div key={label}>
                 <div className="flex justify-between text-sm mb-1.5">
-                  <span className="font-medium text-slate-700">{label}</span>
-                  <span className="text-slate-500">{value} ({pct}%)</span>
+                  <span className="font-medium text-slate-700 dark:text-slate-200">{label}</span>
+                  <span className="text-slate-500 dark:text-slate-400">{value} ({pct}%)</span>
                 </div>
-                <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-3 bg-slate-100 dark:bg-slate-700/50 rounded-full overflow-hidden">
                   <div className={`h-full ${color} rounded-full transition-all duration-700`} style={{width:`${pct}%`}}/>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="mt-6 pt-4 border-t border-slate-100">
-            <h3 className="text-sm font-semibold text-slate-700 mb-3">Recent Transactions</h3>
+          <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700/60">
+            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">Recent Transactions</h3>
             {d.txns.slice(0,5).map(t=>(
-              <div key={t._id} className="flex justify-between items-center py-1.5 text-sm">
-                <span className="text-slate-600 truncate max-w-[180px]">{t.type?.replace(/_/g,' ')}</span>
+              <div key={t._id} className="flex justify-between items-center py-1.5 text-sm border-b border-slate-50 dark:border-slate-700/40 last:border-0">
+                <span className="text-slate-600 dark:text-slate-400 truncate max-w-[180px]">{t.type?.replace(/_/g,' ')}</span>
                 <span className="font-semibold text-emerald-600">₹{t.amount?.toLocaleString()}</span>
               </div>
             ))}

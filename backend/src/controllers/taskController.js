@@ -80,6 +80,15 @@ class TaskController {
     }
   }
 
+  async updateTask(req, res) {
+    try {
+      const task = await taskService.updateTask(req.params.id, req.user.userId, req.body);
+      res.status(200).json({ success: true, data: task });
+    } catch (error) {
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+  }
+
   async updateTaskStatus(req, res) {
     try {
       const { status } = req.body;

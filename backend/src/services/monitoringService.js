@@ -128,8 +128,9 @@ class MonitoringService {
       await task.save();
     }
 
-    // Update report status to REVIEWED (client responded)
-    report.status = decision === 'ACCEPTED' ? 'REVIEWED' : 'FLAGGED';
+    // Update report status to CLIENT_ACCEPTED or CLIENT_DECLINED
+    // REVIEWED / FLAGGED are reserved for admin actions only
+    report.status = decision === 'ACCEPTED' ? 'CLIENT_ACCEPTED' : 'CLIENT_DECLINED';
     await report.save();
 
     return { response, task };

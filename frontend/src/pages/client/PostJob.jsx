@@ -60,8 +60,10 @@ export default function PostJob() {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-indigo-500 p-8 shadow-sm">
-        <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm overflow-hidden">
+        {/* Top gradient bar */}
+        <div className="h-1 bg-gradient-to-r from-indigo-500 to-violet-500" />
+        <form onSubmit={handleSubmit} className="space-y-6 p-8">
           <div className="space-y-5">
 
             {/* Job Title */}
@@ -70,23 +72,23 @@ export default function PostJob() {
 
             {/* Description */}
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Project Description</label>
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Project Description</label>
               <textarea
                 value={form.description}
                 onChange={set('description')}
                 required
                 rows={6}
                 placeholder="Describe the project requirements, deliverables, and any specific skills needed..."
-                className="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 resize-none transition-all shadow-sm"
+                className="w-full px-4 py-3 border border-slate-300 dark:border-[#2A3446] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 dark:focus:border-indigo-500/70 resize-none transition-all bg-slate-50 dark:bg-[#0F172A] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600"
               />
             </div>
 
             {/* Budget + Duration */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">Budget (Rs.)</label>
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Budget (Rs.)</label>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-medium">Rs.</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 font-medium">Rs.</span>
                   <input
                     type="number"
                     value={form.budget}
@@ -94,7 +96,7 @@ export default function PostJob() {
                     placeholder="50000"
                     required
                     min="1"
-                    className="w-full pl-12 pr-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-sm"
+                    className="w-full pl-12 pr-4 py-3 border border-slate-300 dark:border-[#2A3446] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 dark:focus:border-indigo-500/70 transition-all bg-slate-50 dark:bg-[#0F172A] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600"
                   />
                 </div>
               </div>
@@ -105,12 +107,12 @@ export default function PostJob() {
 
             {/* Skills */}
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Required Skills</label>
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Required Skills</label>
               <div className="flex gap-2">
                 <select
                   value={skillPicker}
                   onChange={e => setSkillPicker(e.target.value)}
-                  className="flex-1 px-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 bg-white transition-all shadow-sm"
+                  className="flex-1 px-4 py-3 border border-slate-300 dark:border-[#2A3446] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 dark:focus:border-indigo-500/70 bg-slate-50 dark:bg-[#0F172A] text-slate-800 dark:text-slate-100 transition-all"
                 >
                   <option value="">Select a skill tag</option>
                   {TECH_TAGS.map(tag => (
@@ -121,7 +123,7 @@ export default function PostJob() {
                   type="button"
                   onClick={addSkill}
                   disabled={!skillPicker}
-                  className="px-4 py-3 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-700 text-sm font-semibold hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="px-4 py-3 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400 text-sm font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/60 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   Add
                 </button>
@@ -148,11 +150,11 @@ export default function PostJob() {
           </div>
 
           {/* Footer */}
-          <div className="pt-6 border-t border-slate-100 flex items-center justify-end gap-3">
+          <div className="pt-6 border-t border-slate-100 dark:border-[#2A3446] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="px-6 py-2.5 text-slate-600 font-semibold border border-slate-200 hover:border-slate-300 hover:bg-slate-50 rounded-xl transition-all"
+              className="px-6 py-2.5 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200 dark:border-[#2A3446] hover:border-slate-300 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-[#1E293B] rounded-xl transition-all"
             >
               Cancel
             </button>
@@ -174,14 +176,14 @@ export default function PostJob() {
 function F({ label, type = 'text', value, onChange, placeholder, required = false }) {
   return (
     <div>
-      <label className="block text-sm font-semibold text-slate-700 mb-2">{label}</label>
+      <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">{label}</label>
       <input
         type={type}
         value={value}
         onChange={onChange}
         placeholder={placeholder}
         required={required}
-        className="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-sm"
+        className="w-full px-4 py-3 border border-slate-300 dark:border-[#2A3446] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 dark:focus:border-indigo-500/70 transition-all bg-slate-50 dark:bg-[#0F172A] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600"
       />
     </div>
   );

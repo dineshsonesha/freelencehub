@@ -200,6 +200,33 @@ class TaskService {
     return task;
   }
 
+  async updateTask(taskId, clientId, data) {
+    const task = await Task.findById(taskId);
+    if (!task) {
+      const err = new Error('Task not found');
+      err.statusCode = 404;
+      throw err;
+    }
+    if (task.clientId.toString() !== clientId.toString()) {
+      const err = new Error('Only the task owner can edit this job');
+      err.statusCode = 403;
+      throw err;
+    }
+    if (task.status !== 'OPEN') {
+      const err = new Error('Only OPEN jobs can be edited');
+      err.statusCode = 400;
+      throw err;
+    }
+    const allowed = ['title', 'description', 'budget', 'duration', 'techSkills'];
+    allowed.forEach(key => {
+      if (data[key] !== undefined) {
+        task[key] = key === 'techSkills' ? validateTags(data[key], 'tech skills') : data[key];
+      }
+    });
+    await task.save();
+    return task;
+  }
+
   async deleteTask(taskId, clientId) {
     const task = await Task.findById(taskId);
     if (!task) {

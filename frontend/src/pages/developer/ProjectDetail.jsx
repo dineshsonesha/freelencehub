@@ -34,14 +34,16 @@ const STATUS_META  = {
   DISPUTED:     { label:'Disputed',        color:'text-rose-700',   bg:'bg-rose-50 dark:bg-rose-900/20',     border:'border-rose-200 dark:border-rose-800',     dot:'bg-rose-500'    },
 };
 const REP_STATUS = {
-  PENDING:  { label:'Pending Review',   cls:'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400',    dot:'bg-amber-400'   },
-  REVIEWED: { label:'Reviewed',         cls:'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400', dot:'bg-emerald-500' },
-  FLAGGED:  { label:'Flagged by Admin', cls:'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400',         dot:'bg-rose-500'    },
+  PENDING:          { label:'Awaiting Review',  cls:'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400',       dot:'bg-amber-400'   },
+  CLIENT_ACCEPTED:  { label:'Client Accepted',  cls:'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400', dot:'bg-emerald-400' },
+  CLIENT_DECLINED:  { label:'Client Declined',  cls:'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400',             dot:'bg-rose-400'    },
+  REVIEWED:         { label:'Admin Reviewed',   cls:'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400',             dot:'bg-blue-500'    },
+  FLAGGED:          { label:'Admin Flagged',    cls:'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400',     dot:'bg-orange-500'  },
 };
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 function Sk({ className = '' }) {
-  return <div className={`bg-slate-100 dark:bg-slate-700/60 animate-pulse rounded-xl ${className}`} />;
+  return <div className={`bg-slate-100 dark:bg-[#1F2937]/60 animate-pulse rounded-xl ${className}`} />;
 }
 
 function LoadingSkeleton() {
@@ -82,9 +84,9 @@ function ConfirmModal({ open, title, description, confirmLabel, confirmClass, on
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 dark:border-slate-700"
+      <div className="bg-white dark:bg-[#0B1120] rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 dark:border-[#1F2937]"
         onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-700/60">
+        <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-slate-100 dark:border-[#1F2937]">
           <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{title}</h3>
           <button onClick={onCancel} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-0.5">
             <X className="w-4 h-4" />
@@ -96,7 +98,7 @@ function ConfirmModal({ open, title, description, confirmLabel, confirmClass, on
         </div>
         <div className="flex gap-2.5 px-6 pb-6">
           <button onClick={onCancel} disabled={loading}
-            className="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-xl transition-colors disabled:opacity-50">
+            className="flex-1 py-2.5 bg-slate-100 dark:bg-[#1E293B] hover:bg-slate-200 dark:hover:bg-[#374151] text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-xl transition-colors disabled:opacity-50">
             Cancel
           </button>
           <button onClick={onConfirm} disabled={loading}
@@ -335,7 +337,7 @@ export default function ProjectDetail() {
       )}
 
       {/* ── Project Header Card ───────────────────────────────────────────────── */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-[#0B1120] rounded-2xl border border-slate-200 dark:border-[#1F2937] shadow-sm overflow-hidden">
         <div className="h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-violet-400" />
         <div className="p-6">
           <div className="flex items-start gap-4">
@@ -356,7 +358,7 @@ export default function ProjectDetail() {
                 </div>
                 <StatusBadge status={task?.status} />
               </div>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 pt-4 border-t border-slate-100 dark:border-[#1F2937]">
                 <div className="flex items-center gap-1.5">
                   <IndianRupee className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                   <span className="text-sm font-bold text-slate-800 dark:text-slate-200">₹{(task?.acceptedBidAmount||task?.budget)?.toLocaleString('en-IN')}</span>
@@ -377,8 +379,8 @@ export default function ProjectDetail() {
       </div>
 
       {/* ── Tab Bar ───────────────────────────────────────────────────────────── */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
-        <div className="flex border-b border-slate-100 dark:border-slate-700/60 px-2 overflow-x-auto">
+      <div className="bg-white dark:bg-[#0B1120] rounded-2xl border border-slate-200 dark:border-[#1F2937] shadow-sm">
+        <div className="flex border-b border-slate-100 dark:border-[#1F2937] px-2 overflow-x-auto">
           {[
             { key:'overview',  icon:<LayoutDashboard className="w-4 h-4" />, label:'Overview' },
             { key:'messages',  icon:<MessageCircle className="w-4 h-4" />,   label:'Messages' },
@@ -398,7 +400,7 @@ export default function ProjectDetail() {
         </div>
 
         {/* ── Two-Column Layout inside the card ───────────────────────────── */}
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_280px] divide-y xl:divide-y-0 xl:divide-x divide-slate-100 dark:divide-slate-700/60">
+        <div className="grid grid-cols-1 xl:grid-cols-[1fr_280px] divide-y xl:divide-y-0 xl:divide-x divide-slate-100 dark:divide-[#1F2937]">
 
           {/* ════════════ LEFT: Tab Content ════════════ */}
           <div className="min-w-0 p-6 flex flex-col gap-5">
@@ -448,7 +450,7 @@ export default function ProjectDetail() {
                       )}
                     </div>
                   </div>
-                  <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                  <div className="w-full h-2.5 bg-slate-100 dark:bg-[#1F2937] rounded-full overflow-hidden">
                     <div className={`h-2.5 rounded-full transition-all duration-700 ${pColor(acceptedPct)}`} style={{ width:`${acceptedPct}%` }} />
                   </div>
                   <p className="text-xs text-slate-400 mt-2">
@@ -507,8 +509,8 @@ export default function ProjectDetail() {
 
             {/* ─ MESSAGES ─ */}
             {tab === 'messages' && (
-              <div className="flex flex-col overflow-hidden min-h-[520px] -m-6">
-                <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-100 dark:border-slate-700/60 shrink-0 bg-slate-50/60 dark:bg-slate-800/30">
+              <div className="flex flex-col overflow-hidden h-[520px] -m-6">
+                <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-100 dark:border-white/[0.07] shrink-0 bg-white dark:bg-white/[0.03]">
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${avatarBg(clientName)}`}>
                     {initials(clientName)}
                   </div>
@@ -517,17 +519,22 @@ export default function ProjectDetail() {
                     <p className="text-xs text-slate-400">Client · {task?.title}</p>
                   </div>
                 </div>
-                <div className="flex-1 overflow-y-auto p-4 bg-slate-50/50 dark:bg-slate-800/30 space-y-2">
+                <div className="flex-1 overflow-y-auto p-4 bg-white dark:bg-[#070f1f] space-y-2">
                   {msgLoading ? (
                     <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-slate-300" /></div>
                   ) : messages.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full gap-3 py-16">
-                      <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+                      <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#1F2937] flex items-center justify-center">
                         <MessageCircle className="w-5 h-5 text-slate-400/60" />
                       </div>
                       <p className="text-sm text-slate-400 dark:text-slate-500 text-center">No messages yet.<br />Start the conversation.</p>
                     </div>
-                  ) : messages.map(msg => {
+                  ) : messages.filter(m => {
+                    const sid      = String(m.senderId?._id ?? m.senderId ?? '');
+                    const myId     = String(user?.id || user?._id || '');
+                    const clientId = String(task?.clientId?._id || task?.clientId || '');
+                    return sid && (sid === myId || (clientId && sid === clientId));
+                  }).map(msg => {
                     const sid  = msg.senderId?._id ?? msg.senderId;
                     const myId = user?.id || user?._id;
                     const mine = Boolean(sid && myId && String(sid) === String(myId));
@@ -543,8 +550,8 @@ export default function ProjectDetail() {
                         <div className={`max-w-[78%] flex flex-col ${mine?'items-end':'items-start'}`}>
                           <div className={`px-3.5 py-2.5 rounded-2xl text-sm shadow-sm break-words whitespace-pre-wrap leading-relaxed ${
                             mine
-                              ? 'bg-indigo-600 text-white rounded-br-[4px]'
-                              : 'bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-800 dark:text-slate-100 rounded-bl-[4px]'
+                              ? 'bg-[#6366F1] text-white rounded-br-[4px]'
+                              : 'bg-white dark:bg-sky-500/[0.12] border border-slate-200 dark:border-sky-500/20 text-slate-800 dark:text-slate-100 rounded-bl-[4px]'
                           }`}>{msg.message}</div>
                           <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 px-1">{time}</span>
                         </div>
@@ -555,14 +562,14 @@ export default function ProjectDetail() {
                   <div ref={bottomRef} />
                 </div>
                 {!canMessage ? (
-                  <div className="px-5 py-3 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-700 text-center text-xs text-slate-400">
+                  <div className="px-5 py-3 bg-white dark:bg-[#0B1120] border-t border-slate-100 dark:border-[#1F2937] text-center text-xs text-slate-400">
                     Messaging becomes available once the job is funded.
                   </div>
                 ) : (
-                  <form onSubmit={handleSend} className="flex items-center gap-2.5 p-3.5 border-t border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-900 shrink-0">
+                  <form onSubmit={handleSend} className="flex items-center gap-2.5 p-3.5 border-t border-slate-100 dark:border-white/[0.07] bg-white dark:bg-[#0e1c35] shrink-0">
                     <input value={msgText} onChange={e => setMsgText(e.target.value)} disabled={sending}
                       placeholder="Type a message…"
-                      className="flex-1 px-4 py-2.5 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/25 focus:border-indigo-400 disabled:opacity-60 transition-all"
+                      className="flex-1 px-4 py-2.5 text-sm border border-slate-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-white/[0.06] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-400/25 focus:border-indigo-400 disabled:opacity-60 transition-all"
                       autoComplete="off" />
                     <button type="submit" disabled={sending || !msgText.trim()}
                       className="w-9 h-9 shrink-0 flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed">
@@ -579,15 +586,15 @@ export default function ProjectDetail() {
 
                 {/* Submit form */}
                 {!canReport ? (
-                  <div className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-[#1E293B]/60 border border-slate-200 dark:border-[#1F2937] rounded-xl text-sm text-slate-500 dark:text-slate-400">
                     <Info className="w-4 h-4 shrink-0 text-slate-400" />
                     {task?.status === 'COMPLETED' ? 'Project is closed — no further reports can be submitted.' : 'Reports can only be submitted while the task is active.'}
                   </div>
                 ) : (
-                  <div className="bg-slate-50/60 dark:bg-slate-800/30 rounded-xl border border-slate-200 dark:border-slate-700 p-5 space-y-5">
+                  <div className="bg-slate-50/60 dark:bg-[#111827]/80 rounded-xl border border-slate-200 dark:border-[#1F2937] p-5 space-y-5">
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Submit Progress Report</h3>
-                      <span className="text-xs text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1 rounded-lg">Visible to client & admin</span>
+                      <span className="text-xs text-slate-400 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#1F2937] px-2.5 py-1 rounded-lg">Visible to client & admin</span>
                     </div>
                     {submitted && (
                       <div className="flex items-center gap-2.5 px-4 py-3 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl text-emerald-700 dark:text-emerald-400 text-sm font-semibold">
@@ -602,7 +609,7 @@ export default function ProjectDetail() {
                           {form.completionPercent}<span className="text-sm font-bold">%</span>
                         </span>
                       </div>
-                      <div className="w-full h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden mb-2">
+                      <div className="w-full h-2 bg-slate-100 dark:bg-[#1F2937] rounded-full overflow-hidden mb-2">
                         <div className={`h-2 rounded-full transition-all duration-300 ${pColor(form.completionPercent)}`} style={{ width:`${form.completionPercent}%` }} />
                       </div>
                       <input type="range" min={0} max={100} step={5} value={form.completionPercent}
@@ -617,7 +624,7 @@ export default function ProjectDetail() {
                       <textarea rows={4} value={form.description}
                         onChange={e => setForm(f => ({ ...f, description:e.target.value }))}
                         placeholder="What did you complete? Any blockers? What's next?"
-                        className="w-full px-4 py-3 text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400/30 focus:border-indigo-400 resize-none transition-colors placeholder:text-slate-400" />
+                        className="w-full px-4 py-3 text-sm border border-slate-200 dark:border-[#1F2937] dark:bg-[#1E293B] dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400/30 focus:border-indigo-400 resize-none transition-colors placeholder:text-slate-400" />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
@@ -626,7 +633,7 @@ export default function ProjectDetail() {
                       <textarea rows={2} value={form.evidenceUrls}
                         onChange={e => setForm(f => ({ ...f, evidenceUrls:e.target.value }))}
                         placeholder={"https://github.com/…\nhttps://figma.com/…"}
-                        className="w-full px-4 py-2.5 text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400/30 focus:border-indigo-400 resize-none font-mono transition-colors placeholder:text-slate-400" />
+                        className="w-full px-4 py-2.5 text-xs border border-slate-200 dark:border-[#1F2937] dark:bg-[#1E293B] dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400/30 focus:border-indigo-400 resize-none font-mono transition-colors placeholder:text-slate-400" />
                     </div>
                     {submitErr && (
                       <div className="flex items-center gap-2 px-4 py-3 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-xl text-rose-600 dark:text-rose-400 text-sm">
@@ -647,76 +654,110 @@ export default function ProjectDetail() {
 
                 {/* Report history */}
                 <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Report History</h3>
-                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${reports.length > 0 ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}`}>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                      <FileBarChart2 className="w-4 h-4 text-indigo-500" />
+                      Report History
+                    </h3>
+                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${reports.length > 0 ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400' : 'bg-slate-100 dark:bg-[#1E293B] text-slate-400'}`}>
                       {reports.length} {reports.length === 1 ? 'report' : 'reports'}
                     </span>
                   </div>
                   {reports.length === 0 ? (
-                    <div className="py-12 text-center border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
+                    <div className="py-12 text-center border-2 border-dashed border-slate-200 dark:border-[#1F2937] rounded-xl">
                       <FileBarChart2 className="w-8 h-8 text-slate-300 mx-auto mb-2" />
                       <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">No reports yet</p>
                       <p className="text-xs text-slate-400 mt-1">Use the form above to submit your first update.</p>
                     </div>
                   ) : (
                     <div className="space-y-3">
-                      {reports.map(rep => {
+                      {[...reports].sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt)).map((rep, i) => {
+                        const repNum = reports.length - i;
                         const s  = REP_STATUS[rep.status] || REP_STATUS.PENDING;
                         const cr = responseMap[rep._id?.toString()];
                         return (
-                          <div key={rep._id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
-                            <div className="flex items-center justify-between px-4 py-3 bg-slate-50/60 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-700/60">
-                              <span className="text-xs text-slate-400 font-medium">{fmtLong(rep.submittedAt)}</span>
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 ${s.cls}`}>
-                                <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />{s.label}
-                              </span>
-                            </div>
-                            <div className="p-4">
-                              <div className="flex items-center gap-3 mb-3">
-                                <div className="flex-1 h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-                                  <div className={`h-1.5 rounded-full ${pColor(rep.completionPercent)}`} style={{ width:`${rep.completionPercent}%` }} />
+                          <div key={rep._id} className="bg-white dark:bg-[#0B1120] border border-slate-200 dark:border-[#1F2937] rounded-xl overflow-hidden">
+                            {/* Card header */}
+                            <div className="flex items-center justify-between gap-3 px-4 py-3 bg-slate-50/60 dark:bg-[#1E293B]/60 border-b border-slate-100 dark:border-[#1F2937] flex-wrap">
+                              <div className="flex items-center gap-2.5">
+                                <div className="w-7 h-7 rounded-full bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center text-[10px] font-extrabold text-indigo-700 dark:text-indigo-400 shrink-0">
+                                  #{repNum}
                                 </div>
-                                <span className="text-sm font-bold text-slate-700 dark:text-slate-300 tabular-nums w-10 text-right shrink-0">{rep.completionPercent}%</span>
+                                <div>
+                                  <span className="text-xs font-bold text-slate-700 dark:text-slate-200">{rep.completionPercent}% Complete</span>
+                                  <p className="text-[10px] text-slate-400 mt-0.5">{fmtLong(rep.submittedAt)}</p>
+                                </div>
                               </div>
-                              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">{rep.description}</p>
+                              <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                                {/* Client verdict badge */}
+                                {!cr ? (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/50">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                                    Awaiting Client
+                                  </span>
+                                ) : cr.decision === 'ACCEPTED' ? (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
+                                    <CheckCircle2 className="w-3 h-3" />
+                                    Client Approved
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/50">
+                                    <X className="w-3 h-3" />
+                                    Client Declined
+                                  </span>
+                                )}
+                                {/* Admin action badge — only show when admin acted */}
+                                {['REVIEWED', 'FLAGGED'].includes(rep.status) && (
+                                  <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${s.cls}`}>
+                                    <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
+                                    {s.label}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="p-4 space-y-3">
+                              {/* Progress bar */}
+                              <div className="flex items-center gap-3">
+                                <div className="flex-1 h-1.5 bg-slate-100 dark:bg-[#1F2937] rounded-full overflow-hidden">
+                                  <div className={`h-1.5 rounded-full transition-all duration-300 ${pColor(rep.completionPercent)}`} style={{ width:`${rep.completionPercent}%` }} />
+                                </div>
+                                <span className="text-xs font-bold text-slate-600 dark:text-slate-400 tabular-nums shrink-0">{rep.completionPercent}%</span>
+                              </div>
+
+                              {/* Description */}
+                              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{rep.description}</p>
+
+                              {/* Evidence links */}
                               {rep.evidenceUrls?.length > 0 && (
-                                <div className="flex flex-wrap gap-2 mt-3">
-                                  {rep.evidenceUrls.map((url, i) => (
-                                    <a key={i} href={url} target="_blank" rel="noreferrer"
-                                      className="inline-flex items-center gap-1 text-xs text-indigo-600 dark:text-indigo-400 hover:underline">
-                                      <ExternalLink className="w-3 h-3" />Evidence {i+1}
+                                <div className="flex flex-wrap gap-2">
+                                  {rep.evidenceUrls.map((url, ei) => (
+                                    <a key={ei} href={url} target="_blank" rel="noreferrer"
+                                      className="inline-flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 hover:underline bg-indigo-50 dark:bg-indigo-900/20 px-2.5 py-1 rounded-lg border border-indigo-100 dark:border-indigo-800/50 transition-colors hover:bg-indigo-100 dark:hover:bg-indigo-900/30">
+                                      <ExternalLink className="w-3 h-3" />Evidence {ei + 1}
                                     </a>
                                   ))}
                                 </div>
                               )}
-                              <div className="mt-3 flex flex-col gap-2">
-                                {!cr && (
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg text-xs font-semibold text-amber-700 dark:text-amber-400 w-fit">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />Awaiting Client Review
-                                  </span>
-                                )}
-                                {cr?.decision === 'ACCEPTED' && (
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-400 w-fit">
-                                    <CheckCircle2 className="w-3 h-3" />Approved by Client
-                                  </span>
-                                )}
-                                {cr?.decision === 'DECLINED' && (
-                                  <div className="px-3 py-2.5 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-xl">
-                                    <div className="flex items-center gap-1.5 mb-1">
-                                      <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                                      <span className="text-xs font-bold text-rose-700 dark:text-rose-400">Declined by Client</span>
-                                    </div>
-                                    {cr.declineReason && <p className="text-xs text-rose-600 dark:text-rose-500 leading-relaxed">{cr.declineReason}</p>}
+
+                              {/* Decline reason */}
+                              {cr?.decision === 'DECLINED' && cr.declineReason && (
+                                <div className="px-3 py-2.5 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-lg">
+                                  <p className="text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wide mb-1">Client Decline Reason</p>
+                                  <p className="text-xs text-rose-700 dark:text-rose-300 leading-relaxed">{cr.declineReason}</p>
+                                </div>
+                              )}
+
+                              {/* Admin note */}
+                              {rep.adminNote && (
+                                <div className="flex items-start gap-2 px-3 py-2.5 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+                                  <ShieldAlert className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                                  <div>
+                                    <p className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wide mb-0.5">Admin Note</p>
+                                    <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">{rep.adminNote}</p>
                                   </div>
-                                )}
-                                {rep.adminNote && (
-                                  <div className="px-3 py-2.5 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
-                                    <p className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wide mb-1">Admin Note</p>
-                                    <p className="text-xs text-amber-800 dark:text-amber-300">{rep.adminNote}</p>
-                                  </div>
-                                )}
-                              </div>
+                                </div>
+                              )}
                             </div>
                           </div>
                         );
@@ -729,10 +770,10 @@ export default function ProjectDetail() {
 
             {/* ─ SUPPORT (admin chat) ─ */}
             {tab === 'support' && (
-              <div className="flex flex-col overflow-hidden min-h-[520px] -m-6">
+              <div className="flex flex-col overflow-hidden h-[520px] -m-6">
 
                 {/* Header */}
-                <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-100 dark:border-slate-700/60 shrink-0 bg-slate-50/60 dark:bg-slate-800/30">
+                <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-100 dark:border-white/[0.07] shrink-0 bg-white dark:bg-white/[0.03]">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center shrink-0">
                       <ShieldAlert className="w-4 h-4 text-white" />
@@ -751,7 +792,7 @@ export default function ProjectDetail() {
                 </div>
 
                 {/* Chat body */}
-                <div className="flex-1 overflow-y-auto p-4 bg-slate-50/50 dark:bg-slate-800/30 space-y-2">
+                <div className="flex-1 overflow-y-auto p-4 bg-white dark:bg-[#070f1f] space-y-2">
                   {supportLoading ? (
                     <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-slate-300" /></div>
                   ) : supportMsgs.length === 0 ? (
@@ -785,8 +826,8 @@ export default function ProjectDetail() {
                           {isAdminMsg && <p className="text-[10px] font-bold text-indigo-500 dark:text-indigo-400 px-1 mb-0.5">{sn} · Admin</p>}
                           <div className={`px-3.5 py-2.5 rounded-2xl text-sm shadow-sm break-words whitespace-pre-wrap leading-relaxed ${
                             mine
-                              ? 'bg-slate-700 text-white rounded-br-[4px] dark:bg-slate-600'
-                              : 'bg-white dark:bg-slate-700 border border-indigo-100 dark:border-indigo-800/60 text-slate-800 dark:text-slate-100 rounded-bl-[4px]'
+                              ? 'bg-violet-600 text-white rounded-br-[4px]'
+                              : 'bg-indigo-700 text-white rounded-bl-[4px]'
                           }`}>{msg.message}</div>
                           <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 px-1">{time}</span>
                         </div>
@@ -798,13 +839,13 @@ export default function ProjectDetail() {
                 </div>
 
                 {/* Input */}
-                <form onSubmit={handleSendSupport} className="flex items-center gap-2.5 p-3.5 border-t border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-900 shrink-0">
+                <form onSubmit={handleSendSupport} className="flex items-center gap-2.5 p-3.5 border-t border-slate-100 dark:border-white/[0.07] bg-white dark:bg-[#0e1c35] shrink-0">
                   <input value={supportText} onChange={e => setSupportText(e.target.value)} disabled={supportSending}
                     placeholder="Describe your issue to the admin team…"
-                    className="flex-1 px-4 py-2.5 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/25 focus:border-indigo-400 disabled:opacity-60 transition-all"
+                    className="flex-1 px-4 py-2.5 text-sm border border-slate-200 dark:border-white/[0.1] rounded-xl bg-white dark:bg-white/[0.06] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-violet-400/25 focus:border-violet-500 disabled:opacity-60 transition-all"
                     autoComplete="off" />
                   <button type="submit" disabled={supportSending || !supportText.trim()}
-                    className="w-9 h-9 shrink-0 flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+                    className="w-9 h-9 shrink-0 flex items-center justify-center bg-violet-600 hover:bg-violet-500 active:scale-95 text-white rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed">
                     {supportSending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                   </button>
                 </form>
@@ -852,7 +893,7 @@ export default function ProjectDetail() {
               </dl>
             </div>
 
-            <div className="border-t border-slate-100 dark:border-slate-700/60" />
+            <div className="border-t border-slate-100 dark:border-[#1F2937]" />
 
             {/* Timeline */}
             <div>
@@ -864,16 +905,16 @@ export default function ProjectDetail() {
                 return (
                   <div key={step.key} className="flex gap-3 relative">
                     {!isLast && (
-                      <div className={`absolute left-[13px] top-6 w-0.5 h-10 transition-all duration-500 ${done ? 'bg-indigo-400 dark:bg-indigo-500' : 'bg-slate-100 dark:bg-slate-700'}`} />
+                      <div className={`absolute left-[13px] top-6 w-0.5 h-10 transition-all duration-500 ${done ? 'bg-indigo-400 dark:bg-indigo-500' : 'bg-slate-100 dark:bg-[#1F2937]'}`} />
                     )}
                     <div className={`mt-0.5 shrink-0 w-7 h-7 rounded-full flex items-center justify-center border-2 z-10 transition-all ${
                       done   ? 'bg-indigo-600 border-indigo-600' :
-                      active ? 'bg-white dark:bg-slate-800 border-indigo-500 ring-4 ring-indigo-50 dark:ring-indigo-900/50' :
-                               'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600'
+                      active ? 'bg-white dark:bg-[#1E293B] border-indigo-500 ring-4 ring-indigo-50 dark:ring-indigo-900/50' :
+                               'bg-white dark:bg-[#1E293B] border-slate-200 dark:border-[#1F2937]'
                     }`}>
                       {done   ? <CheckCircle2 className="w-3.5 h-3.5 text-white" /> :
                        active ? <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" /> :
-                                <div className="w-1.5 h-1.5 rounded-full bg-slate-200 dark:bg-slate-500" />}
+                                <div className="w-1.5 h-1.5 rounded-full bg-slate-200 dark:bg-[#6B7280]" />}
                     </div>
                     <div className={`${isLast ? 'pb-1' : 'pb-8'}`}>
                       <p className={`text-xs font-semibold leading-tight transition-colors ${done||active ? 'text-slate-900 dark:text-slate-100' : 'text-slate-300 dark:text-slate-600'}`}>
@@ -922,7 +963,7 @@ export default function ProjectDetail() {
             <AlertCircle className="w-4 h-4 shrink-0" />{submitErr}
           </div>
         )}
-        <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 space-y-2 text-sm">
+        <div className="bg-slate-50 dark:bg-[#1E293B] rounded-xl p-4 space-y-2 text-sm">
           <div className="flex justify-between">
             <span className="text-slate-500 dark:text-slate-400">Completion</span>
             <strong className="text-slate-800 dark:text-slate-200">{form.completionPercent}%</strong>
@@ -945,8 +986,8 @@ export default function ProjectDetail() {
       {/* Dispute Modal */}
       {disputeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 dark:border-slate-700">
-            <div className="flex items-center gap-3 px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-700/60">
+          <div className="bg-white dark:bg-[#0B1120] rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 dark:border-[#1F2937]">
+            <div className="flex items-center gap-3 px-6 pt-6 pb-4 border-b border-slate-100 dark:border-[#1F2937]">
               <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
                 <ShieldAlert className="w-4 h-4 text-amber-600" />
               </div>
@@ -967,7 +1008,7 @@ export default function ProjectDetail() {
               </div>
               <textarea rows={4} value={disputeReason} onChange={e => setDisputeReason(e.target.value)}
                 placeholder="Describe the issue clearly. What went wrong? What outcome are you expecting? (minimum 20 characters)"
-                className="w-full px-4 py-3 text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400 resize-none transition-colors placeholder:text-slate-400" />
+                className="w-full px-4 py-3 text-sm border border-slate-200 dark:border-[#1F2937] dark:bg-[#1E293B] dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400 resize-none transition-colors placeholder:text-slate-400" />
               <p className="text-xs text-slate-400">
                 <span className={disputeReason.trim().length >= 20 ? 'text-emerald-500 font-semibold' : ''}>{disputeReason.trim().length}</span>
                 /20 minimum characters
@@ -980,7 +1021,7 @@ export default function ProjectDetail() {
             </div>
             <div className="flex gap-2.5 px-6 pb-6">
               <button onClick={() => { setDisputeModal(false); setDisputeErr(''); setDisputeReason(''); }}
-                className="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-xl transition-colors">
+                className="flex-1 py-2.5 bg-slate-100 dark:bg-[#1E293B] hover:bg-slate-200 dark:hover:bg-[#374151] text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-xl transition-colors">
                 Cancel
               </button>
               <button onClick={handleRaiseDispute} disabled={disputeSubmitting || disputeReason.trim().length < 20}
@@ -994,4 +1035,7 @@ export default function ProjectDetail() {
     </div>
   );
 }
+
+
+
 
