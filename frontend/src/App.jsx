@@ -1,6 +1,6 @@
+import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useEffect } from 'react';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider, useAppTheme } from './context/ThemeContext';
 import { LayoutProvider } from './context/LayoutContext';
 import ProtectedRoute from './utils/ProtectedRoute';
@@ -17,6 +17,14 @@ function ForceLight({ children }) {
     return () => popForceLight();
   }, []);
   return children;
+}
+
+function StatisticsRedirect() {
+  const { user } = useAuth();
+  const role = (user?.role || '').toUpperCase();
+  if (role === 'DEVELOPER') return <Navigate to="/developer/statistics" replace />;
+  if (role === 'ADMIN') return <Navigate to="/admin/statistics" replace />;
+  return <Navigate to="/client/statistics" replace />;
 }
 
 // Auth
@@ -43,6 +51,9 @@ import ClientProfile     from './pages/client/ClientProfile';
 import ClientSettings    from './pages/client/Settings';
 import TaskMonitor       from './pages/client/TaskMonitor';
 import ClientWallet      from './pages/client/Wallet';
+import MarketplaceHome   from './pages/marketplace/MarketplaceHome';
+import MarketplaceProjectDetail from './pages/marketplace/MarketplaceProjectDetail';
+import MyPurchases       from './pages/marketplace/MyPurchases';
 
 // Developer pages
 import DeveloperProfileView from './pages/client/DeveloperProfileView';
@@ -58,6 +69,8 @@ import DeveloperProfile   from './pages/developer/DeveloperProfile';
 import DevSettings        from './pages/developer/Settings';
 import DevStats           from './pages/developer/Statistics';
 import DeveloperWallet    from './pages/developer/Wallet';
+import SellProject        from './pages/developer/SellProject';
+import MarketplaceManage  from './pages/developer/MarketplaceManage';
 
 // Admin pages
 import AdminDashboard   from './pages/admin/Dashboard';
@@ -70,6 +83,7 @@ import AdminStatistics from './pages/admin/Statistics';
 import ClientStats     from './pages/client/Statistics';
 import DisputeSummary   from './pages/admin/DisputeSummary';
 import TaskArbitration  from './pages/admin/TaskArbitration';
+import MarketplaceAdmin from './pages/admin/Marketplace';
 
 // Landing
 import Landing                 from './pages/Landing';
@@ -112,6 +126,14 @@ export default function App() {
               <Route path="/dashboard/client"     element={<Navigate to="/client/dashboard"    replace />} />
               <Route path="/dashboard/freelancer" element={<Navigate to="/developer/dashboard" replace />} />
               <Route path="/dashboard/admin"      element={<Navigate to="/admin/dashboard"     replace />} />
+              <Route
+                path="/statistics"
+                element={
+                  <ProtectedRoute allowedRoles={['CLIENT', 'DEVELOPER', 'ADMIN']}>
+                    <StatisticsRedirect />
+                  </ProtectedRoute>
+                }
+              />
 
               {/* ── Client ─────────────────────────────────────── */}
               <Route
@@ -131,6 +153,9 @@ export default function App() {
                 <Route path="all-proposals"         element={<AllProposals />} />
                 <Route path="proposals"             element={<AllProposals />} />
                 <Route path="statistics"            element={<ClientStats />} />
+                <Route path="marketplace"           element={<MarketplaceHome />} />
+                <Route path="marketplace/:id"       element={<MarketplaceProjectDetail />} />
+                <Route path="marketplace/purchases" element={<MyPurchases />} />
                 <Route path="proposals/:taskId"     element={<ClientProposals />} />
                 <Route path="wallet"                element={<ClientWallet />} />
                 <Route path="messages/task/:taskId" element={<TaskMessaging />} />
@@ -160,6 +185,11 @@ export default function App() {
                 <Route path="active-projects/:taskId"         element={<ProjectDetail />} />
                 <Route path="active-projects/:taskId/report"  element={<ProjectReport />} />
                 <Route path="wallet"                  element={<DeveloperWallet />} />
+                <Route path="marketplace"             element={<MarketplaceHome />} />
+                <Route path="marketplace/:id"         element={<MarketplaceProjectDetail />} />
+                <Route path="marketplace/purchases"   element={<MyPurchases />} />
+                <Route path="sell-project"            element={<SellProject />} />
+                <Route path="marketplace-manage"      element={<MarketplaceManage />} />
                 <Route path="messages/task/:taskId"   element={<TaskMessaging />} />
                 <Route path="profile"                 element={<DeveloperProfile />} />
                 <Route path="settings"                element={<DevSettings />} />
@@ -188,6 +218,7 @@ export default function App() {
                 <Route path="tasks"                 element={<MonitorTasks />} />
                 <Route path="statistics"            element={<AdminStatistics />} />
                 <Route path="stats"                 element={<AdminStatistics />} />
+                <Route path="marketplace"           element={<MarketplaceAdmin />} />
                 <Route path="settings"              element={<AdminSettings />} />
                 <Route path="messages/task/:taskId" element={<TaskMessaging />} />
                 <Route path="tasks/:taskId/arbitration" element={<TaskArbitration />} />

@@ -1,14 +1,14 @@
-import { useState } from 'react';
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+﻿import React, { useState } from 'react';
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 import { Loader2, Eye, EyeOff, Briefcase, User, CheckCircle2 } from 'lucide-react';
-import { Separator } from "@/components/ui/separator";
+import { Separator } from "../ui/separator";
 import { GoogleLogin } from "@react-oauth/google";
-import { authApi } from "@/lib/api";
-import { useAuth } from "@/context/AuthContext";
+import { authApi } from "../../lib/api";
+import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
-import swal from '@/utils/swal';
+import swal from '../../utils/swal';
 
 const resolveDashboardPath = (role) => {
   const normalizedRole = (role || '').toString().toUpperCase();

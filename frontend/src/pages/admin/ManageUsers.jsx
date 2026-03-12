@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { usersApi } from '../../lib/api';
 import { Search, Users, X, Eye, ShieldOff, ShieldCheck, Star, Briefcase, MapPin, Mail, Phone, Calendar } from 'lucide-react';
 import { useAppTheme } from '../../context/ThemeContext';

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+﻿import React, { useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Menu, X, ChevronLeft, LogOut, UserCircle, Bell, Sun, Moon } from 'lucide-react';

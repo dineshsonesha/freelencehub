@@ -3,7 +3,7 @@
  * Full dispute resolution panel with tabs, admin support messaging,
  * clear party labelling, commission breakdown, and settlement.
  */
-import { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { monitoringApi, messagesApi } from '../../lib/api';
 import { useAppTheme } from '../../context/ThemeContext';

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { tasksApi, proposalsApi } from '../../lib/api';
 import { Briefcase, Users, ChevronRight, IndianRupee, Clock, Plus } from 'lucide-react';

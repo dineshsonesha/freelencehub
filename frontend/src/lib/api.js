@@ -102,6 +102,7 @@ export const walletApi = {
   holdEscrow:         (taskId)     => api.post('/wallet/hold-escrow', { taskId }),
   adminReleaseEscrow: (taskId, reason) => api.post('/wallet/admin-release-escrow', { taskId, reason }),
   refundEscrow:       (taskId)     => api.post('/wallet/refund-escrow', { taskId }),
+  purchaseProject:    (projectId)  => api.post('/wallet/purchase-project', { projectId }),
   withdraw:           (amount)     => api.post('/wallet/withdraw', { amount }),
   transactions:       ()           => api.get('/wallet/transactions'),
   getTransactions:    ()           => api.get('/wallet/transactions'),
@@ -164,4 +165,30 @@ export const monitoringApi = {
 export const adminApi = {
   getDashboard:   () => api.get('/admin/dashboard'),
   getCommissions: () => api.get('/admin/commissions'),
+};
+
+// ── Marketplace Projects ──────────────────────────────────────────────────
+export const marketplaceApi = {
+  create:            (data) => api.post('/projects', data),
+  list:              (params = {}) => {
+    const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v != null && v !== ''));
+    const q = new URLSearchParams(clean).toString();
+    return request('GET', `/projects${q ? `?${q}` : ''}`);
+  },
+  detail:            (id) => api.get(`/projects/${id}`),
+  myProjects:        () => api.get('/projects/my-projects'),
+  myPurchases:       () => api.get('/projects/my-purchases'),
+  update:            (id, data) => api.put(`/projects/${id}`, data),
+  toggleStatus:      (id) => api.put(`/projects/${id}/toggle-status`, {}),
+  delete:            (id) => api.delete(`/projects/${id}`),
+  projectPurchases:  (id) => api.get(`/projects/${id}/purchases`),
+  createReview:      (id, data) => api.post(`/projects/${id}/reviews`, data),
+  replyToReview:     (id, reviewId, data) => api.post(`/projects/${id}/reviews/${reviewId}/reply`, data),
+  addComment:        (id, data) => api.post(`/projects/${id}/comments`, data),
+  likeComment:       (id, commentId) => api.post(`/projects/${id}/comments/${commentId}/like`, {}),
+  reportComment:     (id, commentId) => api.post(`/projects/${id}/comments/${commentId}/report`, {}),
+  toggleWishlist:    (id) => api.post(`/projects/${id}/wishlist`, {}),
+  adminAnalytics:    () => api.get('/projects/admin/analytics'),
+  adminAll:          (status) => api.get(`/projects/admin/all${status ? `?status=${encodeURIComponent(status)}` : ''}`),
+  adminSetApproval:  (id, status, reason) => api.patch(`/projects/admin/${id}/approval`, { status, reason }),
 };

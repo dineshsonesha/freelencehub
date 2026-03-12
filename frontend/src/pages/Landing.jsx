@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Landnavbar from '../components/landingpage/LandNavbar';
 import Landherosection from '../components/landingpage/HeroSection';
 import LandReivew from '../components/landingpage/LandReivew';

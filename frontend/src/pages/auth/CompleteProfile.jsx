@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { authApi } from '@/lib/api';
-import { useAuth } from '@/context/AuthContext';
+import { authApi } from '../../lib/api';
+import { useAuth } from '../../context/AuthContext';
 import swal from '../../utils/swal';
 import {
   Phone, ShieldCheck, ArrowRight, RotateCcw, CheckCircle2, Loader2,

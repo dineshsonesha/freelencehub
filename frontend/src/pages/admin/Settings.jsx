@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Shield, Bell, Lock, Globe, Info } from 'lucide-react';
 import swal from '../../utils/swal';

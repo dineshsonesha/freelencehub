@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { usersApi, tasksApi, proposalsApi, walletApi } from '../../lib/api';
 import { Users, Briefcase, FileText, TrendingUp, CheckCircle, Clock, XCircle } from 'lucide-react';
 import { Skeleton } from '../../components/ui/skeleton';

@@ -7,7 +7,7 @@
  *
  * Route: /client/tasks/:taskId/monitor
  */
-import { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ChevronLeft, CheckCircle2, Send, Loader2, AlertCircle, Calendar,

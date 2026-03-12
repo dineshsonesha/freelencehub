@@ -3,6 +3,8 @@ const Razorpay = require('razorpay');
 const Wallet = require('../models/Wallet');
 const Transaction = require('../models/Transaction');
 const Task = require('../models/Task');
+const Project = require('../models/Project');
+const ProjectPurchase = require('../models/ProjectPurchase');
 const PlatformCommission = require('../models/PlatformCommission');
 const AdminActionLog = require('../models/AdminActionLog');
 const User = require('../models/User');
@@ -303,6 +305,110 @@ class WalletService {
 
     const wallet = await this.getWallet(clientId);
     return { wallet, transaction: refundTx, task };
+  }
+
+  async purchaseProject(projectId, buyerId) {
+    const project = await Project.findById(projectId);
+    if (!project) {
+      const err = new Error('Project not found');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    if (project.status !== 'ACTIVE') {
+      const err = new Error('Project is not available for purchase');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    if (String(project.ownerId) === String(buyerId)) {
+      const err = new Error('You cannot purchase your own project');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const alreadyPurchased = await ProjectPurchase.findOne({
+      projectId,
+      buyerId,
+      status: 'COMPLETED',
+    }).lean();
+
+    if (alreadyPurchased) {
+      const err = new Error('Project already purchased by this user');
+      err.statusCode = 409;
+      throw err;
+    }
+
+    const price = Number(project.price || 0);
+    const commission = Number((price * 0.10).toFixed(2));
+    const sellerEarning = Number((price - commission).toFixed(2));
+
+    await this._ledgerDebit(
+      buyerId,
+      price,
+      'DEBIT',
+      `Purchased marketplace project: ${project.title}`,
+      'PROJECT',
+      projectId
+    );
+
+    await this._ledgerCredit(
+      project.ownerId,
+      sellerEarning,
+      'CREDIT_DEVELOPER',
+      `Marketplace sale earning: ${project.title}`,
+      'PROJECT',
+      projectId
+    );
+
+    await Transaction.create({
+      fromUserId: null,
+      toUserId: null,
+      amount: commission,
+      type: 'CREDIT_PLATFORM',
+      description: `Marketplace commission (10%) for project: ${project.title}`,
+      referenceType: 'PROJECT',
+      referenceId: projectId,
+      status: 'COMPLETED',
+    });
+
+    const purchase = await ProjectPurchase.create({
+      projectId,
+      buyerId,
+      sellerId: project.ownerId,
+      amountPaid: price,
+      platformCommission: commission,
+      sellerEarning,
+      status: 'COMPLETED',
+      accessType: project.repoUrl && project.filesUrl ? 'BOTH' : project.repoUrl ? 'REPO' : 'FILE',
+    });
+
+    await Project.updateOne(
+      { _id: projectId },
+      {
+        $inc: {
+          totalSales: 1,
+          totalRevenue: price,
+        },
+        $set: {
+          lastSoldAt: new Date(),
+        },
+      }
+    );
+
+    await PlatformCommission.create({
+      sourceType: 'PROJECT',
+      sourceId: projectId,
+      amount: commission,
+    });
+
+    return {
+      purchase,
+      amountPaid: price,
+      platformCommission: commission,
+      sellerEarning,
+      projectId,
+    };
   }
 
   async getTransactionHistory(userId) {

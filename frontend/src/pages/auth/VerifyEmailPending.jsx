@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { authApi } from '@/lib/api';
-import { useAuth } from '@/context/AuthContext';
+import { authApi } from '../../lib/api';
+import { useAuth } from '../../context/AuthContext';
 import swal from '../../utils/swal';
 import { Mail, Briefcase, ShieldCheck, RefreshCw, Loader2, Star } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '../../components/ui/button';
 
 function BrandPanel() {
   return (

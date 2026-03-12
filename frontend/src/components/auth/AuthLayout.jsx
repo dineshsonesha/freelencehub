@@ -1,3 +1,4 @@
+﻿import React from 'react';
 import { Briefcase, Globe, ShieldCheck, Star } from 'lucide-react';
 import AuthTabs from './AuthTabs';
 

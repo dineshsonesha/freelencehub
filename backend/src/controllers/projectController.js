@@ -22,9 +22,14 @@ class ProjectController {
         category: req.query.category,
         techStack: req.query.techStack ? req.query.techStack.split(',') : undefined,
         minPrice: req.query.minPrice ? parseFloat(req.query.minPrice) : undefined,
-        maxPrice: req.query.maxPrice ? parseFloat(req.query.maxPrice) : undefined
+        maxPrice: req.query.maxPrice ? parseFloat(req.query.maxPrice) : undefined,
+        minRating: req.query.minRating ? parseFloat(req.query.minRating) : undefined,
+        search: req.query.search,
+        sortBy: req.query.sortBy,
+        page: req.query.page,
+        limit: req.query.limit,
       };
-      const projects = await projectService.getAllProjects(filters);
+      const projects = await projectService.getAllProjects(filters, req.user?.userId);
       res.status(200).json({
         success: true,
         data: projects
@@ -39,7 +44,7 @@ class ProjectController {
 
   async getProjectById(req, res) {
     try {
-      const project = await projectService.getProjectById(req.params.id);
+      const project = await projectService.getProjectById(req.params.id, req.user?.userId);
       res.status(200).json({
         success: true,
         data: project
@@ -114,7 +119,7 @@ class ProjectController {
 
   async getProjectPurchases(req, res) {
     try {
-      const purchases = await projectService.getPurchasesByProject(req.params.id);
+      const purchases = await projectService.getPurchasesByProject(req.params.id, req.user.userId);
       res.status(200).json({
         success: true,
         data: purchases
@@ -144,7 +149,7 @@ class ProjectController {
 
   async adminGetAllProjects(req, res) {
     try {
-      const projects = await projectService.adminGetAllProjects();
+      const projects = await projectService.adminGetAllProjects({ status: req.query.status });
       res.status(200).json({ success: true, data: projects });
     } catch (error) {
       res.status(500).json({ success: false, error: error.message });
@@ -160,6 +165,69 @@ class ProjectController {
       res.status(200).json({ success: true, data: project });
     } catch (error) {
       res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+  }
+
+  async createReview(req, res) {
+    try {
+      const review = await projectService.createReview(req.params.id, req.user.userId, req.body);
+      res.status(201).json({ success: true, data: review });
+    } catch (error) {
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+  }
+
+  async replyToReview(req, res) {
+    try {
+      const review = await projectService.replyToReview(req.params.id, req.params.reviewId, req.user.userId, req.body);
+      res.status(200).json({ success: true, data: review });
+    } catch (error) {
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+  }
+
+  async addComment(req, res) {
+    try {
+      const comment = await projectService.createComment(req.params.id, req.user.userId, req.body);
+      res.status(201).json({ success: true, data: comment });
+    } catch (error) {
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+  }
+
+  async toggleCommentLike(req, res) {
+    try {
+      const result = await projectService.toggleCommentLike(req.params.id, req.params.commentId, req.user.userId);
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+  }
+
+  async reportComment(req, res) {
+    try {
+      const result = await projectService.reportComment(req.params.id, req.params.commentId, req.user.userId);
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+  }
+
+  async toggleWishlist(req, res) {
+    try {
+      const result = await projectService.toggleWishlist(req.params.id, req.user.userId);
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+  }
+
+  async adminMarketplaceAnalytics(req, res) {
+    try {
+      const data = await projectService.getMarketplaceAnalytics();
+      res.status(200).json({ success: true, data });
+    } catch (error) {
+      res.status(500).json({ success: false, error: error.message });
     }
   }
 }

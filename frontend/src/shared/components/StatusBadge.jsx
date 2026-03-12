@@ -1,3 +1,4 @@
+﻿import React from 'react';
 const STATUS_MAP = {
   // Task statuses (uppercase)
   OPEN:           { label: 'Open',            dot: 'bg-sky-400',     bg: 'bg-sky-50',      text: 'text-sky-700',      border: 'border-sky-200'      },

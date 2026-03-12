@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { walletApi } from '../lib/api';
 import {
   DollarSign, ArrowUpCircle, ArrowDownCircle, Wallet as WalletIcon,
   Loader2, PlusCircle, History, CreditCard, Zap, ShieldCheck, TrendingUp,
 } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/empty-state';
+import { Skeleton } from '../components/ui/skeleton';
+import { EmptyState } from '../components/ui/empty-state';
 import swal from '../utils/swal';
 
 const loadRazorpayScript = () =>
