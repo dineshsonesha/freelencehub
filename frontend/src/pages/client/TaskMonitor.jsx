@@ -1,4 +1,4 @@
-﻿/**
+/**
  * TaskMonitor.jsx — CLIENT portal
  * Unified tabbed design matching ProjectDetail.jsx (developer side).
  *

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { adminApi } from '../../lib/api';
 import { DollarSign, TrendingUp, Briefcase, Users, CheckCircle2, RefreshCw, Search, X, ChevronDown } from 'lucide-react';
 

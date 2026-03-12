@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usersApi, tasksApi, walletApi } from '../../lib/api';
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,

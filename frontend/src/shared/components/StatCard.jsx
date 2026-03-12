@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 
 // Map legacy hex colors → semantic color keys

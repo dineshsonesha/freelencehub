@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { tasksApi, walletApi, disputesApi } from '../../lib/api';
 import { Search, Briefcase, DollarSign, Loader2, Scale, X } from 'lucide-react';

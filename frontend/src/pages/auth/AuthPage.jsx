@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import AuthLayout from '../../components/auth/AuthLayout';
 

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { marketplaceApi } from '../../lib/api';
 import { Eye, Power, Trash2, PlusCircle } from 'lucide-react';

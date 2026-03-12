@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { tasksApi } from '../../lib/api';
 import { Loader2, PlusCircle, Tag, X } from 'lucide-react';

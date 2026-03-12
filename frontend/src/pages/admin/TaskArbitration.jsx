@@ -1,4 +1,4 @@
-﻿/**
+/**
  * TaskArbitration.jsx — ADMIN portal (Production)
  * Full dispute resolution panel with tabs, admin support messaging,
  * clear party labelling, commission breakdown, and settlement.

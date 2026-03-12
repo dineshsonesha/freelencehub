@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { walletApi } from '../lib/api';
 import {
   DollarSign, ArrowUpCircle, ArrowDownCircle, Wallet as WalletIcon,
