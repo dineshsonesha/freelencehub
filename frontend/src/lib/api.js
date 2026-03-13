@@ -112,6 +112,38 @@ export const walletApi = {
   verifyPayment:      (data)       => api.post('/wallet/razorpay-verify', data),
 };
 
+// ── Marketplace ───────────────────────────────────────────────────────────
+export const marketplaceApi = {
+  listProjects:       (params) => {
+    const clean = Object.fromEntries(Object.entries(params || {}).filter(([, value]) => value != null && value !== ''));
+    const query = new URLSearchParams(clean).toString();
+    return request('GET', `/projects${query ? `?${query}` : ''}`);
+  },
+  getProject:         (projectId) => api.get(`/projects/${projectId}`),
+  createProject:      (payload) => api.post('/projects', payload),
+  updateProject:      (projectId, payload) => api.put(`/projects/${projectId}`, payload),
+  myProjects:         () => api.get('/projects/my-projects'),
+  myPurchases:        () => api.get('/projects/my-purchases'),
+
+  listReviews:        (projectId, params) => {
+    const clean = Object.fromEntries(Object.entries(params || {}).filter(([, value]) => value != null && value !== ''));
+    const query = new URLSearchParams(clean).toString();
+    return request('GET', `/projects/${projectId}/reviews${query ? `?${query}` : ''}`);
+  },
+  upsertReview:       (projectId, payload) => api.post(`/projects/${projectId}/reviews`, payload),
+  replyReview:        (projectId, reviewId, text) => api.post(`/projects/${projectId}/reviews/${reviewId}/reply`, { text }),
+
+  listComments:       (projectId, params) => {
+    const clean = Object.fromEntries(Object.entries(params || {}).filter(([, value]) => value != null && value !== ''));
+    const query = new URLSearchParams(clean).toString();
+    return request('GET', `/projects/${projectId}/comments${query ? `?${query}` : ''}`);
+  },
+  addComment:         (projectId, content, parentCommentId = null) => api.post(`/projects/${projectId}/comments`, { content, parentCommentId }),
+  replyComment:       (projectId, commentId, content) => api.post(`/projects/${projectId}/comments/${commentId}/reply`, { content }),
+  likeComment:        (commentId) => api.post(`/projects/comments/${commentId}/like`, {}),
+  reportComment:      (commentId) => api.post(`/projects/comments/${commentId}/report`, {}),
+};
+
 // ── Messages ──────────────────────────────────────────────────────────────
 export const messagesApi = {
   getByTask: (taskId)       => api.get(`/messages/task/${taskId}`),

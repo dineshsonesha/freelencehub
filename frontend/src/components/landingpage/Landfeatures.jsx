@@ -110,7 +110,7 @@ const Landfeatures = () => {
   }, [])
 
   return (
-    <section id="features" ref={sectionRef} className="relative overflow-hidden py-24 sm:py-32">
+    <section id="features" ref={sectionRef} className="relative overflow-hidden py-24 sm:py-32 scroll-mt-24 lg:scroll-mt-28">
       {/* BG */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/3 left-1/4 w-[600px] h-[600px] bg-blue-500/5 blur-[130px] rounded-full" />

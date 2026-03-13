@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const projectController = require('../controllers/projectController');
+const projectCommunityController = require('../controllers/projectCommunityController');
 const auth = require('../middleware/auth');
 const roleCheck = require('../middleware/roleCheck');
 
@@ -11,6 +12,19 @@ router.post('/', projectController.createProject);
 router.get('/', projectController.getAllProjects);
 router.get('/my-projects', projectController.getMyProjects);
 router.get('/my-purchases', projectController.getMyPurchases);
+
+// Reviews
+router.get('/:id/reviews', projectCommunityController.listReviews);
+router.post('/:id/reviews', projectCommunityController.addOrUpdateReview);
+router.post('/:id/reviews/:reviewId/reply', projectCommunityController.replyToReview);
+
+// Comments
+router.get('/:id/comments', projectCommunityController.listComments);
+router.post('/:id/comments', projectCommunityController.addComment);
+router.post('/:id/comments/:commentId/reply', projectCommunityController.replyToComment);
+router.post('/comments/:commentId/like', projectCommunityController.toggleCommentLike);
+router.post('/comments/:commentId/report', projectCommunityController.reportComment);
+
 router.get('/admin/all', roleCheck('ADMIN'), projectController.adminGetAllProjects);
 router.patch('/admin/:id/approval', roleCheck('ADMIN'), projectController.adminSetProjectApproval);
 router.get('/:id', projectController.getProjectById);

@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider, useAppTheme } from './context/ThemeContext';
 import { LayoutProvider } from './context/LayoutContext';
 import ProtectedRoute from './utils/ProtectedRoute';
+import RoleBasedLayout from './layouts/RoleBasedLayout';
 
 /**
  * Wraps auth pages so they always render in light mode.
@@ -78,6 +79,10 @@ import Landing                 from './pages/Landing';
 import TaskMessaging           from './pages/TaskMessaging';
 import NotFound                from './pages/NotFound';
 import PublicDeveloperProfile  from './pages/developer/PublicDeveloperProfile';
+import MarketplaceHome         from './pages/marketplace/MarketplaceHome';
+import MarketplaceDetail       from './pages/marketplace/MarketplaceDetail';
+import SellProject             from './pages/marketplace/SellProject';
+import MyPurchases             from './pages/marketplace/MyPurchases';
 
 export default function App() {
   return (
@@ -195,6 +200,22 @@ export default function App() {
 
               {/* ── Public developer profile ────────────────────── */}
               <Route path="/developer/:id" element={<PublicDeveloperProfile />} />
+
+              {/* ── Marketplace (client + developer) ─────────────── */}
+              <Route
+                path="/marketplace"
+                element={
+                  <ProtectedRoute allowedRoles={['CLIENT', 'DEVELOPER']}>
+                    <RoleBasedLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route index element={<Navigate to="projects" replace />} />
+                <Route path="projects" element={<MarketplaceHome />} />
+                <Route path="projects/:projectId" element={<MarketplaceDetail />} />
+                <Route path="sell" element={<SellProject />} />
+                <Route path="my-purchases" element={<MyPurchases />} />
+              </Route>
 
               {/* 404 */}
               <Route path="*" element={<NotFound />} />

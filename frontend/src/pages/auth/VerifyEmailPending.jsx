@@ -18,7 +18,7 @@ function BrandPanel() {
         <div className="bg-indigo-600 p-2 rounded-lg">
           <Briefcase className="h-6 w-6 text-white" />
         </div>
-        <span className="text-2xl font-bold tracking-tight">WorkSphere</span>
+        <span className="text-2xl font-bold tracking-tight">FreelanceHub</span>
       </div>
       <div className="relative z-10 max-w-lg space-y-8">
         <h1 className="text-5xl font-extrabold tracking-tight leading-tight">

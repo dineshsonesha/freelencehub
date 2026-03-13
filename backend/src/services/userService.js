@@ -348,20 +348,22 @@ class UserService {
       throw new Error('Phone number is required');
     }
 
+    const normalizedPhone = otpService.normalizePhone(phone);
+
     const user = await User.findById(userId);
     if (!user) {
       throw new Error('User not found');
     }
 
-    user.phone = phone;
+    user.phone = normalizedPhone;
     user.phoneVerified = false;
     await user.save();
 
-    await otpService.sendPhoneOtp({ phone });
+    await otpService.sendPhoneOtp({ phone: normalizedPhone });
 
     return {
       message: 'OTP sent successfully',
-      phone,
+      phone: normalizedPhone,
     };
   }
 
@@ -370,17 +372,19 @@ class UserService {
       throw new Error('Phone and OTP are required');
     }
 
+    const normalizedPhone = otpService.normalizePhone(phone);
+
     const user = await User.findById(userId);
     if (!user) {
       throw new Error('User not found');
     }
 
-    if (user.phone !== phone) {
+    if (user.phone !== normalizedPhone) {
       throw new Error('Phone number mismatch');
     }
 
     // Verify OTP via Twilio Verify
-    const approved = await otpService.checkPhoneOtp({ phone, otp });
+    const approved = await otpService.checkPhoneOtp({ phone: normalizedPhone, otp });
     if (!approved) throw new Error('Invalid or expired OTP');
 
     user.phoneVerified = true;

@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import {
   FiHome,
   FiBriefcase,
+  FiShoppingBag,
   FiMessageSquare,
   FiCreditCard,
   FiSettings,
@@ -29,6 +30,7 @@ export default function ClientNavbar({ isMobileOpen, setIsMobileOpen }) {
   const menuItems = [
     { path: "/client", icon: <FiHome size={20} />, label: "Dashboard" },
     { path: "/client/my-jobs", icon: <FiBriefcase size={20} />, label: "My Jobs" },
+    { path: "/marketplace/projects", icon: <FiShoppingBag size={20} />, label: "Marketplace" },
     { path: "/client/messages", icon: <FiMessageSquare size={20} />, label: "Messages" },
     { path: "/client/wallet", icon: <FiCreditCard size={20} />, label: "Payments" },
   ];

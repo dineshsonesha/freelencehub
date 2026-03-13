@@ -36,14 +36,14 @@ const TX_ICON = {
   COMMISSION: DollarSign,
 };
 const TX_COLOR = {
-  CREDIT:'text-emerald-600', DEBIT:'text-rose-500', ESCROW_HOLD:'text-amber-500',
-  ESCROW_RELEASE:'text-emerald-600', ESCROW_REFUND:'text-blue-500', REFUND:'text-blue-500',
-  COMMISSION:'text-purple-500',
+  CREDIT:'text-emerald-600 dark:text-emerald-400', DEBIT:'text-rose-500 dark:text-rose-400', ESCROW_HOLD:'text-amber-500 dark:text-amber-400',
+  ESCROW_RELEASE:'text-emerald-600 dark:text-emerald-400', ESCROW_REFUND:'text-blue-500 dark:text-blue-400', REFUND:'text-blue-500 dark:text-blue-400',
+  COMMISSION:'text-purple-500 dark:text-purple-400',
 };
 const TX_BG = {
-  CREDIT:'bg-emerald-50', DEBIT:'bg-rose-50', ESCROW_HOLD:'bg-amber-50',
-  ESCROW_RELEASE:'bg-emerald-50', ESCROW_REFUND:'bg-blue-50', REFUND:'bg-blue-50',
-  COMMISSION:'bg-purple-50',
+  CREDIT:'bg-emerald-50 dark:bg-emerald-500/20', DEBIT:'bg-rose-50 dark:bg-rose-500/20', ESCROW_HOLD:'bg-amber-50 dark:bg-amber-500/20',
+  ESCROW_RELEASE:'bg-emerald-50 dark:bg-emerald-500/20', ESCROW_REFUND:'bg-blue-50 dark:bg-blue-500/20', REFUND:'bg-blue-50 dark:bg-blue-500/20',
+  COMMISSION:'bg-purple-50 dark:bg-purple-500/20',
 };
 
 export default function DeveloperWallet() {
@@ -194,13 +194,13 @@ export default function DeveloperWallet() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
         {/* Add Funds via Razorpay */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-indigo-500/20 p-6 shadow-sm hover:shadow-md dark:hover:shadow-indigo-500/10 transition-shadow">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><PlusCircle className="w-5 h-5" /></div>
+              <div className="p-2 bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 rounded-lg"><PlusCircle className="w-5 h-5" /></div>
               <div>
-                <h3 className="font-semibold text-slate-900">Add Funds</h3>
-                <p className="text-xs text-slate-500">Instant deposit via Razorpay</p>
+                <h3 className="font-semibold text-slate-900 dark:text-white">Add Funds</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Instant deposit via Razorpay</p>
               </div>
             </div>
             <RazorpayLogo size={28} />
@@ -210,8 +210,8 @@ export default function DeveloperWallet() {
               <button key={q} onClick={() => setAddAmt(String(q))}
                 className={`px-3 py-1 text-xs font-semibold rounded-lg border transition-all ${
                   addAmt === String(q)
-                    ? 'bg-indigo-600 text-white border-indigo-600'
-                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-indigo-400 hover:text-indigo-600'
+                    ? 'bg-indigo-600 text-white border-indigo-600 dark:bg-indigo-500 dark:border-indigo-500'
+                    : 'bg-slate-50 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:border-indigo-400 hover:text-indigo-600 dark:hover:border-indigo-400 dark:hover:text-indigo-300 dark:hover:bg-indigo-500/10'
                 }`}>
                 ₹{q.toLocaleString()}
               </button>
@@ -219,96 +219,96 @@ export default function DeveloperWallet() {
           </div>
           <div className="flex gap-3">
             <div className="relative flex-1">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">₹</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-sm font-semibold">₹</span>
               <input type="number" value={addAmt} onChange={e => setAddAmt(e.target.value)}
                 placeholder="Enter amount" min="1"
-                className="w-full pl-8 pr-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"/>
+                className="w-full pl-8 pr-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-700/50 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:border-indigo-500 dark:focus:border-indigo-400 transition-all"/>
             </div>
             <button onClick={payViaRazorpay} disabled={adding || !addAmt || Number(addAmt) < 1}
-              className="flex items-center justify-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-semibold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm hover:shadow">
+              className="flex items-center justify-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white text-sm font-semibold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm hover:shadow">
               {adding ? <Loader2 className="w-4 h-4 animate-spin"/> : <><Zap className="w-4 h-4"/>Pay</>}
             </button>
           </div>
-          <div className="flex items-center gap-2 flex-wrap mt-3 pt-3 border-t border-slate-100">
-            <MethodPill label="UPI"         color="border-emerald-200 bg-emerald-50 text-emerald-700"/>
-            <MethodPill label="Cards"       color="border-blue-200 bg-blue-50 text-blue-700"/>
-            <MethodPill label="Net Banking" color="border-indigo-200 bg-indigo-50 text-indigo-700"/>
-            <MethodPill label="Wallets"     color="border-amber-200 bg-amber-50 text-amber-700"/>
-            <span className="ml-auto text-[10px] text-slate-400 flex items-center gap-1">
+          <div className="flex items-center gap-2 flex-wrap mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/50">
+            <MethodPill label="UPI"         color="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-400"/>
+            <MethodPill label="Cards"       color="border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/40 dark:bg-blue-500/10 dark:text-blue-400"/>
+            <MethodPill label="Net Banking" color="border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-400"/>
+            <MethodPill label="Wallets"     color="border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-400"/>
+            <span className="ml-auto text-[10px] text-slate-400 dark:text-slate-500 flex items-center gap-1">
               <ShieldCheck className="w-3 h-3 text-emerald-500"/> 100% Secure
             </span>
           </div>
         </div>
 
         {/* Withdraw Funds */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-violet-500/20 p-6 shadow-sm hover:shadow-md dark:hover:shadow-violet-500/10 transition-shadow">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-slate-100 text-slate-700 rounded-lg"><CreditCard className="w-5 h-5" /></div>
+            <div className="p-2 bg-slate-100 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 rounded-lg"><CreditCard className="w-5 h-5" /></div>
             <div>
-              <h3 className="font-semibold text-slate-900">Withdraw Earnings</h3>
-              <p className="text-xs text-slate-500">Transfer earnings to your bank</p>
+              <h3 className="font-semibold text-slate-900 dark:text-white">Withdraw Earnings</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Transfer earnings to your bank</p>
             </div>
           </div>
-          <div className="mb-3 p-3 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between">
-            <span className="text-xs text-slate-500">Available to withdraw</span>
-            <span className="text-sm font-bold text-slate-900 flex items-center gap-1">
+          <div className="mb-3 p-3 bg-slate-50 dark:bg-slate-700/40 rounded-lg border border-slate-100 dark:border-slate-600/50 flex items-center justify-between">
+            <span className="text-xs text-slate-500 dark:text-slate-400">Available to withdraw</span>
+            <span className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1">
               <TrendingUp className="w-3.5 h-3.5 text-emerald-500"/>
               ₹{wallet?.balance?.toLocaleString() ?? '0'}
             </span>
           </div>
           <div className="flex gap-3">
             <div className="relative flex-1">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">₹</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-sm font-semibold">₹</span>
               <input type="number" value={withdrawAmt} onChange={e => setWithdrawAmt(e.target.value)}
                 placeholder="Enter amount" min="1" max={wallet?.balance || 0}
-                className="w-full pl-8 pr-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition-all"/>
+                className="w-full pl-8 pr-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-700/50 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500 dark:focus:ring-violet-400 focus:border-violet-500 dark:focus:border-violet-400 transition-all"/>
             </div>
             <button onClick={withdraw} disabled={withdrawing || !withdrawAmt || Number(withdrawAmt) <= 0}
-              className="flex items-center justify-center gap-2 px-6 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm hover:shadow">
+              className="flex items-center justify-center gap-2 px-6 py-2.5 bg-slate-800 dark:bg-violet-700 hover:bg-slate-900 dark:hover:bg-violet-600 text-white text-sm font-semibold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm hover:shadow">
               {withdrawing ? <Loader2 className="w-4 h-4 animate-spin"/> : 'Withdraw'}
             </button>
           </div>
-          <p className="text-[11px] text-slate-400 mt-3">Processing time: 1-3 business days</p>
+          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-3">Processing time: 1-3 business days</p>
         </div>
       </div>
 
       {/* Transaction History */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+      <div className="bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/50 shadow-sm overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700/50 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/40">
           <div className="flex items-center gap-2">
-            <History className="w-5 h-5 text-slate-500" />
-            <h2 className="font-semibold text-slate-800">Transaction History</h2>
+            <History className="w-5 h-5 text-slate-500 dark:text-indigo-400" />
+            <h2 className="font-semibold text-slate-800 dark:text-white">Transaction History</h2>
           </div>
           {txns.length > 0 && (
-            <span className="text-xs text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full font-medium">{txns.length} records</span>
+            <span className="text-xs text-slate-400 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/60 px-2.5 py-1 rounded-full font-medium">{txns.length} records</span>
           )}
         </div>
         {txns.length === 0 ? (
           <EmptyState icon={History} title="No transactions yet"
             description="Your transaction history will appear here once you add funds, withdraw, or complete projects."/>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 dark:divide-slate-700/50">
             {txns.map(tx => {
               const Icon = TX_ICON[tx.type] || DollarSign;
-              const colorClass = TX_COLOR[tx.type] || 'text-slate-600';
-              const bgClass    = TX_BG[tx.type]    || 'bg-slate-50';
+              const colorClass = TX_COLOR[tx.type] || 'text-slate-600 dark:text-slate-400';
+              const bgClass    = TX_BG[tx.type]    || 'bg-slate-50 dark:bg-slate-700/50';
               const isPositive = ['CREDIT','ESCROW_RELEASE','ESCROW_REFUND','REFUND'].includes(tx.type);
               return (
-                <div key={tx._id} className="flex items-center justify-between px-6 py-4 hover:bg-slate-50/80 transition-colors">
+                <div key={tx._id} className="flex items-center justify-between px-6 py-4 hover:bg-indigo-50/50 dark:hover:bg-indigo-500/10 transition-colors">
                   <div className="flex items-center gap-4">
                     <div className={`p-2.5 rounded-xl ${bgClass}`}><Icon className={`w-5 h-5 ${colorClass}`}/></div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">{tx.description || tx.type?.replace(/_/g,' ')}</p>
-                      <p className="text-xs text-slate-400 mt-0.5">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white">{tx.description || tx.type?.replace(/_/g,' ')}</p>
+                      <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
                         {new Date(tx.createdAt).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className={`text-base font-bold ${isPositive ? 'text-emerald-600' : 'text-slate-800'}`}>
+                    <span className={`text-base font-bold ${isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-100'}`}>
                       {isPositive ? '+' : '-'}₹{tx.amount?.toLocaleString()}
                     </span>
-                    <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">{tx.type?.replace(/_/g,' ')}</p>
+                    <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mt-0.5">{tx.type?.replace(/_/g,' ')}</p>
                   </div>
                 </div>
               );

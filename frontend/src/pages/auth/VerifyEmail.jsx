@@ -56,7 +56,7 @@ export default function VerifyEmail() {
             <div className="bg-indigo-600 p-2 rounded-lg">
               <Briefcase className="h-5 w-5 text-white" />
             </div>
-            <span className="text-xl font-bold text-slate-900 tracking-tight">WorkSphere</span>
+            <span className="text-xl font-bold text-slate-900 tracking-tight">FreelanceHub</span>
           </div>
         </div>
 

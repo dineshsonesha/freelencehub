@@ -86,6 +86,11 @@ class ProjectService {
     if (!project) throw new Error('Project not found');
 
     project.status = status;
+    project.moderation = {
+      reason: reason.trim(),
+      moderatedBy: adminId,
+      moderatedAt: new Date(),
+    };
     await project.save();
 
     await AdminActionLog.create({

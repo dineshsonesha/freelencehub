@@ -40,7 +40,7 @@ const Landherosection = ({ scrollY }) => {
   const resetTilt = () => setTilt({ rotateX: 0, rotateY: 0 })
 
   return (
-    <section className="relative overflow-hidden px-6 pb-28 pt-32 sm:pt-36 lg:pt-40 sm:px-8 lg:px-12">
+    <section className="relative overflow-hidden px-6 pb-28 pt-12 sm:pt-14 lg:pt-16 sm:px-8 lg:px-12">
       {/* Parallax BG */}
       <div
         className="pointer-events-none absolute inset-0"
@@ -144,8 +144,9 @@ const Landherosection = ({ scrollY }) => {
 
               {/* Overlay text */}
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050c1a] via-[#050c1a]/60 to-transparent px-5 py-5 font-mono text-sm">
-                <p className="text-slate-400">$ npm install freelance-hub</p>
-                <p className="text-emerald-400 mt-1">✔ Connected to 500+ developers</p>
+                <p className="text-slate-400">$ npm run freelancer-portal:start</p>
+                <p className="text-slate-400 mt-1">→ Auth · Projects · Proposals · Milestones</p>
+                <p className="text-emerald-400 mt-1">✔ FreelancerHub live with 500+ developers</p>
               </div>
             </div>
           </div>

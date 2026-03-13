@@ -32,7 +32,7 @@ function BrandPanel() {
         <div className="bg-indigo-600 p-2 rounded-lg">
           <Briefcase className="h-6 w-6 text-white" />
         </div>
-        <span className="text-2xl font-bold tracking-tight">WorkSphere</span>
+        <span className="text-2xl font-bold tracking-tight">FreelanceHub</span>
       </div>
 
       {/* Main content */}
@@ -92,6 +92,12 @@ const STEPS = [
   { id: 2, label: 'Verify', icon: ShieldCheck },
 ];
 
+const formatPhonePreview = (value) => {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  return text.startsWith('+') ? text : `+${text}`;
+};
+
 export default function CompleteProfile() {
   const { login, user } = useAuth();
   const navigate = useNavigate();
@@ -116,6 +122,7 @@ export default function CompleteProfile() {
     try {
       const res = await authApi.addPhone(phone.trim());
       if (!res.success) throw new Error(res.error || 'Could not send OTP');
+      setPhone(res?.data?.phone || phone.trim());
       setStep(2);
       setCountdown(60);
       setTimeout(() => otpRefs.current[0]?.focus(), 100);
@@ -177,6 +184,7 @@ export default function CompleteProfile() {
     try {
       const res = await authApi.addPhone(phone.trim());
       if (!res.success) throw new Error(res.error);
+      setPhone(res?.data?.phone || phone.trim());
       setCountdown(60);
       setOtp(['', '', '', '', '', '']);
       otpRefs.current[0]?.focus();
@@ -206,7 +214,7 @@ export default function CompleteProfile() {
               <p className="text-sm text-slate-500">
                 {step === 1
                   ? 'Enter your mobile number to receive a one-time code'
-                  : `We sent a 6-digit code to +${phone}`}
+                  : `We sent a 6-digit code to ${formatPhonePreview(phone)}`}
               </p>
             </div>
 
@@ -236,12 +244,12 @@ export default function CompleteProfile() {
                 <div className="space-y-1.5">
                   <label className="text-sm font-medium text-slate-700">Mobile number</label>
                   <div className="flex items-center gap-2 border border-slate-200 rounded-xl focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-transparent bg-slate-50 transition-all">
-                    <span className="pl-4 text-slate-500 text-sm font-medium select-none">+</span>
+                    <span className="pl-4 text-slate-500 text-sm font-medium select-none">+91</span>
                     <input
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="91 98765 43210"
+                      placeholder="9876543210"
                       required
                       className="flex-1 bg-transparent py-3 pr-4 text-slate-900 placeholder-slate-400 text-sm outline-none"
                     />

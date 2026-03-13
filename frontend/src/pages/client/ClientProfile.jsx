@@ -38,12 +38,12 @@ function StarRow({ rating = 0, size = "w-4 h-4" }) {
 // Stat pill
 function Stat({ icon, label, value, color }) {
   return (
-    <div className="flex flex-col items-center gap-1.5 py-5 px-3 text-center group">
+    <div className="flex flex-col items-center gap-1.5 py-5 px-3 text-center group h-full">
       <div className={`w-10 h-10 rounded-2xl ${color} flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform`}>
         {icon}
       </div>
-      <p className="text-[22px] font-black text-slate-900 tabular-nums leading-none">{value}</p>
-      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.12em] leading-tight">{label}</p>
+      <p className="text-[22px] font-black text-slate-900 dark:text-white tabular-nums leading-none">{value}</p>
+      <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.12em] leading-tight">{label}</p>
     </div>
   );
 }
@@ -54,11 +54,11 @@ function SectionHead({ icon, title, iconBg, onEdit }) {
     <div className="flex items-center justify-between mb-5">
       <div className="flex items-center gap-2.5">
         <div className={`w-8 h-8 rounded-xl ${iconBg} flex items-center justify-center shadow-sm`}>{icon}</div>
-        <h2 className="text-sm font-extrabold text-slate-800 tracking-tight">{title}</h2>
+        <h2 className="text-sm font-extrabold text-slate-800 dark:text-white tracking-tight">{title}</h2>
       </div>
       {onEdit && (
         <button onClick={onEdit}
-          className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:text-emerald-700 px-2.5 py-1 rounded-lg hover:bg-emerald-50 transition-all">
+          className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 px-2.5 py-1 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-all">
           <Edit3 className="w-3 h-3" /> Edit
         </button>
       )}
@@ -70,12 +70,12 @@ function SectionHead({ icon, title, iconBg, onEdit }) {
 function Badge({ ok, label }) {
   return (
     <div className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-[11px] font-semibold transition-all
-      ${ok ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-slate-50 border-dashed border-slate-200 text-slate-400"}`}>
+      ${ok ? "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300" : "bg-slate-50 dark:bg-slate-800/50 border-dashed border-slate-200 dark:border-slate-600 text-slate-400 dark:text-slate-500"}`}>
       {ok
-        ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-        : <AlertCircle  className="w-3.5 h-3.5 text-slate-300 shrink-0"   />}
+        ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
+        : <AlertCircle  className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0"   />}
       {label}
-      {ok && <span className="ml-auto text-emerald-400 text-[9px] font-black uppercase tracking-wider">OK</span>}
+      {ok && <span className="ml-auto text-emerald-400 dark:text-emerald-500 text-[9px] font-black uppercase tracking-wider">OK</span>}
     </div>
   );
 }
@@ -84,33 +84,29 @@ function Badge({ ok, label }) {
 function Field({ label, req, children }) {
   return (
     <div>
-      <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-widest mb-1.5">
+      <label className="block text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1.5">
         {label}{req && <span className="text-rose-400 ml-0.5">*</span>}
       </label>
       {children}
     </div>
   );
 }
-const inp = "w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/30 focus:border-emerald-400 bg-white/80 backdrop-blur-sm transition-all placeholder:text-slate-300";
+const inp = "w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/30 focus:border-emerald-400 bg-white/80 dark:bg-slate-900/60 dark:text-slate-100 dark:placeholder-slate-500 backdrop-blur-sm transition-all placeholder:text-slate-300";
 const sel = inp + " appearance-none cursor-pointer";
 
 // Loading skeleton
 function Skeleton() {
   return (
-    <div className="animate-pulse">
-      <div className="h-56 bg-slate-200" />
-      <div className="max-w-5xl mx-auto px-6 -mt-10 space-y-5">
-        <div className="bg-white rounded-3xl h-44 shadow-md" />
-        <div className="h-24 bg-white rounded-2xl shadow" />
-        <div className="grid grid-cols-3 gap-4">
-          <div className="col-span-2 space-y-4">
-            <div className="h-40 bg-white rounded-2xl shadow" />
-            <div className="h-36 bg-white rounded-2xl shadow" />
-          </div>
-          <div className="space-y-4">
-            <div className="h-52 bg-white rounded-2xl shadow" />
-            <div className="h-36 bg-white rounded-2xl shadow" />
-          </div>
+    <div className="animate-pulse max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <div className="bg-slate-200 dark:bg-slate-700 rounded-3xl h-44 shadow-md" />
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_272px] gap-5">
+        <div className="space-y-5">
+          <div className="h-40 bg-slate-200 dark:bg-slate-700 rounded-2xl" />
+          <div className="h-36 bg-slate-200 dark:bg-slate-700 rounded-2xl" />
+        </div>
+        <div className="space-y-5">
+          <div className="h-52 bg-slate-200 dark:bg-slate-700 rounded-2xl" />
+          <div className="h-36 bg-slate-200 dark:bg-slate-700 rounded-2xl" />
         </div>
       </div>
     </div>
@@ -125,8 +121,6 @@ export default function ClientProfile() {
   const [editTab,      setEditTab]      = useState("profile");
   const [form,         setForm]         = useState({});
   const [saving,       setSaving]       = useState(false);
-  const [editingCover, setEditingCover] = useState(false);
-  const [coverInput,   setCoverInput]   = useState("");
 
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
 
@@ -136,7 +130,6 @@ export default function ClientProfile() {
       const res = await usersApi.getClientPublicProfile(user.id);
       if (res?.data) {
         setData(res.data);
-        setCoverInput(res.data.profile?.coverPhoto || "");
       }
     } catch {
       try {
@@ -183,15 +176,6 @@ export default function ClientProfile() {
     } finally { setSaving(false); }
   };
 
-  const saveCover = async () => {
-    try {
-      await usersApi.update({ coverPhoto: coverInput });
-      setData(d => ({ ...d, profile: { ...d.profile, coverPhoto: coverInput } }));
-      setEditingCover(false);
-      swal.successToast('Cover updated');
-    } catch (err) { swal.error('Failed', err.message); }
-  };
-
   if (loading) return <Skeleton />;
 
   const p           = data?.profile || {};
@@ -211,57 +195,25 @@ export default function ClientProfile() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-white pb-20">
-
-      {/* Cover Banner */}
-      <div className="relative h-60 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-emerald-800 via-teal-700 to-cyan-700" />
-        <div className="absolute inset-0 opacity-10"
-          style={{ backgroundImage: "radial-gradient(circle at 2px 2px, white 1px, transparent 0)", backgroundSize: "28px 28px" }} />
-        {(p.coverPhoto || coverInput) && (
-          <img src={p.coverPhoto || coverInput} alt="cover" className="absolute inset-0 w-full h-full object-cover" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10" />
-        <button onClick={() => setEditingCover(v => !v)}
-          className="absolute top-4 right-4 flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white text-slate-700 text-sm font-semibold rounded-2xl shadow-lg backdrop-blur-sm transition-all hover:shadow-xl">
-          <Camera className="w-4 h-4" /> Edit Cover
-        </button>
-        {editingCover && (
-          <div className="absolute top-14 right-4 z-40 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 w-80">
-            <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-2">Cover Photo URL</p>
-            <input type="url" value={coverInput} onChange={e => setCoverInput(e.target.value)}
-              placeholder="https://images.unsplash.com/..." className={`${inp} mb-3`} />
-            <div className="flex gap-2">
-              <button onClick={saveCover}
-                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-colors">
-                <Save className="w-3.5 h-3.5" /> Save
-              </button>
-              <button onClick={() => setEditingCover(false)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-500 text-sm font-semibold rounded-xl transition-colors">
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
+    <div className="min-h-screen bg-slate-50 dark:bg-transparent pb-20">
 
       {/* Profile Hero Card */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="relative -mt-12 bg-white rounded-3xl shadow-xl border border-slate-100/80 overflow-hidden">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-6">
+        <div className="relative bg-white dark:bg-card rounded-3xl shadow-xl border border-slate-100/80 dark:border-border overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400" />
           <div className="p-6 pt-7">
             <div className="flex flex-col sm:flex-row gap-5 items-start">
               {/* Avatar */}
-              <div className="relative shrink-0 -mt-16 sm:-mt-20">
-                <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl ring-4 ring-white shadow-2xl overflow-hidden
-                  bg-gradient-to-br from-emerald-200 via-teal-100 to-cyan-200 flex items-center justify-center">
+              <div className="relative shrink-0">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl ring-4 ring-white dark:ring-border shadow-2xl overflow-hidden
+                  bg-gradient-to-br from-emerald-200 via-teal-100 to-cyan-200 dark:from-emerald-800/60 dark:via-teal-700/60 dark:to-cyan-700/60 flex items-center justify-center">
                   {u.profilePicture
                     ? <img src={u.profilePicture} alt={name} className="w-full h-full object-cover" />
-                    : <span className="text-4xl sm:text-5xl font-black text-emerald-700">{initials}</span>}
+                    : <span className="text-3xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-300">{initials}</span>}
                 </div>
                 <button onClick={() => openEdit("profile")}
-                  className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-white border-2 border-slate-100 shadow-md
-                    flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:border-emerald-200 transition-all">
+                  className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-white dark:bg-slate-800 border-2 border-slate-100 dark:border-border shadow-md
+                    flex items-center justify-center text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-200 dark:hover:border-emerald-500/40 transition-all">
                   <Camera className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -271,27 +223,27 @@ export default function ClientProfile() {
                 <div className="flex items-start flex-wrap justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <h1 className="text-2xl font-black text-slate-900 capitalize leading-tight">{name}</h1>
+                      <h1 className="text-2xl font-black text-slate-900 dark:text-white capitalize leading-tight">{name}</h1>
                       {anyVerified && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[10px] font-extrabold
-                          bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full shrink-0">
+                          bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 rounded-full shrink-0">
                           <UserCheck className="w-2.5 h-2.5" /> Verified
                         </span>
                       )}
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[10px] font-extrabold
-                        bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full shrink-0">
+                        bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-400/30 rounded-full shrink-0">
                         <Building2 className="w-2.5 h-2.5" /> Client
                       </span>
                     </div>
-                    {headline && <p className="text-sm font-semibold text-slate-500 mb-1">{headline}</p>}
+                    {headline && <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-1">{headline}</p>}
                     {p.companyName && (
-                      <p className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-600 mb-2">
+                      <p className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-600 dark:text-emerald-400 mb-2">
                         <Building2 className="w-3.5 h-3.5" /> {p.companyName}
-                        {p.industry && <span className="text-slate-300 font-light">·</span>}
-                        {p.industry && <span className="font-medium text-slate-500">{p.industry}</span>}
+                        {p.industry && <span className="text-slate-300 dark:text-slate-600 font-light">·</span>}
+                        {p.industry && <span className="font-medium text-slate-500 dark:text-slate-400">{p.industry}</span>}
                       </p>
                     )}
-                    <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-400 font-medium">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-400 dark:text-slate-500 font-medium">
                       {loc && (
                         <span className="flex items-center gap-1"><MapPin className="w-3 h-3 text-rose-400" /> {loc}</span>
                       )}
@@ -314,7 +266,7 @@ export default function ClientProfile() {
                     )}
                   </div>
                   <button onClick={() => openEdit("profile")}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold
+                    className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-sm font-bold
                       rounded-2xl shadow-md hover:shadow-lg transition-all shrink-0">
                     <Edit3 className="w-3.5 h-3.5" /> Edit Profile
                   </button>
@@ -323,8 +275,8 @@ export default function ClientProfile() {
                   <div className="flex gap-2 mt-3 flex-wrap">
                     {p.website && (
                       <a href={p.website} target="_blank" rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200
-                          hover:border-emerald-300 text-slate-500 hover:text-emerald-600 text-xs font-semibold rounded-xl transition-all">
+                        className="flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-50 dark:bg-slate-700/50 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 border border-slate-200 dark:border-border
+                          hover:border-emerald-300 dark:hover:border-emerald-500/40 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-semibold rounded-xl transition-all">
                         <Globe className="w-3.5 h-3.5" /> Website <ExternalLink className="w-2.5 h-2.5 opacity-40" />
                       </a>
                     )}
@@ -342,7 +294,7 @@ export default function ClientProfile() {
           </div>
 
           {/* Stats bar */}
-          <div className="border-t border-slate-100 grid grid-cols-3 sm:grid-cols-5 divide-x divide-slate-100">
+          <div className="border-t border-slate-100 dark:border-border grid grid-cols-3 sm:grid-cols-5 divide-x divide-slate-100 dark:divide-border">
             <Stat icon={<Briefcase    className="w-4 h-4 text-white" />} label="Jobs Posted"  value={p.totalJobsPosted ?? 0}    color="bg-indigo-500" />
             <Stat icon={<Activity     className="w-4 h-4 text-white" />} label="Active"       value={p.activeJobs ?? 0}          color="bg-sky-500" />
             <Stat icon={<CheckCircle2 className="w-4 h-4 text-white" />} label="Completed"    value={p.completedJobs ?? 0}       color="bg-emerald-500" />
@@ -358,7 +310,7 @@ export default function ClientProfile() {
           <div className="space-y-5">
 
             {/* About */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+            <div className="bg-white dark:bg-card rounded-2xl border border-slate-100 dark:border-border shadow-sm p-6">
               <SectionHead
                 icon={<FileText className="w-3.5 h-3.5 text-emerald-600" />}
                 iconBg="bg-emerald-50"
@@ -366,13 +318,13 @@ export default function ClientProfile() {
                 onEdit={() => openEdit("profile")}
               />
               {p.companyDescription ? (
-                <p className="text-sm text-slate-600 leading-7 whitespace-pre-wrap">{p.companyDescription}</p>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-7 whitespace-pre-wrap">{p.companyDescription}</p>
               ) : (
                 <div className="flex flex-col items-center py-8 gap-3 text-center">
                   <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center">
                     <FileText className="w-5 h-5 text-slate-300" />
                   </div>
-                  <p className="text-sm text-slate-400">No bio added yet.</p>
+                  <p className="text-sm text-slate-400 dark:text-slate-500">No bio added yet.</p>
                   <button onClick={() => openEdit("profile")}
                     className="text-sm font-bold text-emerald-600 hover:text-emerald-700 transition-colors">
                     + Add a bio
@@ -383,10 +335,10 @@ export default function ClientProfile() {
 
             {/* Company Details */}
             {(p.companyName || p.industry || p.companySize || p.yearFounded || loc) && (
-              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+              <div className="bg-white dark:bg-card rounded-2xl border border-slate-100 dark:border-border shadow-sm p-6">
                 <SectionHead
                   icon={<Building2 className="w-3.5 h-3.5 text-indigo-600" />}
-                  iconBg="bg-indigo-50"
+                  iconBg="bg-indigo-50 dark:bg-indigo-500/20"
                   title="Company Details"
                   onEdit={() => openEdit("company")}
                 />
@@ -400,12 +352,12 @@ export default function ClientProfile() {
                     { label: "Country",  val: p.country,                                         icon: <Globe     className="w-3.5 h-3.5 text-teal-500"  /> },
                   ].filter(c => c.val).map(c => (
                     <div key={c.label}
-                      className="group p-4 bg-slate-50/60 hover:bg-white rounded-xl border border-slate-100 hover:border-emerald-100 hover:shadow-sm transition-all cursor-default">
+                      className="group p-4 bg-slate-50/60 dark:bg-slate-700/30 hover:bg-white dark:hover:bg-slate-700/50 rounded-xl border border-slate-100 dark:border-border hover:border-emerald-100 dark:hover:border-emerald-500/30 hover:shadow-sm transition-all cursor-default">
                       <div className="flex items-center gap-1.5 mb-2">
                         {c.icon}
-                        <span className="text-[9px] font-extrabold text-slate-400 uppercase tracking-widest">{c.label}</span>
+                        <span className="text-[9px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest">{c.label}</span>
                       </div>
-                      <p className="text-sm font-bold text-slate-800 leading-snug">{c.val}</p>
+                      <p className="text-sm font-bold text-slate-800 dark:text-slate-200 leading-snug">{c.val}</p>
                     </div>
                   ))}
                 </div>
@@ -428,10 +380,10 @@ export default function ClientProfile() {
           <div className="space-y-5">
 
             {/* Contact */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+            <div className="bg-white dark:bg-card rounded-2xl border border-slate-100 dark:border-border shadow-sm p-5">
               <SectionHead
                 icon={<Mail className="w-3.5 h-3.5 text-sky-500" />}
-                iconBg="bg-sky-50"
+                iconBg="bg-sky-50 dark:bg-sky-500/20"
                 title="Contact Info"
               />
               <div className="space-y-3.5">
@@ -442,12 +394,12 @@ export default function ClientProfile() {
                   { label: "Member Since", val: fmtMon(u?.createdAt), icon: <Calendar className="w-3 h-3 text-violet-400"  /> },
                 ].filter(r => r.val).map(r => (
                   <div key={r.label} className="flex items-start gap-2.5">
-                    <div className="mt-0.5 w-5 h-5 rounded-md bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0">
+                    <div className="mt-0.5 w-5 h-5 rounded-md bg-slate-50 dark:bg-slate-700/50 border border-slate-100 dark:border-border flex items-center justify-center shrink-0">
                       {r.icon}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[9px] font-extrabold text-slate-400 uppercase tracking-widest leading-none mb-0.5">{r.label}</p>
-                      <p className="text-xs font-semibold text-slate-700 break-all leading-snug">{r.val}</p>
+                      <p className="text-[9px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest leading-none mb-0.5">{r.label}</p>
+                      <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 break-all leading-snug">{r.val}</p>
                     </div>
                   </div>
                 ))}
@@ -455,10 +407,10 @@ export default function ClientProfile() {
             </div>
 
             {/* Trust */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+            <div className="bg-white dark:bg-card rounded-2xl border border-slate-100 dark:border-border shadow-sm p-5">
               <SectionHead
                 icon={<Shield className="w-3.5 h-3.5 text-emerald-600" />}
-                iconBg="bg-emerald-50"
+                iconBg="bg-emerald-50 dark:bg-emerald-500/20"
                 title="Trust & Safety"
               />
               <div className="space-y-2">
@@ -471,19 +423,19 @@ export default function ClientProfile() {
 
             {/* Hiring stats */}
             {(Number(p.hireRate) > 0 || Number(p.totalSpent) > 0) && (
-              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+              <div className="bg-white dark:bg-card rounded-2xl border border-slate-100 dark:border-border shadow-sm p-5">
                 <SectionHead
                   icon={<TrendingUp className="w-3.5 h-3.5 text-violet-500" />}
-                  iconBg="bg-violet-50"
+                  iconBg="bg-violet-50 dark:bg-violet-500/20"
                   title="Hiring Overview"
                 />
                 {Number(p.hireRate) > 0 && (
                   <div className="mb-4">
                     <div className="flex justify-between text-xs font-semibold mb-2">
-                      <span className="text-slate-500">Hire Rate</span>
-                      <span className="font-extrabold text-emerald-600">{p.hireRate}%</span>
+                      <span className="text-slate-500 dark:text-slate-400">Hire Rate</span>
+                      <span className="font-extrabold text-emerald-600 dark:text-emerald-400">{p.hireRate}%</span>
                     </div>
-                    <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div className="h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
                       <div className="h-2.5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-700"
                         style={{ width: `${p.hireRate}%` }} />
                     </div>
@@ -491,15 +443,15 @@ export default function ClientProfile() {
                 )}
                 <div className="grid grid-cols-2 gap-2 pt-1">
                   {[
-                    { label: "Total Spent", val: fmtINR(p.totalSpent),       cls: "text-emerald-600", span: 2 },
-                    { label: "Avg Budget",  val: fmtINR(p.avgProjectBudget), cls: "text-slate-800",   span: 2 },
-                    { label: "Total Jobs",  val: p.totalJobsPosted ?? 0,      cls: "text-slate-800",   span: 1 },
-                    { label: "Completed",   val: p.completedJobs ?? 0,        cls: "text-emerald-600", span: 1 },
+                    { label: "Total Spent", val: fmtINR(p.totalSpent),       cls: "text-emerald-600 dark:text-emerald-400", span: 2 },
+                    { label: "Avg Budget",  val: fmtINR(p.avgProjectBudget), cls: "text-slate-800 dark:text-white",         span: 2 },
+                    { label: "Total Jobs",  val: p.totalJobsPosted ?? 0,      cls: "text-slate-800 dark:text-white",         span: 1 },
+                    { label: "Completed",   val: p.completedJobs ?? 0,        cls: "text-emerald-600 dark:text-emerald-400", span: 1 },
                   ].map(s => (
                     <div key={s.label}
-                      className={`p-3.5 bg-slate-50/70 rounded-xl border border-slate-100 ${s.span === 2 ? "col-span-2" : ""}`}>
+                      className={`p-3.5 bg-slate-50/70 dark:bg-slate-700/30 rounded-xl border border-slate-100 dark:border-border ${s.span === 2 ? "col-span-2" : ""}`}>
                       <p className={`text-sm font-extrabold tabular-nums ${s.cls}`}>{s.val}</p>
-                      <p className="text-[9px] font-bold text-slate-400 mt-1 uppercase tracking-wider">{s.label}</p>
+                      <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 mt-1 uppercase tracking-wider">{s.label}</p>
                     </div>
                   ))}
                 </div>
@@ -508,12 +460,12 @@ export default function ClientProfile() {
 
             {/* Rating card */}
             {rating > 0 && (
-              <div className="relative overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-5 text-center shadow-sm">
+              <div className="relative overflow-hidden rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 p-5 text-center shadow-sm">
                 <div className="absolute top-0 right-0 w-20 h-20 bg-amber-300/10 rounded-full -translate-y-6 translate-x-6" />
-                <p className="text-[9px] font-extrabold text-amber-500/80 uppercase tracking-[0.15em] mb-2">Client Rating</p>
-                <p className="text-5xl font-black text-amber-600 tabular-nums leading-none mb-3">{rating.toFixed(1)}</p>
+                <p className="text-[9px] font-extrabold text-amber-500/80 dark:text-amber-400/80 uppercase tracking-[0.15em] mb-2">Client Rating</p>
+                <p className="text-5xl font-black text-amber-600 dark:text-amber-400 tabular-nums leading-none mb-3">{rating.toFixed(1)}</p>
                 <div className="flex justify-center mb-2"><StarRow rating={rating} size="w-5 h-5" /></div>
-                <p className="text-xs text-amber-400 font-semibold">based on hire performance</p>
+                <p className="text-xs text-amber-400 dark:text-amber-500 font-semibold">based on hire performance</p>
               </div>
             )}
           </div>
@@ -524,26 +476,26 @@ export default function ClientProfile() {
       {showEdit && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm"
           onClick={e => e.target === e.currentTarget && setShowEdit(false)}>
-          <div className="bg-white w-full max-w-2xl max-h-[92vh] sm:rounded-3xl rounded-t-3xl shadow-2xl border border-slate-200/80 flex flex-col overflow-hidden">
+          <div className="bg-white dark:bg-slate-950 w-full max-w-2xl max-h-[92vh] sm:rounded-3xl rounded-t-3xl shadow-2xl border border-slate-200/80 dark:border-white/[0.09] flex flex-col overflow-hidden">
 
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-white/[0.06] shrink-0">
               <div>
-                <h2 className="text-base font-extrabold text-slate-900">Edit Profile</h2>
-                <p className="text-xs text-slate-400 font-medium">Changes are saved across all sections</p>
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-white">Edit Profile</h2>
+                <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Changes are saved across all sections</p>
               </div>
               <button onClick={() => setShowEdit(false)}
-                className="w-9 h-9 rounded-2xl hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors">
+                className="w-9 h-9 rounded-2xl hover:bg-slate-100 dark:hover:bg-white/[0.07] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex shrink-0 border-b border-slate-100 px-6 pt-1 gap-0.5 overflow-x-auto">
+            <div className="flex shrink-0 border-b border-slate-100 dark:border-white/[0.06] px-6 pt-1 gap-0.5 overflow-x-auto">
               {TABS.map(t => (
                 <button key={t.key} onClick={() => setEditTab(t.key)}
                   className={`px-4 py-2.5 text-xs font-bold whitespace-nowrap rounded-t-xl transition-all ${
                     editTab === t.key
-                      ? "bg-emerald-50 text-emerald-700 border border-slate-100 border-b-emerald-50 -mb-px"
-                      : "text-slate-400 hover:text-slate-600"
+                      ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-slate-100 dark:border-border border-b-emerald-50 dark:border-b-emerald-500/15 -mb-px"
+                      : "text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300"
                   }`}>
                   {t.label}
                 </button>
@@ -616,11 +568,11 @@ export default function ClientProfile() {
                       <input className={inp} value={form.country} onChange={set("country")} placeholder="e.g. India" />
                     </Field>
                   </div>
-                  <div className="p-4 bg-slate-50 rounded-xl border border-dashed border-slate-200 flex items-center gap-2.5">
+                  <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-dashed border-slate-200 dark:border-slate-600 flex items-center gap-2.5">
                     <MapPin className="w-4 h-4 text-rose-400 shrink-0" />
                     <div>
-                      <p className="text-[9px] font-extrabold text-slate-400 uppercase tracking-widest">Preview</p>
-                      <p className="text-sm font-semibold text-slate-700">
+                      <p className="text-[9px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Preview</p>
+                      <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                         {[form.city, form.country].filter(Boolean).join(", ") || "No location set"}
                       </p>
                     </div>
@@ -638,11 +590,11 @@ export default function ClientProfile() {
               )}
             </div>
 
-            <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50/60">
-              <p className="text-[10px] text-slate-400 hidden sm:block">Tab between sections - all saved at once</p>
+            <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-4 border-t border-slate-100 dark:border-white/[0.06] bg-slate-50/60 dark:bg-slate-900/40">
+              <p className="text-[10px] text-slate-400 dark:text-slate-600 hidden sm:block">Tab between sections - all saved at once</p>
               <div className="flex items-center gap-2">
                 <button onClick={() => setShowEdit(false)}
-                  className="px-5 py-2.5 text-slate-500 hover:text-slate-700 text-sm font-semibold hover:bg-slate-100 rounded-2xl transition-colors">
+                  className="px-5 py-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white text-sm font-semibold hover:bg-slate-100 dark:hover:bg-white/[0.07] rounded-2xl transition-colors">
                   Cancel
                 </button>
                 <button onClick={saveAll} disabled={saving}

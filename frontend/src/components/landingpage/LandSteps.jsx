@@ -120,7 +120,7 @@ const LandSteps = () => {
   }, [])
 
   return (
-    <section id="how-it-works" ref={sectionRef} className="relative overflow-hidden py-24 sm:py-32">
+    <section id="how-it-works" ref={sectionRef} className="relative overflow-hidden py-24 sm:py-32 scroll-mt-24 lg:scroll-mt-28">
       {/* BG */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-blue-900/8 blur-[150px] rounded-full" />

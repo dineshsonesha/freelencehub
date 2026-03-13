@@ -535,10 +535,17 @@ body { font-feature-settings: 'kern' 1, 'rlig' 1, 'calt' 1; font-size: 15px; }
   animation-duration: 20s;
 }
 
-/* Ensure all page sections sit above the blobs */
-.landing-glossy > *:not(.landing-glossy-bg) {
+/* Ensure all page sections sit above the blobs, BUT exclude navbar wrapper.
+   .landing-nav-host is excluded — its fixed children manage their own
+   stacking via inline z-index in the root stacking context.          */
+.landing-glossy > *:not(.landing-glossy-bg):not(.landing-nav-host) {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+}
+
+/* Navbar host should not interfere with fixed navbar stacking. */
+.landing-nav-host {
+  position: static;
 }
 
 /* ── Keyframes ── */

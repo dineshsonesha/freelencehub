@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Landnavbar from '../components/landingpage/LandNavbar';
+import { NAV_HEIGHT } from '../components/landingpage/LandNavbar';
 import Landherosection from '../components/landingpage/HeroSection';
 import LandReivew from '../components/landingpage/LandReivew';
 import LandingTranstion from '../components/landingpage/LandingTranstion';
@@ -17,7 +18,7 @@ export const Landing = () => {
   }, []);
 
   return (
-    <div className="landing-glossy min-h-screen overflow-hidden">
+    <div className="landing-glossy min-h-screen overflow-x-hidden">
       {/* Global glossy background layers */}
       <div className="landing-glossy-bg pointer-events-none" aria-hidden="true">
         <div className="landing-glossy-blob landing-glossy-blob-a" />
@@ -25,16 +26,22 @@ export const Landing = () => {
         <div className="landing-glossy-blob landing-glossy-blob-c" />
       </div>
 
-      <Landnavbar />
-      <Landherosection scrollY={scrollY} />
-      <LandingTranstion />
-      <LandSteps />
-      <LandingTranstion />
-      <Landfeatures />
-      <LandingTranstion />
-      <LandReivew />
-      <LandingTranstion />
-      <Landfooter />
+      {/* Navbar wrapper - must not create stacking context */}
+      <div className="landing-nav-host">
+        <Landnavbar />
+      </div>
+
+      <main style={{ paddingTop: NAV_HEIGHT }}>
+        <Landherosection scrollY={scrollY} />
+        <LandingTranstion />
+        <LandSteps />
+        <LandingTranstion />
+        <Landfeatures />
+        <LandingTranstion />
+        <LandReivew />
+        <LandingTranstion />
+        <Landfooter />
+      </main>
     </div>
   );
 };
