@@ -34,7 +34,10 @@ const toastBase = () =>
         timerProgressBar:   true,
         background:         '#1e293b',
         color:              '#f1f5f9',
-        customClass:        { popup: 'swal2-dark-toast' },
+        customClass:        {
+          popup: 'swal2-dark-toast',
+          container: 'swal2-toast-offset',
+        },
       }
     : {
         toast:             true,
@@ -42,6 +45,9 @@ const toastBase = () =>
         showConfirmButton: false,
         timer:             2800,
         timerProgressBar:  true,
+        customClass: {
+          container: 'swal2-toast-offset',
+        },
       };
 
 /** Standard modal – success / error / warning / info */

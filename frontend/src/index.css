@@ -298,6 +298,11 @@ input:-webkit-autofill:active {
   box-shadow: 0 8px 24px rgba(0,0,0,0.5) !important;
 }
 
+.swal2-toast-offset.swal2-top-end,
+.swal2-toast-offset.swal2-top-right {
+  padding-top: calc(72px + env(safe-area-inset-top, 0px)) !important;
+}
+
 /* ================================================================
    UTILITY CLASSES
    ================================================================ */

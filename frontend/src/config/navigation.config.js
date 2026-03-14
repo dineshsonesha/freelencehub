@@ -34,7 +34,7 @@ export const developerNav = [
   { label: 'Dashboard',       path: '/developer/dashboard',       icon: DashboardOutlined },
   { label: 'Marketplace',     path: '/marketplace/projects',      icon: StorefrontOutlined },
   { label: 'Sell Project',    path: '/marketplace/sell',          icon: AddCircleOutlined },
-  { label: 'My Marketplace',  path: '/marketplace/my-purchases',  icon: MonetizationOnOutlined },
+  { label: 'Sales & Listings', path: '/marketplace/my-purchases',  icon: MonetizationOnOutlined },
   { label: 'Find Jobs',        path: '/developer/find-jobs',       icon: FindInPageOutlined },
   { label: 'My Proposals',     path: '/developer/my-proposals',    icon: DescriptionOutlined },
   { label: 'Active Projects',  path: '/developer/active-projects', icon: AssignmentOutlined },
