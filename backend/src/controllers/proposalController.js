@@ -89,7 +89,7 @@ class ProposalController {
           developerId: proposal.developerId._id || proposal.developerId,
           message:     'Your proposal was accepted! Please wait for the client to fund the project.',
         });
-        io.emit('admin_notification', {
+        io.to('role:ADMIN').emit('admin_notification', {
           type:    'PROPOSAL_ACCEPTED',
           taskId,
           message: `Proposal accepted. Awaiting escrow payment from client.`,

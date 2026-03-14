@@ -164,7 +164,7 @@ export default function ActiveProjects() {
                     <div className="flex items-center gap-2">
                       {['PAYMENT_HELD','IN_PROGRESS','SUBMITTED'].includes(task.status) && (
                         <button
-                          onClick={() => navigate(`/developer/messages/task/${task._id}`)}
+                          onClick={() => navigate(`/developer/active-projects/${task._id}?tab=messages`)}
                           className="group flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm
                             bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-600 border border-slate-200 hover:border-emerald-200
                             dark:bg-[#1E293B] dark:hover:bg-emerald-950/30 dark:text-slate-300 dark:hover:text-emerald-400 dark:border-[#334155] dark:hover:border-emerald-800/60">

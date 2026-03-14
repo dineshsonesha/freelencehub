@@ -20,6 +20,7 @@ import {
 export const clientNav = [
   { label: 'Dashboard',    path: '/client/dashboard',     icon: DashboardOutlined },
   { label: 'Marketplace',  path: '/marketplace/projects', icon: StorefrontOutlined },
+  { label: 'My Purchases', path: '/marketplace/my-purchases', icon: ListAltOutlined },
   { label: 'Post a Job',   path: '/client/post-job',      icon: AddCircleOutlined },
   { label: 'My Jobs',      path: '/client/my-jobs',       icon: WorkOutlined },
   { label: 'All Proposals',path: '/client/all-proposals', icon: ListAltOutlined },
@@ -33,6 +34,7 @@ export const developerNav = [
   { label: 'Dashboard',       path: '/developer/dashboard',       icon: DashboardOutlined },
   { label: 'Marketplace',     path: '/marketplace/projects',      icon: StorefrontOutlined },
   { label: 'Sell Project',    path: '/marketplace/sell',          icon: AddCircleOutlined },
+  { label: 'My Marketplace',  path: '/marketplace/my-purchases',  icon: MonetizationOnOutlined },
   { label: 'Find Jobs',        path: '/developer/find-jobs',       icon: FindInPageOutlined },
   { label: 'My Proposals',     path: '/developer/my-proposals',    icon: DescriptionOutlined },
   { label: 'Active Projects',  path: '/developer/active-projects', icon: AssignmentOutlined },
@@ -45,6 +47,7 @@ export const developerNav = [
 export const adminNav = [
   { label: 'Dashboard',        path: '/admin/dashboard',   icon: DashboardOutlined },
   { label: 'Commission',       path: '/admin/commission',  icon: MonetizationOnOutlined },
+  { label: 'Marketplace',      path: '/admin/marketplace', icon: StorefrontOutlined },
   { label: 'Disputes',         path: '/admin/disputes',    icon: GavelOutlined },
   { label: 'Manage Users',     path: '/admin/users',       icon: PeopleOutlined },
   { label: 'Monitor Tasks',    path: '/admin/tasks',       icon: WorkOutlined },

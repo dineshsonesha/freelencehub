@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Menu, X, ChevronLeft, LogOut, UserCircle, Bell, Sun, Moon } from 'lucide-react';
 import { useThemeMode } from '../hooks/useTheme';
+import { useNotifications } from '../context/NotificationContext';
 
 const DEFAULT_THEME = {
   appBg: 'bg-slate-50 dark:bg-slate-950',
@@ -50,6 +51,7 @@ export default function PanelShell({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, logout } = useAuth();
+  const { unreadCount } = useNotifications();
   const { mode, toggleTheme } = useThemeMode();
   const navigate = useNavigate();
   const location = useLocation();
@@ -243,9 +245,9 @@ export default function PanelShell({
             </button>
             <button className={`relative p-2 rounded-lg ${mergedTheme.topbarButton}`} aria-label="notifications">
               <Bell className="w-4 h-4" />
-              {notificationCount > 0 && (
+              {(unreadCount || notificationCount) > 0 && (
                 <span className={`absolute -top-1 -right-0.5 min-w-5 h-5 px-1 rounded-full text-[10px] font-bold flex items-center justify-center ${mergedTheme.notificationBadge}`}>
-                  {notificationCount}
+                  {unreadCount || notificationCount}
                 </span>
               )}
             </button>

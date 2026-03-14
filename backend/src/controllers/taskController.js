@@ -133,7 +133,7 @@ class TaskController {
           message:     'Developer has marked work as completed. Please review and release payment.',
         });
         // Notify admin
-        io.emit('admin_notification', {
+        io.to('role:ADMIN').emit('admin_notification', {
           type:    'TASK_SUBMITTED',
           taskId:  task._id,
           message: `Task "${task.title}" has been submitted and awaits payment release.`,
@@ -150,7 +150,7 @@ class TaskController {
       const task = await taskService.raiseDispute(req.params.id, req.user.userId);
       const io = req.app.get('io');
       if (io) {
-        io.emit('admin_notification', {
+        io.to('role:ADMIN').emit('admin_notification', {
           type:    'DISPUTE_RAISED',
           taskId:  task._id,
           userId:  req.user.userId,

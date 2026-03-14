@@ -131,7 +131,7 @@ export default function Proposals() {
           html: `<p>Rs.${bidAmount.toLocaleString()} is now held securely.</p><p style="margin-top:4px;font-size:13px">The developer can now start working.</p>`,
           confirmButtonText: 'Open Chat', confirmButtonColor: '#059669',
           showCancelButton: true, cancelButtonText: 'Later',
-        }).then(r => { if (r.isConfirmed) navigate(`/client/messages/task/${proposalTaskId}`); });
+        }).then(r => { if (r.isConfirmed) navigate(`/client/my-jobs/${proposalTaskId}?tab=messages`); });
         return;
       }
 
@@ -188,7 +188,7 @@ export default function Proposals() {
           html: `<p>Rs.${bidAmount.toLocaleString()} paid via Razorpay and held in escrow.</p>`,
         confirmButtonText: 'Open Chat', confirmButtonColor: '#059669',
         showCancelButton: true, cancelButtonText: 'Later',
-      }).then(r => { if (r.isConfirmed) navigate(`/client/messages/task/${proposalTaskId}`); });
+      }).then(r => { if (r.isConfirmed) navigate(`/client/my-jobs/${proposalTaskId}?tab=messages`); });
 
     } catch (e) {
       if (e.message !== 'Payment cancelled') {
@@ -408,7 +408,7 @@ export default function Proposals() {
                       )}
 
                       {p.status === 'ACCEPTED' && task?.status !== 'OPEN' && (
-                        <button onClick={() => navigate(`/client/messages/task/${taskId}`)}
+                        <button onClick={() => navigate(`/client/my-jobs/${taskId}?tab=messages`)}
                           className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm">
                           <MessageSquare className="w-3.5 h-3.5"/> Chat with Developer
                         </button>

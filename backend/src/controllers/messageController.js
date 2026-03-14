@@ -4,6 +4,17 @@ class MessageController {
   async sendMessage(req, res) {
     try {
       const result = await messageService.sendMessage(req.user.userId, req.body);
+      const io = req.app.get('io');
+      if (io && result?.receiverId?._id) {
+        io.to(`user:${result.receiverId._id}`).emit('message_notification', {
+          type: 'MESSAGE_RECEIVED',
+          title: 'New message',
+          message: `${result?.senderId?.name || 'Someone'} sent you a message`,
+          taskId: result.taskId,
+          senderId: result?.senderId?._id,
+          createdAt: result.createdAt,
+        });
+      }
       res.status(201).json({
         success: true,
         data: result
@@ -104,6 +115,17 @@ class MessageController {
         req.params.taskId,
         req.body.message
       );
+      const io = req.app.get('io');
+      if (io && result?.receiverId?._id) {
+        io.to(`user:${result.receiverId._id}`).emit('message_notification', {
+          type: 'SUPPORT_MESSAGE',
+          title: 'New support message',
+          message: `${result?.senderId?.name || 'Someone'} sent a support message`,
+          taskId: result.taskId,
+          senderId: result?.senderId?._id,
+          createdAt: result.createdAt,
+        });
+      }
       res.status(201).json({ success: true, data: result });
     } catch (error) {
       res.status(400).json({ success: false, error: error.message });

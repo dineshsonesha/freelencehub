@@ -12,7 +12,7 @@ class DisputeController {
       const task = await taskService.raiseDispute(req.params.taskId, req.user.userId);
       const io   = req.app.get('io');
       if (io) {
-        io.emit('admin_notification', {
+        io.to('role:ADMIN').emit('admin_notification', {
           type:    'DISPUTE_RAISED',
           taskId:  task._id,
           userId:  req.user.userId,
@@ -43,16 +43,28 @@ class DisputeController {
       const io = req.app.get('io');
       if (io) {
         const { task } = result;
-        io.emit(`user:${task.clientId?._id || task.clientId}`, {
-          event:   'dispute:resolved',
-          taskId:  task._id,
-          message: `Dispute resolved: ${resolutionType}`,
-        });
-        io.emit(`user:${task.developerId?._id || task.developerId}`, {
-          event:   'dispute:resolved',
-          taskId:  task._id,
-          message: `Dispute resolved: ${resolutionType}`,
-        });
+        const clientId = task.clientId?._id || task.clientId;
+        const developerId = task.developerId?._id || task.developerId;
+
+        if (clientId) {
+          io.to(`user:${clientId}`).emit('notification', {
+            type: 'DISPUTE_RESOLVED',
+            title: 'Dispute resolved',
+            message: `Admin resolved dispute: ${resolutionType}`,
+            taskId: task._id,
+            createdAt: new Date().toISOString(),
+          });
+        }
+
+        if (developerId) {
+          io.to(`user:${developerId}`).emit('notification', {
+            type: 'DISPUTE_RESOLVED',
+            title: 'Dispute resolved',
+            message: `Admin resolved dispute: ${resolutionType}`,
+            taskId: task._id,
+            createdAt: new Date().toISOString(),
+          });
+        }
       }
       res.status(200).json({ success: true, data: result });
     } catch (e) {

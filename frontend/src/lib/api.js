@@ -122,8 +122,19 @@ export const marketplaceApi = {
   getProject:         (projectId) => api.get(`/projects/${projectId}`),
   createProject:      (payload) => api.post('/projects', payload),
   updateProject:      (projectId, payload) => api.put(`/projects/${projectId}`, payload),
+  deleteProject:      (projectId) => api.delete(`/projects/${projectId}`),
+  resubmitProject:    (projectId) => api.post(`/projects/${projectId}/resubmit`, {}),
   myProjects:         () => api.get('/projects/my-projects'),
   myPurchases:        () => api.get('/projects/my-purchases'),
+  mySales:            () => api.get('/projects/my-sales'),
+
+  // Razorpay purchase
+  createPurchaseOrder: (projectId) => api.post(`/projects/${projectId}/purchase-order`, {}),
+  confirmPurchase:     (projectId, paymentData) => api.post(`/projects/${projectId}/purchase-confirm`, paymentData),
+
+  // Admin
+  adminGetAll:        () => api.get('/projects/admin/all'),
+  adminSetApproval:   (projectId, status, reason) => api.patch(`/projects/admin/${projectId}/approval`, { status, reason }),
 
   listReviews:        (projectId, params) => {
     const clean = Object.fromEntries(Object.entries(params || {}).filter(([, value]) => value != null && value !== ''));
@@ -142,6 +153,18 @@ export const marketplaceApi = {
   replyComment:       (projectId, commentId, content) => api.post(`/projects/${projectId}/comments/${commentId}/reply`, { content }),
   likeComment:        (commentId) => api.post(`/projects/comments/${commentId}/like`, {}),
   reportComment:      (commentId) => api.post(`/projects/comments/${commentId}/report`, {}),
+};
+
+// ── Notifications ─────────────────────────────────────────────────────────
+export const notificationsApi = {
+  list:        (params) => {
+    const clean = Object.fromEntries(Object.entries(params || {}).filter(([, value]) => value != null && value !== ''));
+    const query = new URLSearchParams(clean).toString();
+    return request('GET', `/notifications${query ? `?${query}` : ''}`);
+  },
+  unreadCount: () => api.get('/notifications/unread-count'),
+  markRead:    (id) => api.patch(`/notifications/${id}/read`, {}),
+  markAllRead: () => api.patch('/notifications/read-all', {}),
 };
 
 // ── Messages ──────────────────────────────────────────────────────────────

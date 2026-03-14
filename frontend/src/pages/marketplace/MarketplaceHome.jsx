@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, Search, Star, TrendingUp, Sparkles, Filter } from 'lucide-react';
+import { Loader2, Search, Star, TrendingUp, Filter } from 'lucide-react';
 import { marketplaceApi } from '../../lib/api';
 
 const formatPrice = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
@@ -21,7 +21,7 @@ function RatingStars({ rating = 0 }) {
 
 function ProjectCard({ project }) {
   return (
-    <div className="group rounded-2xl border border-slate-700/80 bg-slate-800/60 backdrop-blur-sm hover:border-indigo-500/60 hover:shadow-[0_20px_60px_-30px_rgba(99,102,241,0.8)] transition-all duration-300 overflow-hidden">
+    <div className="group rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] hover:border-indigo-500/60 hover:shadow-[0_20px_60px_-30px_rgba(99,102,241,0.45)] transition-all duration-300 overflow-hidden h-[420px] flex flex-col">
       <div className="relative aspect-video overflow-hidden bg-slate-900">
         {project.thumbnailUrl ? (
           <img
@@ -30,24 +30,26 @@ function ProjectCard({ project }) {
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-indigo-600/30 via-blue-600/20 to-slate-900 flex items-center justify-center text-slate-300 text-sm font-semibold">
+          <div className="w-full h-full bg-gradient-to-br from-indigo-600/30 via-blue-600/20 to-slate-900 flex items-center justify-center text-slate-200 text-sm font-semibold">
             Project Preview
           </div>
         )}
-        <span className="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-950/70 border border-slate-700 text-slate-300">
+        <span className="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-950/70 border border-slate-700 text-slate-200">
           {project.category || 'General'}
         </span>
       </div>
 
-      <div className="p-4 space-y-3">
+      <div className="p-4 space-y-3 flex-1 flex flex-col min-h-0">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-slate-100 font-bold text-base leading-tight line-clamp-2">{project.title}</h3>
+          <h3 className="text-slate-900 dark:text-slate-100 font-bold text-base leading-tight line-clamp-2">{project.title}</h3>
           <p className="text-emerald-400 text-sm font-extrabold shrink-0">{formatPrice(project.price)}</p>
         </div>
 
-        <p className="text-sm text-slate-400 line-clamp-2">{project.shortDescription || project.description}</p>
+        <div className="h-12 overflow-y-auto pr-1">
+          <p className="text-sm text-slate-600 dark:text-slate-400">{project.shortDescription || project.description}</p>
+        </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5 h-14 overflow-y-auto pr-1 content-start">
           {(project.techStack || []).slice(0, 4).map((tag) => (
             <span key={tag} className="text-[10px] px-2 py-1 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-semibold">
               {tag}
@@ -55,10 +57,10 @@ function ProjectCard({ project }) {
           ))}
         </div>
 
-        <div className="flex items-center justify-between pt-1">
+        <div className="flex items-center justify-between pt-1 mt-auto">
           <div>
             <RatingStars rating={project.ratingAverage} />
-            <p className="text-[11px] text-slate-500 mt-1">{project.totalSales || 0} sales</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-500 mt-1">{project.totalSales || 0} sales</p>
           </div>
           <Link
             to={`/marketplace/projects/${project._id || project.id}`}
@@ -137,36 +139,28 @@ export default function MarketplaceHome() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl border border-indigo-500/30 bg-gradient-to-r from-indigo-700/40 via-blue-700/30 to-purple-700/30 p-6 sm:p-8 relative overflow-hidden">
-        <div className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-indigo-500/20 blur-3xl" />
-        <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-indigo-200 text-sm font-semibold mb-2 flex items-center gap-2"><Sparkles className="w-4 h-4" /> Premium Marketplace</p>
-            <h1 className="text-3xl sm:text-4xl font-black text-white">Discover Ready-to-Deploy Projects</h1>
-            <p className="text-indigo-100/90 mt-2 text-sm sm:text-base">Browse premium source code packs, SaaS templates, and production-ready apps.</p>
-          </div>
-          <Link to="/marketplace/sell" className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-950/70 border border-slate-700 text-white font-bold hover:bg-slate-900">
-            <TrendingUp className="w-4 h-4" /> Sell Your Project
+      <section className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">Marketplace</h1>
+          <Link to="/marketplace/sell" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm">
+            <TrendingUp className="w-4 h-4" /> Sell Project
           </Link>
         </div>
-      </section>
-
-      <section className="rounded-2xl border border-slate-700 bg-slate-800/60 p-4 sm:p-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
           <div className="lg:col-span-4 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
             <input
               value={filters.search}
               onChange={(event) => setFilters((prev) => ({ ...prev, search: event.target.value }))}
               placeholder="Search projects, stack, features"
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-100 placeholder-slate-500 text-sm"
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-300 dark:border-[#2A3446] text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm"
             />
           </div>
 
           <select
             value={filters.category}
             onChange={(event) => setFilters((prev) => ({ ...prev, category: event.target.value }))}
-            className="lg:col-span-2 px-3 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-sm"
+            className="lg:col-span-2 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-300 dark:border-[#2A3446] text-slate-700 dark:text-slate-200 text-sm"
           >
             <option value="">All Categories</option>
             {categories.map((category) => <option key={category} value={category}>{category}</option>)}
@@ -178,7 +172,7 @@ export default function MarketplaceHome() {
             value={filters.minPrice}
             onChange={(event) => setFilters((prev) => ({ ...prev, minPrice: event.target.value }))}
             placeholder="Min ₹"
-            className="lg:col-span-1 px-3 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-sm"
+            className="lg:col-span-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-300 dark:border-[#2A3446] text-slate-700 dark:text-slate-200 text-sm"
           />
           <input
             type="number"
@@ -186,13 +180,13 @@ export default function MarketplaceHome() {
             value={filters.maxPrice}
             onChange={(event) => setFilters((prev) => ({ ...prev, maxPrice: event.target.value }))}
             placeholder="Max ₹"
-            className="lg:col-span-1 px-3 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-sm"
+            className="lg:col-span-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-300 dark:border-[#2A3446] text-slate-700 dark:text-slate-200 text-sm"
           />
 
           <select
             value={filters.sort}
             onChange={(event) => setFilters((prev) => ({ ...prev, sort: event.target.value }))}
-            className="lg:col-span-3 px-3 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-sm"
+            className="lg:col-span-3 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-300 dark:border-[#2A3446] text-slate-700 dark:text-slate-200 text-sm"
           >
             <option value="newest">Newest</option>
             <option value="top-selling">Top Selling</option>
@@ -211,13 +205,13 @@ export default function MarketplaceHome() {
       </section>
 
       {loading ? (
-        <div className="rounded-2xl border border-slate-700 bg-slate-800/50 p-10 flex items-center justify-center text-slate-300">
+        <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-10 flex items-center justify-center text-slate-600 dark:text-slate-300">
           <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading marketplace...
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-600 bg-slate-800/40 p-10 text-center">
-          <h3 className="text-xl font-bold text-slate-200">No projects found</h3>
-          <p className="text-sm text-slate-400 mt-2">Try changing filters or publish the first project in this category.</p>
+        <div className="rounded-2xl border border-dashed border-slate-300 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-10 text-center">
+          <h3 className="text-xl font-bold text-slate-800 dark:text-slate-200">No projects found</h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">Try changing filters or publish the first project in this category.</p>
         </div>
       ) : (
         <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">

@@ -15,7 +15,8 @@ class ProjectCommunityController {
       const data = await projectCommunityService.addOrUpdateReview(
         req.params.id,
         req.user.userId,
-        req.body
+        req.body,
+        req.app.get('io')
       );
       res.status(200).json({ success: true, data });
     } catch (error) {

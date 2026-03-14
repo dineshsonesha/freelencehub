@@ -16,6 +16,16 @@ const projectPurchaseSchema = new mongoose.Schema({
     required: [true, 'Amount paid is required'],
     min: [0, 'Amount must be non-negative']
   },
+  paymentId: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  paymentOrderId: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   status: {
     type: String,
     enum: {
@@ -33,6 +43,7 @@ const projectPurchaseSchema = new mongoose.Schema({
 projectPurchaseSchema.index({ projectId: 1 });
 projectPurchaseSchema.index({ buyerId: 1 });
 projectPurchaseSchema.index({ purchaseDate: -1 });
+projectPurchaseSchema.index({ paymentId: 1 });
 
 const ProjectPurchase = mongoose.model('ProjectPurchase', projectPurchaseSchema);
 module.exports = ProjectPurchase;

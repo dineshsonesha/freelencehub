@@ -14,7 +14,7 @@ const avatarBg = n => { const p=['bg-violet-500','bg-purple-500','bg-sky-500','b
 const initials  = n => (n||'').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'?';
 const fmt       = d => d ? new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—';
 const fmtTime   = d => d ? new Date(d).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : '';
-function Sk({className=''}) { return <div className={`bg-slate-100 animate-pulse rounded-xl ${className}`}/>; }
+function Sk({className=''}) { return <div className={`bg-slate-100 dark:bg-slate-700/50 animate-pulse rounded-xl ${className}`}/>; }
 
 const SC = {
   OPEN:         { label:'Open',            badge:'bg-sky-50 text-sky-700 border-sky-200',           dot:'bg-sky-400'    },
@@ -48,7 +48,13 @@ export default function JobDetail() {
   const [resolution,  setResolution]  = useState(null);
   const [loading,     setLoading]     = useState(true);
   const [error,       setError]       = useState(null);
-  const [tab,         setTab]         = useState(location.state?.tab || 'Overview');
+  const initialTab = (() => {
+    const queryTab = new URLSearchParams(location.search).get('tab');
+    if (queryTab?.toLowerCase() === 'messages') return 'Messages';
+    if (location.state?.tab) return location.state.tab;
+    return 'Overview';
+  })();
+  const [tab,         setTab]         = useState(initialTab);
 
   // Messages
   const [messages,   setMessages]   = useState([]);
@@ -118,6 +124,11 @@ export default function JobDetail() {
   }, [taskId]);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    const queryTab = new URLSearchParams(location.search).get('tab');
+    if (queryTab?.toLowerCase() === 'messages') setTab('Messages');
+  }, [location.search]);
 
   // ── Messages polling ──────────────────────────────────────────────────────
   const fetchMessages = useCallback(() =>

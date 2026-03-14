@@ -1,6 +1,7 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 import { AuthProvider } from './context/AuthContext';
+import { NotificationProvider } from './context/NotificationContext';
 import { ThemeProvider, useAppTheme } from './context/ThemeContext';
 import { LayoutProvider } from './context/LayoutContext';
 import ProtectedRoute from './utils/ProtectedRoute';
@@ -18,6 +19,11 @@ function ForceLight({ children }) {
     return () => popForceLight();
   }, []);
   return children;
+}
+
+function RedirectLegacyDeveloperMessages() {
+  const { taskId } = useParams();
+  return <Navigate to={`/developer/active-projects/${taskId}?tab=messages`} replace />;
 }
 
 // Auth
@@ -46,8 +52,6 @@ import TaskMonitor       from './pages/client/TaskMonitor';
 import ClientWallet      from './pages/client/Wallet';
 
 // Developer pages
-import DeveloperProfileView from './pages/client/DeveloperProfileView';
-import ClientProfileView   from './pages/developer/ClientProfileView';
 import DeveloperDashboard from './pages/developer/Dashboard';
 import FindJobs           from './pages/developer/FindJobs';
 import JobDetails         from './pages/developer/JobDetails';
@@ -65,8 +69,8 @@ import AdminDashboard   from './pages/admin/Dashboard';
 import ManageUsers      from './pages/admin/ManageUsers';
 import MonitorTasks     from './pages/admin/MonitorTasks';
 import Commissions      from './pages/admin/Commissions';
+import AdminMarketplace from './pages/admin/AdminMarketplace';
 import AdminSettings    from './pages/admin/Settings';
-import AdminStats       from './pages/admin/Stats';
 import AdminStatistics from './pages/admin/Statistics';
 import ClientStats     from './pages/client/Statistics';
 import DisputeSummary   from './pages/admin/DisputeSummary';
@@ -76,9 +80,7 @@ import TaskArbitration  from './pages/admin/TaskArbitration';
 import Landing                 from './pages/Landing';
 
 // Shared
-import TaskMessaging           from './pages/TaskMessaging';
 import NotFound                from './pages/NotFound';
-import PublicDeveloperProfile  from './pages/developer/PublicDeveloperProfile';
 import MarketplaceHome         from './pages/marketplace/MarketplaceHome';
 import MarketplaceDetail       from './pages/marketplace/MarketplaceDetail';
 import SellProject             from './pages/marketplace/SellProject';
@@ -90,6 +92,7 @@ export default function App() {
       <ThemeProvider>
         <LayoutProvider>
           <AuthProvider>
+            <NotificationProvider>
             <Routes>
               {/* ── Public (always light mode) ──────────────── */}
               <Route path="/auth"        element={<ForceLight><AuthPage /></ForceLight>} />
@@ -138,11 +141,9 @@ export default function App() {
                 <Route path="statistics"            element={<ClientStats />} />
                 <Route path="proposals/:taskId"     element={<ClientProposals />} />
                 <Route path="wallet"                element={<ClientWallet />} />
-                <Route path="messages/task/:taskId" element={<TaskMessaging />} />
                 <Route path="profile"               element={<ClientProfile />} />
                 <Route path="settings"              element={<ClientSettings />} />
                 <Route path="tasks/:taskId/monitor"  element={<TaskMonitor />} />
-                <Route path="developer/:developerId" element={<DeveloperProfileView />} />
               </Route>
 
               {/* ── Developer ──────────────────────────────────── */}
@@ -164,14 +165,13 @@ export default function App() {
                 <Route path="active-projects"                   element={<ActiveProjects />} />
                 <Route path="active-projects/:taskId"         element={<ProjectDetail />} />
                 <Route path="active-projects/:taskId/report"  element={<ProjectReport />} />
+                <Route path="messages/task/:taskId"           element={<RedirectLegacyDeveloperMessages />} />
                 <Route path="wallet"                  element={<DeveloperWallet />} />
-                <Route path="messages/task/:taskId"   element={<TaskMessaging />} />
                 <Route path="profile"                 element={<DeveloperProfile />} />
                 <Route path="settings"                element={<DevSettings />} />
                 <Route path="statistics"              element={<DevStats />} />
                 <Route path="status"                  element={<DevStats />} />
                 <Route path="stats"                   element={<DevStats />} />
-                <Route path="client-profile/:clientId" element={<ClientProfileView />} />
               </Route>
 
               {/* ── Admin ──────────────────────────────────────── */}
@@ -194,12 +194,9 @@ export default function App() {
                 <Route path="statistics"            element={<AdminStatistics />} />
                 <Route path="stats"                 element={<AdminStatistics />} />
                 <Route path="settings"              element={<AdminSettings />} />
-                <Route path="messages/task/:taskId" element={<TaskMessaging />} />
                 <Route path="tasks/:taskId/arbitration" element={<TaskArbitration />} />
+                              <Route path="marketplace"              element={<AdminMarketplace />} />
               </Route>
-
-              {/* ── Public developer profile ────────────────────── */}
-              <Route path="/developer/:id" element={<PublicDeveloperProfile />} />
 
               {/* ── Marketplace (client + developer) ─────────────── */}
               <Route
@@ -220,6 +217,7 @@ export default function App() {
               {/* 404 */}
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </NotificationProvider>
           </AuthProvider>
         </LayoutProvider>
       </ThemeProvider>

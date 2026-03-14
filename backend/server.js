@@ -21,6 +21,7 @@ const disputeRoutes    = require('./src/routes/disputeRoutes');
 const monitoringRoutes = require('./src/routes/monitoringRoutes');
 const projectRoutes    = require('./src/routes/projectRoutes');
 const adminRoutes      = require('./src/routes/adminRoutes');
+const notificationRoutes = require('./src/routes/notificationRoutes');
 
 // Initialize Express app
 const app    = express();
@@ -59,6 +60,10 @@ io.use((socket, next) => {
 // Socket.io connection handling
 io.on('connection', (socket) => {
   console.log(`[Socket] User connected: ${socket.userId}`);
+
+  socket.join(`user:${socket.userId}`);
+  socket.join(`role:${socket.role}`);
+  socket.emit('socket_ready', { userId: socket.userId, role: socket.role });
 
   // Join a task-specific room for targeted messaging
   socket.on('join_task_room', (taskId) => {
@@ -145,6 +150,7 @@ app.use('/api/disputes',   disputeRoutes);
 app.use('/api/monitoring', monitoringRoutes);
 app.use('/api/projects',  projectRoutes);
 app.use('/api/admin',     adminRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // ── 404 handler ────────────────────────────────────────────────────────────
 app.use((req, res) => {

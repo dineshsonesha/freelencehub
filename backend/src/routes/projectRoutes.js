@@ -12,6 +12,7 @@ router.post('/', projectController.createProject);
 router.get('/', projectController.getAllProjects);
 router.get('/my-projects', projectController.getMyProjects);
 router.get('/my-purchases', projectController.getMyPurchases);
+router.get('/my-sales', projectController.getSalesByDeveloper);
 
 // Reviews
 router.get('/:id/reviews', projectCommunityController.listReviews);
@@ -29,7 +30,10 @@ router.get('/admin/all', roleCheck('ADMIN'), projectController.adminGetAllProjec
 router.patch('/admin/:id/approval', roleCheck('ADMIN'), projectController.adminSetProjectApproval);
 router.get('/:id', projectController.getProjectById);
 router.get('/:id/purchases', projectController.getProjectPurchases);
+router.post('/:id/purchase-order', projectController.createPurchaseOrder);
+router.post('/:id/purchase-confirm', projectController.confirmPurchase);
 router.put('/:id', projectController.updateProject);
+router.post('/:id/resubmit', projectController.resubmitProject);
 router.put('/:id/toggle-status', projectController.toggleProjectStatus);
 router.delete('/:id', projectController.deleteProject);
 

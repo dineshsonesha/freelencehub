@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { tasksApi, messagesApi, monitoringApi, disputesApi } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -115,10 +115,14 @@ function ConfirmModal({ open, title, description, confirmLabel, confirmClass, on
 export default function ProjectDetail() {
   const { taskId } = useParams();
   const navigate   = useNavigate();
+  const location   = useLocation();
   const { user }   = useAuth();
 
   // ── UI state ─────────────────────────────────────────────────────────────
-  const [tab, setTab]             = useState('overview');
+  const [tab, setTab]             = useState(() => {
+    const queryTab = new URLSearchParams(location.search).get('tab');
+    return queryTab?.toLowerCase() === 'messages' ? 'messages' : 'overview';
+  });
 
   // ── Data state ────────────────────────────────────────────────────────────
   const [task, setTask]               = useState(null);
@@ -176,6 +180,11 @@ export default function ProjectDetail() {
   }, [taskId]);
 
   useEffect(() => { loadData(); }, [loadData]);
+
+  useEffect(() => {
+    const queryTab = new URLSearchParams(location.search).get('tab');
+    if (queryTab?.toLowerCase() === 'messages') setTab('messages');
+  }, [location.search]);
 
   // ── Messages polling ──────────────────────────────────────────────────────
   const fetchMessages = useCallback(() =>

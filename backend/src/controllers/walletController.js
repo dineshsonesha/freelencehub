@@ -38,7 +38,7 @@ class WalletController {
           amount:  result.escrowAmount,
           message: 'Client has funded the project. Work can now begin!',
         });
-        io.emit('admin_notification', {
+        io.to('role:ADMIN').emit('admin_notification', {
           type:    'ESCROW_HELD',
           taskId,
           amount:  result.escrowAmount,

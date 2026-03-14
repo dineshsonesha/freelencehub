@@ -3,6 +3,7 @@ const Project = require('../models/Project');
 const ProjectPurchase = require('../models/ProjectPurchase');
 const ProjectReview = require('../models/ProjectReview');
 const ProjectComment = require('../models/ProjectComment');
+const notificationService = require('./notificationService');
 
 class ProjectCommunityService {
   async _assertProjectExists(projectId) {
@@ -67,7 +68,7 @@ class ProjectCommunityService {
     };
   }
 
-  async addOrUpdateReview(projectId, buyerId, payload) {
+  async addOrUpdateReview(projectId, buyerId, payload, io = null) {
     const project = await this._assertProjectExists(projectId);
 
     const rating = Number(payload.rating);
@@ -100,6 +101,17 @@ class ProjectCommunityService {
     ).populate('buyerId', 'name profilePicture role');
 
     await this._recomputeReviewStats(project._id);
+
+    await notificationService.createAndEmit(io, {
+      userId: project.ownerId,
+      type: 'NEW_REVIEW',
+      title: 'New project review',
+      message: `${review?.buyerId?.name || 'A buyer'} left a ${review.rating}-star review on "${project.title}".`,
+      entityType: 'PROJECT',
+      entityId: project._id,
+      meta: { rating: review.rating, buyerId },
+    });
+
     return review;
   }
 

@@ -39,7 +39,7 @@ class ProjectController {
 
   async getProjectById(req, res) {
     try {
-      const project = await projectService.getProjectById(req.params.id);
+      const project = await projectService.getProjectById(req.params.id, req.user);
       res.status(200).json({
         success: true,
         data: project
@@ -99,7 +99,7 @@ class ProjectController {
 
   async deleteProject(req, res) {
     try {
-      const result = await projectService.deleteProject(req.params.id, req.user.userId);
+      const result = await projectService.deleteProject(req.params.id, req.user.userId, req.user.role);
       res.status(200).json({
         success: true,
         data: result
@@ -112,9 +112,18 @@ class ProjectController {
     }
   }
 
+  async resubmitProject(req, res) {
+    try {
+      const project = await projectService.resubmitProject(req.params.id, req.user.userId);
+      res.status(200).json({ success: true, data: project });
+    } catch (error) {
+      res.status(400).json({ success: false, error: error.message });
+    }
+  }
+
   async getProjectPurchases(req, res) {
     try {
-      const purchases = await projectService.getPurchasesByProject(req.params.id);
+      const purchases = await projectService.getPurchasesByProject(req.params.id, req.user);
       res.status(200).json({
         success: true,
         data: purchases
@@ -155,9 +164,39 @@ class ProjectController {
     try {
       const { status, reason } = req.body;
       const project = await projectService.adminSetProjectApproval(
-        req.params.id, status, req.user.userId, reason
+        req.params.id, status, req.user.userId, reason, req.app.get('io')
       );
       res.status(200).json({ success: true, data: project });
+    } catch (error) {
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+  }
+
+  async getSalesByDeveloper(req, res) {
+    try {
+      const sales = await projectService.getSalesByDeveloper(req.user.userId);
+      res.status(200).json({ success: true, data: sales });
+    } catch (error) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async createPurchaseOrder(req, res) {
+    try {
+      const data = await projectService.createPurchaseOrder(req.user.userId, req.params.id);
+      res.status(200).json({ success: true, data });
+    } catch (error) {
+      res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+  }
+
+  async confirmPurchase(req, res) {
+    try {
+      const purchase = await projectService.confirmPurchase(req.user.userId, {
+        projectId: req.params.id,
+        ...req.body,
+      }, req.app.get('io'));
+      res.status(200).json({ success: true, data: purchase });
     } catch (error) {
       res.status(error.statusCode || 400).json({ success: false, error: error.message });
     }

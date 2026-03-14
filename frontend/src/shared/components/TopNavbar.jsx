@@ -11,6 +11,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { SIDEBAR_WIDTH, SIDEBAR_COLLAPSED_WIDTH } from '../../config/theme.config';
 import { useAppTheme } from '../../context/ThemeContext';
+import { useNotifications } from '../../context/NotificationContext';
 
 const TopNavbar = ({ onMobileToggle, collapsed, user, role, title }) => {
   const theme = useTheme();
@@ -18,6 +19,7 @@ const TopNavbar = ({ onMobileToggle, collapsed, user, role, title }) => {
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState(null);
   const [notifAnchor, setNotifAnchor] = useState(null);
+  const { unreadCount, items, markAllRead, connected } = useNotifications();
 
   const roleColors = { client: '#6366f1', developer: '#10b981', admin: '#f59e0b' };
   const accent = roleColors[role] || '#6366f1';
@@ -25,12 +27,17 @@ const TopNavbar = ({ onMobileToggle, collapsed, user, role, title }) => {
   const settingsPath = `/${role}/settings`;
   const profilePath  = `/${role}/profile`;
 
-  const notifications = [
-    { id: 1, text: 'New proposal on your job',       time: '5m ago',  read: false },
-    { id: 2, text: 'Message from Carlos Rivera',      time: '1h ago',  read: false },
-    { id: 3, text: 'Payment of ₹800 received',        time: '3h ago',  read: true  },
-  ];
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const notifications = items;
+
+  const formatTime = (value) => {
+    if (!value) return 'just now';
+    const deltaMs = Date.now() - new Date(value).getTime();
+    const mins = Math.max(1, Math.floor(deltaMs / 60000));
+    if (mins < 60) return `${mins}m ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    return `${Math.floor(hours / 24)}d ago`;
+  };
 
   return (
     <AppBar
@@ -74,7 +81,10 @@ const TopNavbar = ({ onMobileToggle, collapsed, user, role, title }) => {
             <IconButton
               size="small"
               sx={{ color: 'text.secondary' }}
-              onClick={(e) => setNotifAnchor(e.currentTarget)}
+              onClick={(e) => {
+                setNotifAnchor(e.currentTarget);
+                markAllRead();
+              }}
             >
               <Badge badgeContent={unreadCount} color="error">
                 <NotificationsOutlined fontSize="small" />
@@ -89,15 +99,49 @@ const TopNavbar = ({ onMobileToggle, collapsed, user, role, title }) => {
             disableScrollLock
             PaperProps={{ sx: { width: 320, mt: 1.5 } }}
           >
-            <Box sx={{ px: 2, py: 1.5 }}>
+            <Box
+              sx={{
+                px: 2,
+                py: 1.5,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 1,
+              }}
+            >
               <Typography variant="subtitle2" fontWeight={700}>Notifications</Typography>
+              <Typography variant="caption" color={connected ? 'success.main' : 'text.secondary'}>
+                {connected ? 'Live' : 'Reconnecting...'}
+              </Typography>
             </Box>
             <Divider />
-            {notifications.map((n) => (
-              <MenuItem key={n.id} sx={{ py: 1.5, alignItems: 'flex-start', opacity: n.read ? 0.6 : 1 }}>
-                <Box>
-                  <Typography variant="body2">{n.text}</Typography>
-                  <Typography variant="caption" color="text.secondary">{n.time}</Typography>
+            {notifications.length === 0 ? (
+              <MenuItem disabled>
+                <Typography variant="body2" color="text.secondary">No notifications yet</Typography>
+              </MenuItem>
+            ) : notifications.slice(0, 10).map((n) => (
+              <MenuItem key={n.id || n._id} sx={{ py: 1.5, alignItems: 'flex-start', opacity: n.read || n.isRead ? 0.7 : 1 }}>
+                <Box sx={{ width: '100%' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1 }}>
+                    <Typography
+                      variant="body2"
+                      fontWeight={n.read || n.isRead ? 500 : 700}
+                      sx={{ pr: 1, flex: 1, minWidth: 0 }}
+                    >
+                      {n.title}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        whiteSpace: 'nowrap',
+                        mt: 0.25,
+                        color: theme.palette.mode === 'dark' ? 'grey.400' : 'text.disabled',
+                      }}
+                    >
+                      {formatTime(n.createdAt)}
+                    </Typography>
+                  </Box>
+                  <Typography variant="caption" color="text.secondary">{n.message}</Typography>
                 </Box>
               </MenuItem>
             ))}

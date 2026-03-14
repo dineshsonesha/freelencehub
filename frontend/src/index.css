@@ -336,6 +336,20 @@ input:-webkit-autofill:active {
 .animate-spin       { animation: spin 0.9s linear infinite; }
 .animate-pulse      { animation: pulse 2s cubic-bezier(0.4,0,0.6,1) infinite; }
 
+/* ── Skeleton color normalization across themes ─────────────────────────── */
+.dark .animate-pulse.bg-slate-50,
+.dark .animate-pulse.bg-slate-100,
+.dark .animate-pulse.bg-slate-200,
+.dark .animate-pulse.bg-white {
+  background-color: rgba(71, 85, 105, 0.45);
+}
+
+:not(.dark) .animate-pulse.bg-slate-700,
+:not(.dark) .animate-pulse.bg-slate-800,
+:not(.dark) .animate-pulse.bg-slate-900 {
+  background-color: rgb(226, 232, 240);
+}
+
 .focus-custom:focus { outline: 2px solid rgb(99 102 241); outline-offset: 2px; }
 
 .gradient-text {
