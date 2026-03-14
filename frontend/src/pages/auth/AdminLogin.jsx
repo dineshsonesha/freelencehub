@@ -5,6 +5,8 @@ import { authApi } from '../../lib/api';
 import { Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react';
 import swal from '../../utils/swal';
 
+const getPreferredThemeMode = () => localStorage.getItem('theme') || 'dark';
+
 export default function AdminLogin() {
   const [form, setForm]       = useState({ email: '', password: '' });
   const [showPass, setShowPass] = useState(false);
@@ -21,7 +23,7 @@ export default function AdminLogin() {
       if (res.data.user.role !== 'ADMIN') throw new Error('Access denied. Admin only.');
       login(res.data.user, res.data.token);
       
-      swal.successToast('Admin Access Granted');
+      swal.successToast('Admin Access Granted', '', { themeMode: getPreferredThemeMode() });
 
       navigate('/dashboard/admin', { replace: true });
     } catch (err) { 
@@ -40,16 +42,18 @@ export default function AdminLogin() {
           <p className="text-slate-400 text-sm mt-1">Restricted access — authorized personnel only</p>
         </div>
         <div className="bg-slate-800/60 backdrop-blur-sm border border-slate-700 rounded-2xl p-8">
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-5" autoComplete="off">
+            <input type="text" name="prevent_autofill_username" autoComplete="off" className="hidden" tabIndex={-1} />
+            <input type="password" name="prevent_autofill_password" autoComplete="new-password" className="hidden" tabIndex={-1} />
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-1.5">Admin Email</label>
-              <input type="email" value={form.email} onChange={set('email')} placeholder="admin@freelancehub.com" required
+              <input type="email" name="admin_email" autoComplete="off" value={form.email} onChange={set('email')} placeholder="admin@freelancehub.com" required
                 className="w-full px-3 py-2.5 bg-slate-700/50 border border-slate-600 text-white placeholder-slate-400 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"/>
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
               <div className="relative">
-                <input type={showPass ? 'text' : 'password'} value={form.password} onChange={set('password')} placeholder="Admin password" required
+                <input type={showPass ? 'text' : 'password'} name="admin_password" autoComplete="new-password" value={form.password} onChange={set('password')} placeholder="Admin password" required
                   className="w-full px-3 py-2.5 pr-10 bg-slate-700/50 border border-slate-600 text-white placeholder-slate-400 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"/>
                 <button type="button" onClick={() => setShowPass(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
                   {showPass ? <EyeOff className="w-4 h-4"/> : <Eye className="w-4 h-4"/>}

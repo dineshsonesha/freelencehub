@@ -18,6 +18,8 @@ import { ChevronLeft, ChevronRight, LogoutOutlined } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { SIDEBAR_WIDTH, SIDEBAR_COLLAPSED_WIDTH } from '../../config/theme.config';
 
+const getUserAvatar = (user) => user?.profilePicture || user?.avatar || '';
+
 const AppSidebar = ({ navItems, role, collapsed, onToggle, mobileOpen, onClose, user }) => {
   const theme = useTheme();
   const navigate = useNavigate();
@@ -169,7 +171,7 @@ const AppSidebar = ({ navItems, role, collapsed, onToggle, mobileOpen, onClose, 
       {/* User footer */}
       {!isCollapsed && user && (
         <Box sx={{ px: 2, py: 1.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Avatar src={user.avatar} sx={{ width: 36, height: 36, flexShrink: 0 }} />
+          <Avatar src={getUserAvatar(user)} sx={{ width: 36, height: 36, flexShrink: 0 }} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography variant="body2" fontWeight={700} noWrap>
               {user.name}
@@ -192,7 +194,7 @@ const AppSidebar = ({ navItems, role, collapsed, onToggle, mobileOpen, onClose, 
       {isCollapsed && user && (
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 1.25, gap: 0.75 }}>
           <Tooltip title={user.name} placement="right">
-            <Avatar src={user.avatar} sx={{ width: 34, height: 34 }} />
+            <Avatar src={getUserAvatar(user)} sx={{ width: 34, height: 34 }} />
           </Tooltip>
           <Tooltip title="Sign Out" placement="right">
             <IconButton

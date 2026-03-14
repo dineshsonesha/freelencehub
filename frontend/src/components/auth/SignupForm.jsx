@@ -10,6 +10,8 @@ import { useAuth } from "@/context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import swal from '@/utils/swal';
 
+const getPreferredThemeMode = () => localStorage.getItem('theme') || 'dark';
+
 const resolveDashboardPath = (role) => {
   const normalizedRole = (role || '').toString().toUpperCase();
   if (normalizedRole === 'CLIENT') return '/dashboard/client';
@@ -75,7 +77,7 @@ const SignupForm = () => {
       const { user, token } = res.data;
       login(user, token);
       
-      swal.successToast('Account created successfully!');
+      swal.successToast('Account created successfully!', '', { themeMode: getPreferredThemeMode() });
 
       if (user.role !== 'ADMIN' && res.data.isProfileComplete === false) {
         navigate('/complete-profile', { replace: true });
@@ -101,7 +103,7 @@ const SignupForm = () => {
       const { user, token } = res.data;
       login(user, token);
 
-      swal.successToast('Signed up successfully with Google');
+      swal.successToast('Signed up successfully with Google', '', { themeMode: getPreferredThemeMode() });
 
       if (user.role !== 'ADMIN' && res.data.isProfileComplete === false) {
         navigate('/complete-profile', { replace: true });
@@ -116,7 +118,9 @@ const SignupForm = () => {
 
   return (
     <div className="grid gap-6">
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
+        <input type="text" name="prevent_autofill_username" autoComplete="off" className="hidden" tabIndex={-1} />
+        <input type="password" name="prevent_autofill_password" autoComplete="new-password" className="hidden" tabIndex={-1} />
         
         {/* Account Type Selector - Pro Cards */}
         <div className="space-y-3">
@@ -193,8 +197,10 @@ const SignupForm = () => {
             <Label htmlFor="signup-email">Work Email</Label>
             <Input 
               id="signup-email" 
+              name="signup_email"
               type="email" 
               placeholder="name@company.com" 
+              autoComplete="off"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="h-11 border-slate-200 focus-visible:ring-indigo-500" 
@@ -207,8 +213,10 @@ const SignupForm = () => {
             <div className="relative">
               <Input 
                 id="signup-password" 
+                name="signup_password"
                 type={showPassword ? "text" : "password"} 
                 placeholder="Create a strong password"
+                autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="h-11 border-slate-200 pr-10 focus-visible:ring-indigo-500"

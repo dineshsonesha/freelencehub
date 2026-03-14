@@ -13,6 +13,8 @@ import { SIDEBAR_WIDTH, SIDEBAR_COLLAPSED_WIDTH } from '../../config/theme.confi
 import { useAppTheme } from '../../context/ThemeContext';
 import { useNotifications } from '../../context/NotificationContext';
 
+const getUserAvatar = (user) => user?.profilePicture || user?.avatar || '';
+
 const TopNavbar = ({ onMobileToggle, collapsed, user, role, title }) => {
   const theme = useTheme();
   const { mode, toggleTheme } = useAppTheme();
@@ -151,7 +153,7 @@ const TopNavbar = ({ onMobileToggle, collapsed, user, role, title }) => {
           <Tooltip title="Account">
             <IconButton size="small" onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ ml: 0.5 }}>
               <Avatar
-                src={user?.avatar}
+                src={getUserAvatar(user)}
                 sx={{ width: 34, height: 34, border: `2px solid ${accent}` }}
               />
             </IconButton>

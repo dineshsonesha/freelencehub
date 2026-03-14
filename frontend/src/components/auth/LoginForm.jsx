@@ -11,6 +11,8 @@ import { useAuth } from "@/context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import swal from '@/utils/swal';
 
+const getPreferredThemeMode = () => localStorage.getItem('theme') || 'dark';
+
 const resolveDashboardPath = (role) => {
   const normalizedRole = (role || '').toString().toUpperCase();
   if (normalizedRole === 'CLIENT') return '/dashboard/client';
@@ -36,7 +38,7 @@ const LoginForm = () => {
       const { user, token } = res.data;
       login(user, token);
       
-      swal.successToast('Welcome back!');
+      swal.successToast('Welcome back!', '', { themeMode: getPreferredThemeMode() });
 
       if (user.role !== 'ADMIN' && res.data.isProfileComplete === false) {
         navigate('/complete-profile', { replace: true });
@@ -62,7 +64,7 @@ const LoginForm = () => {
       const { user, token } = res.data;
       login(user, token);
 
-      swal.successToast('Signed in with Google');
+      swal.successToast('Signed in with Google', '', { themeMode: getPreferredThemeMode() });
 
       if (user.role !== 'ADMIN' && res.data.isProfileComplete === false) {
         navigate('/complete-profile', { replace: true });
@@ -77,15 +79,18 @@ const LoginForm = () => {
 
   return (
     <div className="grid gap-6">
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
+        <input type="text" name="prevent_autofill_username" autoComplete="off" className="hidden" tabIndex={-1} />
+        <input type="password" name="prevent_autofill_password" autoComplete="new-password" className="hidden" tabIndex={-1} />
         <div className="space-y-2">
             <Label htmlFor="email" className="text-slate-600">Work Email</Label>
             <Input
               id="email"
+              name="login_email"
               placeholder="name@company.com"
               type="email"
               autoCapitalize="none"
-              autoComplete="email"
+              autoComplete="off"
               autoCorrect="off"
               disabled={isLoading}
               value={email}
@@ -105,10 +110,12 @@ const LoginForm = () => {
             <div className="relative">
               <Input
                 id="password"
+                name="login_password"
                 placeholder="••••••••"
                 type={showPassword ? "text" : "password"}
                 autoCapitalize="none"
                 autoCorrect="off"
+                autoComplete="new-password"
                 disabled={isLoading}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

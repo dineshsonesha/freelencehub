@@ -1,6 +1,18 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authApi } from '../lib/api';
 
+const normalizeUserAvatar = (rawUser) => {
+  if (!rawUser) return rawUser;
+
+  const profileImage = rawUser.profilePicture || rawUser.avatar || '';
+
+  return {
+    ...rawUser,
+    profilePicture: profileImage,
+    avatar: profileImage,
+  };
+};
+
 // Preserve the same context object across HMR reloads so that
 // useContext() in already-loaded modules still resolves correctly.
 const AuthContext =
@@ -21,11 +33,12 @@ export const AuthProvider = ({ children }) => {
 
   const normalizeUserRole = useCallback((rawUser) => {
     if (!rawUser) return rawUser;
-    const role = (rawUser.role || '').toString().toUpperCase();
+    const normalizedAvatarUser = normalizeUserAvatar(rawUser);
+    const role = (normalizedAvatarUser.role || '').toString().toUpperCase();
     if (role === 'FREELANCER') {
-      return { ...rawUser, role: 'DEVELOPER' };
+      return { ...normalizedAvatarUser, role: 'DEVELOPER' };
     }
-    return rawUser;
+    return normalizedAvatarUser;
   }, []);
 
   const logout = useCallback(() => {
@@ -83,7 +96,7 @@ export const AuthProvider = ({ children }) => {
   // Patch specific fields on the in-memory user (e.g. after profile picture update)
   const updateUser = (partialUser) => {
     setUser(prev => {
-      const updated = { ...prev, ...partialUser };
+      const updated = normalizeUserAvatar({ ...prev, ...partialUser });
       sessionStorage.setItem('user', JSON.stringify(updated));
       return updated;
     });

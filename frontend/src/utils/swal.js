@@ -4,10 +4,14 @@
  */
 import Swal from 'sweetalert2';
 
-const isDark = () => document.documentElement.classList.contains('dark');
+const resolveIsDark = (themeMode) => {
+  if (themeMode === 'dark') return true;
+  if (themeMode === 'light') return false;
+  return document.documentElement.classList.contains('dark');
+};
 
-const baseConfig = () =>
-  isDark()
+const baseConfig = (themeMode) =>
+  resolveIsDark(themeMode)
     ? {
         background: '#1e293b',
         color: '#f1f5f9',
@@ -24,8 +28,8 @@ const baseConfig = () =>
         cancelButtonColor:  '#94a3b8',
       };
 
-const toastBase = () =>
-  isDark()
+const toastBase = (themeMode) =>
+  resolveIsDark(themeMode)
     ? {
         toast:              true,
         position:           'top-end',
@@ -50,27 +54,32 @@ const toastBase = () =>
         },
       };
 
+const withThemeConfig = (factory, opts = {}) => {
+  const { themeMode, ...swalOptions } = opts;
+  return { ...factory(themeMode), ...swalOptions };
+};
+
 /** Standard modal – success / error / warning / info */
-const show = (opts) => Swal.fire({ ...baseConfig(), ...opts });
+const show = (opts) => Swal.fire(withThemeConfig(baseConfig, opts));
 
 /** Toast notification (top-right, auto-dismiss) */
-const toast = (opts) => Swal.fire({ ...toastBase(), ...opts });
+const toast = (opts) => Swal.fire(withThemeConfig(toastBase, opts));
 
 /** Confirm dialog with cancel button */
 const confirm = (opts) =>
-  Swal.fire({ ...baseConfig(), showCancelButton: true, ...opts });
+  Swal.fire({ ...withThemeConfig(baseConfig, opts), showCancelButton: true });
 
 /** Quick success toast */
-const successToast = (title, text) =>
-  toast({ icon: 'success', title, text });
+const successToast = (title, text, extraOpts = {}) =>
+  toast({ icon: 'success', title, text, ...extraOpts });
 
 /** Quick error toast */
-const errorToast = (title, text) =>
-  toast({ icon: 'error', title, text });
+const errorToast = (title, text, extraOpts = {}) =>
+  toast({ icon: 'error', title, text, ...extraOpts });
 
 /** Quick info toast */
-const infoToast = (title, text) =>
-  toast({ icon: 'info', title, text });
+const infoToast = (title, text, extraOpts = {}) =>
+  toast({ icon: 'info', title, text, ...extraOpts });
 
 /** Full success modal */
 const success = (title, text, extraOpts = {}) =>
@@ -88,7 +97,7 @@ const warnConfirm = (title, html, confirmText = 'Confirm') =>
     html,
     confirmButtonText:  confirmText,
     confirmButtonColor: '#ef4444',
-    cancelButtonColor:  isDark() ? '#475569' : '#94a3b8',
+    cancelButtonColor:  resolveIsDark() ? '#475569' : '#94a3b8',
   });
 
 export default { show, toast, confirm, successToast, errorToast, infoToast, success, error, warnConfirm };
