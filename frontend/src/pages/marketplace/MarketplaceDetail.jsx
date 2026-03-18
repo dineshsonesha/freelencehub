@@ -204,7 +204,7 @@ function ProjectCard({ project, purchased, isOwner, buying, onBuyNow, commission
             {project?.description || project?.shortDescription}
           </p>
 
-          <div className="mt-4">
+          <div className="mt-4 lg:mt-auto">
             <div className="flex flex-wrap items-center gap-4">
               <span className="px-4 py-1.5 rounded-full border border-white/10 bg-[#0e1a35] text-slate-200 text-sm font-semibold">{capitalizeFirst(project?.category || 'General')}</span>
               <span className="px-4 py-1.5 rounded-full border border-white/10 bg-[#0e1a35] inline-flex items-center gap-2.5">
