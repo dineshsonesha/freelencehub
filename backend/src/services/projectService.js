@@ -1,4 +1,6 @@
 const crypto = require('crypto');
+const fs = require('fs/promises');
+const path = require('path');
 const Razorpay = require('razorpay');
 const Project = require('../models/Project');
 const ProjectPurchase = require('../models/ProjectPurchase');
@@ -30,6 +32,85 @@ async function creditWallet(userId, amount, description) {
 }
 
 class ProjectService {
+  async _persistDataUrl(rawValue, targetFolder, allowedMimePrefixes = [], fallbackExt = 'bin') {
+    if (typeof rawValue !== 'string') return rawValue;
+    const value = rawValue.trim();
+    if (!value) return '';
+
+    const dataMatch = value.match(/^data:([^;]+);base64,(.+)$/);
+    if (!dataMatch) return value;
+
+    const mimeType = String(dataMatch[1] || '').toLowerCase();
+    const base64Body = dataMatch[2] || '';
+
+    if (allowedMimePrefixes.length > 0) {
+      const allowed = allowedMimePrefixes.some((prefix) => mimeType.startsWith(prefix));
+      if (!allowed) {
+        throw new Error(`Unsupported file type: ${mimeType}`);
+      }
+    }
+
+    const extMap = {
+      'image/jpeg': 'jpg',
+      'image/jpg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+      'image/gif': 'gif',
+      'image/svg+xml': 'svg',
+      'video/mp4': 'mp4',
+      'video/webm': 'webm',
+      'video/quicktime': 'mov',
+      'application/zip': 'zip',
+      'application/x-zip-compressed': 'zip',
+      'application/octet-stream': 'bin',
+    };
+
+    const extension = extMap[mimeType] || fallbackExt;
+    const fileName = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}.${extension}`;
+    const relativeDir = path.join('uploads', 'marketplace', targetFolder);
+    const absoluteDir = path.join(__dirname, '..', '..', relativeDir);
+    const absolutePath = path.join(absoluteDir, fileName);
+
+    await fs.mkdir(absoluteDir, { recursive: true });
+    await fs.writeFile(absolutePath, Buffer.from(base64Body, 'base64'));
+
+    return `/${relativeDir.replace(/\\/g, '/')}/${fileName}`;
+  }
+
+  async _prepareMediaFields(data = {}) {
+    const prepared = { ...data };
+
+    if (
+      Object.prototype.hasOwnProperty.call(prepared, 'thumnailUrl') &&
+      !Object.prototype.hasOwnProperty.call(prepared, 'thumbnailUrl')
+    ) {
+      prepared.thumbnailUrl = prepared.thumnailUrl;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(prepared, 'thumnailUrl')) {
+      delete prepared.thumnailUrl;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(prepared, 'thumbnailUrl')) {
+      prepared.thumbnailUrl = await this._persistDataUrl(prepared.thumbnailUrl, 'thumbnails', ['image/'], 'jpg');
+    }
+
+    if (Object.prototype.hasOwnProperty.call(prepared, 'demoVideoUrl')) {
+      prepared.demoVideoUrl = await this._persistDataUrl(prepared.demoVideoUrl, 'videos', ['video/'], 'mp4');
+    }
+
+    if (Object.prototype.hasOwnProperty.call(prepared, 'filesBundleUrl')) {
+      prepared.filesBundleUrl = await this._persistDataUrl(
+        prepared.filesBundleUrl,
+        'bundles',
+        ['application/zip', 'application/x-zip-compressed', 'application/octet-stream'],
+        'zip'
+      );
+    }
+
+    return prepared;
+  }
+
   async _hasPurchased(projectId, userId) {
     if (!projectId || !userId) return false;
     const purchase = await ProjectPurchase.findOne({ projectId, buyerId: userId, status: 'COMPLETED' }).select('_id');
@@ -38,6 +119,7 @@ class ProjectService {
 
   _sanitizeProject(project, { canViewPrivateDelivery }) {
     const plain = project.toObject ? project.toObject() : { ...project };
+    plain.thumnailUrl = plain.thumbnailUrl || '';
     if (!canViewPrivateDelivery) {
       plain.repoUrl = '';
       plain.filesBundleUrl = '';
@@ -51,10 +133,12 @@ class ProjectService {
       throw new Error('Only developers can create marketplace projects');
     }
 
+    const prepared = await this._prepareMediaFields(projectData);
+
     const project = await Project.create({
       ownerId,
-      ...projectData,
-      techStack: validateTags(projectData.techStack || [], 'tech stack'),
+      ...prepared,
+      techStack: validateTags(prepared.techStack || [], 'tech stack'),
       status: 'PENDING_APPROVAL'
     });
 
@@ -174,14 +258,16 @@ class ProjectService {
       throw new Error('Only the project owner can update it');
     }
 
+    const preparedUpdateData = await this._prepareMediaFields(updateData);
+
     const blocked = new Set(['ownerId', 'status', 'moderation', 'totalSales', 'totalRevenue', 'ratingAverage', 'ratingCount', 'reviewCount']);
-    Object.keys(updateData).forEach(key => {
+    Object.keys(preparedUpdateData).forEach(key => {
       if (blocked.has(key)) return;
-      if (updateData[key] !== undefined) {
+      if (preparedUpdateData[key] !== undefined) {
         if (key === 'techStack') {
-          project[key] = validateTags(updateData[key], 'tech stack');
+          project[key] = validateTags(preparedUpdateData[key], 'tech stack');
         } else {
-          project[key] = updateData[key];
+          project[key] = preparedUpdateData[key];
         }
       }
     });

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, Search, Star, TrendingUp, Filter } from 'lucide-react';
+import { Loader2, RotateCcw, Search, Star } from 'lucide-react';
 import { marketplaceApi } from '../../lib/api';
+import { buildMediaCandidates } from '../../utils/mediaUrl';
 
 const formatPrice = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
 
@@ -11,7 +12,7 @@ function RatingStars({ rating = 0 }) {
       {[1, 2, 3, 4, 5].map((item) => (
         <Star
           key={item}
-          className={`w-3.5 h-3.5 ${item <= Math.round(rating) ? 'text-amber-400 fill-amber-400' : 'text-slate-600'}`}
+          className={`w-3 h-3 ${item <= Math.round(rating) ? 'text-amber-400 fill-amber-400' : 'text-slate-500 dark:text-slate-600'}`}
         />
       ))}
       <span className="text-xs text-slate-400 ml-1">{Number(rating || 0).toFixed(1)}</span>
@@ -20,54 +21,82 @@ function RatingStars({ rating = 0 }) {
 }
 
 function ProjectCard({ project }) {
+  const rawThumbnail = project.thumbnailUrl || project.thumnailUrl || project.thumbnail || '';
+  const imageCandidates = useMemo(() => buildMediaCandidates(rawThumbnail), [rawThumbnail]);
+  const [imageIndex, setImageIndex] = useState(0);
+
+  useEffect(() => {
+    setImageIndex(0);
+  }, [rawThumbnail]);
+
+  const imageSource = imageCandidates[imageIndex] || '';
+  const hasImage = imageCandidates.length > 0;
+
+  const handleImageError = () => {
+    setImageIndex((current) => {
+      if (current + 1 < imageCandidates.length) return current + 1;
+      return current;
+    });
+  };
+
   return (
-    <div className="group rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] hover:border-indigo-500/60 hover:shadow-[0_20px_60px_-30px_rgba(99,102,241,0.45)] transition-all duration-300 overflow-hidden h-[420px] flex flex-col">
-      <div className="relative aspect-video overflow-hidden bg-slate-900">
-        {project.thumbnailUrl ? (
+    <div className="group rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] hover:border-indigo-500/40 hover:shadow-[0_16px_45px_-28px_rgba(99,102,241,0.55)] transition-all duration-300 overflow-hidden h-[410px] flex flex-col">
+      <div className="relative h-[204px] overflow-hidden bg-slate-900">
+        {hasImage && imageSource ? (
           <img
-            src={project.thumbnailUrl}
+            src={imageSource}
             alt={project.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            onError={handleImageError}
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-indigo-600/30 via-blue-600/20 to-slate-900 flex items-center justify-center text-slate-200 text-sm font-semibold">
             Project Preview
           </div>
         )}
-        <span className="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-950/70 border border-slate-700 text-slate-200">
-          {project.category || 'General'}
-        </span>
       </div>
 
-      <div className="p-4 space-y-3 flex-1 flex flex-col min-h-0">
+      <div className="p-4 space-y-2.5 flex-1 flex flex-col min-h-0">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-slate-900 dark:text-slate-100 font-bold text-base leading-tight line-clamp-2">{project.title}</h3>
-          <p className="text-emerald-400 text-sm font-extrabold shrink-0">{formatPrice(project.price)}</p>
+          <h3 className="text-slate-900 dark:text-slate-100 font-semibold text-base leading-snug line-clamp-1">{project.title}</h3>
+          <p className="text-emerald-500 dark:text-emerald-400 text-base font-semibold shrink-0">{formatPrice(project.price)}</p>
         </div>
 
-        <div className="h-12 overflow-y-auto pr-1">
-          <p className="text-sm text-slate-600 dark:text-slate-400">{project.shortDescription || project.description}</p>
+        <div className="h-10 overflow-hidden">
+          <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-2 leading-5">{project.shortDescription || project.description}</p>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 h-14 overflow-y-auto pr-1 content-start">
+        <div className="flex flex-wrap gap-1.5 h-11 overflow-hidden content-start">
           {(project.techStack || []).slice(0, 4).map((tag) => (
-            <span key={tag} className="text-[10px] px-2 py-1 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-semibold">
+            <span key={tag} className="text-[10px] px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-semibold">
               {tag}
             </span>
           ))}
         </div>
 
         <div className="flex items-center justify-between pt-1 mt-auto">
-          <div>
+          <div className="min-w-0">
             <RatingStars rating={project.ratingAverage} />
-            <p className="text-[11px] text-slate-500 dark:text-slate-500 mt-1">{project.totalSales || 0} sales</p>
+            <p className="text-xs text-slate-400 mt-1">{project.totalSales || 0} sales</p>
           </div>
-          <Link
-            to={`/marketplace/projects/${project._id || project.id}`}
-            className="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold"
-          >
-            View Details
-          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            {project.liveDemoUrl ? (
+              <a
+                href={project.liveDemoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center hover:border-indigo-500 transition-colors"
+              >
+                Live Demo
+              </a>
+            ) : null}
+            <Link
+              to={`/marketplace/projects/${project._id || project.id}`}
+              className="h-8 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold inline-flex items-center transition-colors"
+            >
+              View Details
+            </Link>
+          </div>
         </div>
       </div>
     </div>
@@ -80,8 +109,6 @@ export default function MarketplaceHome() {
   const [filters, setFilters] = useState({
     search: '',
     category: '',
-    minPrice: '',
-    maxPrice: '',
     sort: 'newest',
   });
 
@@ -92,8 +119,6 @@ export default function MarketplaceHome() {
       try {
         const response = await marketplaceApi.listProjects({
           category: filters.category || undefined,
-          minPrice: filters.minPrice || undefined,
-          maxPrice: filters.maxPrice || undefined,
           sort: filters.sort,
           limit: 60,
         });
@@ -108,7 +133,7 @@ export default function MarketplaceHome() {
     };
     load();
     return () => { active = false; };
-  }, [filters.category, filters.minPrice, filters.maxPrice, filters.sort]);
+  }, [filters.category, filters.sort]);
 
   const categories = useMemo(() => {
     const values = new Set((projects || []).map((project) => project.category).filter(Boolean));
@@ -138,55 +163,32 @@ export default function MarketplaceHome() {
   }, [projects, filters.search, filters.sort]);
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-4 sm:p-5">
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">Marketplace</h1>
-          <Link to="/marketplace/sell" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm">
-            <TrendingUp className="w-4 h-4" /> Sell Project
-          </Link>
-        </div>
+    <div className="space-y-5">
+      <section className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-          <div className="lg:col-span-4 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
+          <div className="lg:col-span-5 relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
             <input
               value={filters.search}
               onChange={(event) => setFilters((prev) => ({ ...prev, search: event.target.value }))}
               placeholder="Search projects, stack, features"
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-300 dark:border-[#2A3446] text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm"
+              className="w-full h-10 pl-9 pr-3 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-300 dark:border-[#2A3446] text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm"
             />
           </div>
 
           <select
             value={filters.category}
             onChange={(event) => setFilters((prev) => ({ ...prev, category: event.target.value }))}
-            className="lg:col-span-2 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-300 dark:border-[#2A3446] text-slate-700 dark:text-slate-200 text-sm"
+            className="lg:col-span-2 h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-300 dark:border-[#2A3446] text-slate-700 dark:text-slate-200 text-sm font-medium"
           >
             <option value="">All Categories</option>
             {categories.map((category) => <option key={category} value={category}>{category}</option>)}
           </select>
 
-          <input
-            type="number"
-            min="0"
-            value={filters.minPrice}
-            onChange={(event) => setFilters((prev) => ({ ...prev, minPrice: event.target.value }))}
-            placeholder="Min ₹"
-            className="lg:col-span-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-300 dark:border-[#2A3446] text-slate-700 dark:text-slate-200 text-sm"
-          />
-          <input
-            type="number"
-            min="0"
-            value={filters.maxPrice}
-            onChange={(event) => setFilters((prev) => ({ ...prev, maxPrice: event.target.value }))}
-            placeholder="Max ₹"
-            className="lg:col-span-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-300 dark:border-[#2A3446] text-slate-700 dark:text-slate-200 text-sm"
-          />
-
           <select
             value={filters.sort}
             onChange={(event) => setFilters((prev) => ({ ...prev, sort: event.target.value }))}
-            className="lg:col-span-3 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-300 dark:border-[#2A3446] text-slate-700 dark:text-slate-200 text-sm"
+            className="lg:col-span-3 h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-300 dark:border-[#2A3446] text-slate-700 dark:text-slate-200 text-sm font-medium"
           >
             <option value="newest">Newest</option>
             <option value="top-selling">Top Selling</option>
@@ -196,10 +198,10 @@ export default function MarketplaceHome() {
           </select>
 
           <button
-            onClick={() => setFilters({ search: '', category: '', minPrice: '', maxPrice: '', sort: 'newest' })}
-            className="lg:col-span-1 px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+            onClick={() => setFilters({ search: '', category: '', sort: 'newest' })}
+            className="lg:col-span-2 h-10 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
           >
-            <Filter className="w-4 h-4" /> Reset
+            <RotateCcw className="w-4 h-4" /> Reset
           </button>
         </div>
       </section>
@@ -210,11 +212,11 @@ export default function MarketplaceHome() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-10 text-center">
-          <h3 className="text-xl font-bold text-slate-800 dark:text-slate-200">No projects found</h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">Try changing filters or publish the first project in this category.</p>
+          <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200">No projects found</h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">Try changing filters or search terms.</p>
         </div>
       ) : (
-        <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map((project) => (
             <ProjectCard key={project._id || project.id} project={project} />
           ))}

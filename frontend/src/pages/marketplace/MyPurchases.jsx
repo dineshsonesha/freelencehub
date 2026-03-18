@@ -1,148 +1,62 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, Download, ExternalLink, ShoppingBag, TrendingUp, Percent, Package, Pencil, Trash2, RefreshCw, ListChecks } from 'lucide-react';
+import { Download, ExternalLink, ListChecks, Loader2, Search, ShoppingBag, TrendingUp, Trash2, RefreshCw, Pencil } from 'lucide-react';
 import { marketplaceApi } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
+import { normalizeMediaUrl } from '../../utils/mediaUrl';
+
+const COMMISSION_RATE = 10;
 
 const formatPrice = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
-const COMMISSION_RATE = 10;
-const capitalizeFirst = (value) => {
-  const text = String(value || '').trim();
-  if (!text) return '';
-  return text.charAt(0).toUpperCase() + text.slice(1);
+const formatDate = (value) => {
+  if (!value) return '-';
+  return new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' });
 };
-const statusLabel = (value) => String(value || '')
-  .toLowerCase()
-  .split('_')
-  .filter(Boolean)
-  .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-  .join(' ');
 
-function EmptyState({ icon: Icon, title, sub, linkTo, linkLabel }) {
-  return (
-    <div className="rounded-2xl border border-dashed border-slate-300 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-12 text-center flex flex-col items-center">
-      <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#1E293B] flex items-center justify-center mb-4">
-        <Icon className="w-6 h-6 text-slate-400" />
-      </div>
-      <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200">{title}</h3>
-      <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{sub}</p>
-      {linkTo && (
-        <Link to={linkTo} className="mt-4 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm inline-flex items-center gap-2">
-          {linkLabel}
-        </Link>
-      )}
-    </div>
-  );
-}
-
-function PurchaseCard({ purchase }) {
-  const project = purchase.projectId || {};
-  return (
-    <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div className="flex gap-4 items-start">
-        <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 flex items-center justify-center shrink-0">
-          <Package className="w-5 h-5 text-indigo-500" />
-        </div>
-        <div>
-          <p className="text-base font-bold text-slate-900 dark:text-slate-100">{capitalizeFirst(project.title || 'Project')}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Purchased on {new Date(purchase.purchaseDate || purchase.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-          </p>
-          {project.category && (
-            <span className="inline-block text-[10px] px-2 py-0.5 mt-1.5 rounded-full bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-[#2A3446] text-slate-600 dark:text-slate-400 font-semibold">
-              {capitalizeFirst(project.category)}
-            </span>
-          )}
-        </div>
-      </div>
-      <div className="flex flex-col items-start md:items-end gap-2">
-        <p className="text-lg font-extrabold text-emerald-500">{formatPrice(purchase.amountPaid)}</p>
-        <div className="flex items-center gap-2">
-          {project.repoUrl && (
-            <a href={project.repoUrl} target="_blank" rel="noreferrer"
-              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#2A3446] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1E293B] text-xs font-semibold inline-flex items-center gap-1.5">
-              <ExternalLink className="w-3.5 h-3.5" /> Repo
-            </a>
-          )}
-          {project.filesBundleUrl && (
-            <a href={project.filesBundleUrl} target="_blank" rel="noreferrer"
-              className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5">
-              <Download className="w-3.5 h-3.5" /> Download
-            </a>
-          )}
-          {!project.filesBundleUrl && !project.repoUrl && (
-            <span className="text-xs text-slate-400 dark:text-slate-500">No files available</span>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function SaleCard({ sale }) {
-  const project = sale.projectId || {};
-  const commission = Math.round((sale.amountPaid || 0) * COMMISSION_RATE / 100);
-  const earning = (sale.amountPaid || 0) - commission;
-  return (
-    <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div className="flex gap-4 items-start">
-        <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 flex items-center justify-center shrink-0">
-          <TrendingUp className="w-5 h-5 text-emerald-500" />
-        </div>
-        <div>
-          <p className="text-base font-bold text-slate-900 dark:text-slate-100">{capitalizeFirst(project.title || 'Project')}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Sold to <span className="font-semibold text-slate-700 dark:text-slate-200">{sale?.buyerId?.name || 'Buyer'}</span>
-            {' · '}{new Date(sale.purchaseDate || sale.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-          </p>
-          {project.category && (
-            <span className="inline-block text-[10px] px-2 py-0.5 mt-1.5 rounded-full bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-[#2A3446] text-slate-600 dark:text-slate-400 font-semibold">
-              {capitalizeFirst(project.category)}
-            </span>
-          )}
-        </div>
-      </div>
-      <div className="flex flex-col items-start md:items-end gap-1">
-        <p className="text-lg font-extrabold text-emerald-500">{formatPrice(earning)} <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">earned</span></p>
-        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <Percent className="w-3 h-3" />
-          <span>Total: {formatPrice(sale.amountPaid)} · Commission: {formatPrice(commission)}</span>
-        </div>
-      </div>
-    </div>
-  );
-}
+const statusClass = (status) => {
+  if (status === 'ACTIVE') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+  if (status === 'PENDING_APPROVAL') return 'text-amber-300 bg-amber-500/10 border-amber-500/30';
+  if (status === 'REJECTED') return 'text-rose-300 bg-rose-500/10 border-rose-500/30';
+  return 'text-slate-300 bg-slate-500/10 border-slate-500/30';
+};
 
 export default function MyPurchases() {
   const { user } = useAuth();
   const isDeveloper = user?.role === 'DEVELOPER';
-  const [tab, setTab] = useState('purchases');
 
-  const [loadingPurchases, setLoadingPurchases] = useState(true);
-  const [loadingSales, setLoadingSales] = useState(true);
-  const [loadingListings, setLoadingListings] = useState(true);
+  const [tab, setTab] = useState('purchases');
+  const [loading, setLoading] = useState({ purchases: true, sales: true, listings: true });
   const [purchases, setPurchases] = useState([]);
   const [sales, setSales] = useState([]);
   const [listings, setListings] = useState([]);
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [searchText, setSearchText] = useState('');
   const [actioningId, setActioningId] = useState('');
 
   useEffect(() => {
     let active = true;
     marketplaceApi.myPurchases()
-      .then((r) => active && setPurchases(r?.data || []))
-      .catch(() => active && setPurchases([]))
-      .finally(() => active && setLoadingPurchases(false));
+      .then((res) => {
+        if (!active) return;
+        setPurchases(res?.data || []);
+      })
+      .catch(() => {
+        if (!active) return;
+        setPurchases([]);
+      })
+      .finally(() => active && setLoading((prev) => ({ ...prev, purchases: false })));
+
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    if (!isDeveloper) { setLoadingSales(false); return; }
+    if (!isDeveloper) {
+      setLoading((prev) => ({ ...prev, sales: false, listings: false }));
+      return;
+    }
+
     let active = true;
-    Promise.all([
-      marketplaceApi.mySales(),
-      marketplaceApi.myProjects(),
-    ])
+    Promise.all([marketplaceApi.mySales(), marketplaceApi.myProjects()])
       .then(([salesRes, listingsRes]) => {
         if (!active) return;
         setSales(salesRes?.data || []);
@@ -155,16 +69,53 @@ export default function MyPurchases() {
       })
       .finally(() => {
         if (!active) return;
-        setLoadingSales(false);
-        setLoadingListings(false);
+        setLoading((prev) => ({ ...prev, sales: false, listings: false }));
       });
+
     return () => { active = false; };
   }, [isDeveloper]);
 
+  const totals = useMemo(() => {
+    const totalSpent = purchases.reduce((sum, item) => sum + (item.amountPaid || 0), 0);
+    const totalEarned = sales.reduce((sum, item) => {
+      const paid = item.amountPaid || 0;
+      const commission = Math.round((paid * COMMISSION_RATE) / 100);
+      return sum + (paid - commission);
+    }, 0);
+    return {
+      totalSpent,
+      totalEarned,
+      purchasesCount: purchases.length,
+      salesCount: sales.length,
+    };
+  }, [purchases, sales]);
+
+  const normalizedSearch = searchText.trim().toLowerCase();
+
+  const filteredPurchases = useMemo(() => {
+    if (!normalizedSearch) return purchases;
+    return purchases.filter((item) => {
+      const project = item.projectId || {};
+      const row = [project.title, project.category, item?.buyerId?.name].filter(Boolean).join(' ').toLowerCase();
+      return row.includes(normalizedSearch);
+    });
+  }, [purchases, normalizedSearch]);
+
+  const filteredSales = useMemo(() => {
+    if (!normalizedSearch) return sales;
+    return sales.filter((item) => {
+      const project = item.projectId || {};
+      const row = [project.title, project.category, item?.buyerId?.name].filter(Boolean).join(' ').toLowerCase();
+      return row.includes(normalizedSearch);
+    });
+  }, [sales, normalizedSearch]);
+
   const filteredListings = useMemo(() => {
-    if (statusFilter === 'ALL') return listings;
-    return listings.filter((item) => item.status === statusFilter);
-  }, [listings, statusFilter]);
+    let rows = listings;
+    if (statusFilter !== 'ALL') rows = rows.filter((item) => item.status === statusFilter);
+    if (!normalizedSearch) return rows;
+    return rows.filter((item) => [item.title, item.category].filter(Boolean).join(' ').toLowerCase().includes(normalizedSearch));
+  }, [listings, statusFilter, normalizedSearch]);
 
   const onDeleteListing = async (projectId) => {
     if (!window.confirm('Delete this project listing?')) return;
@@ -191,178 +142,254 @@ export default function MyPurchases() {
     }
   };
 
-  const totalEarned = sales.reduce((sum, s) => {
-    const commission = Math.round((s.amountPaid || 0) * COMMISSION_RATE / 100);
-    return sum + (s.amountPaid - commission);
-  }, 0);
-  const totalSpent = purchases.reduce((sum, p) => sum + (p.amountPaid || 0), 0);
+  const renderLoading = (text) => (
+    <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-10 flex items-center justify-center text-slate-500 dark:text-slate-300">
+      <Loader2 className="w-5 h-5 animate-spin mr-2" /> {text}
+    </div>
+  );
 
   return (
     <div className="space-y-6">
-      {/* Stats banner */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-4">
-          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Purchased</p>
-          <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{purchases.length}</p>
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Purchased</p>
+          <p className="text-4xl font-black text-slate-900 dark:text-white mt-1">{totals.purchasesCount}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-4">
-          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Total Spent</p>
-          <p className="text-2xl font-black text-indigo-500 mt-1">{formatPrice(totalSpent)}</p>
+        <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Spent</p>
+          <p className="text-4xl font-black text-indigo-500 mt-1">{formatPrice(totals.totalSpent)}</p>
         </div>
-        {isDeveloper && (
+        {isDeveloper ? (
           <>
-            <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-4">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Total Sales</p>
-              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{sales.length}</p>
+            <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Sales</p>
+              <p className="text-4xl font-black text-slate-900 dark:text-white mt-1">{totals.salesCount}</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-4">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Total Earned</p>
-              <p className="text-2xl font-black text-emerald-500 mt-1">{formatPrice(totalEarned)}</p>
+            <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Earned</p>
+              <p className="text-4xl font-black text-emerald-500 mt-1">{formatPrice(totals.totalEarned)}</p>
             </div>
           </>
-        )}
+        ) : null}
       </div>
 
-      {/* Tab selector */}
-      {isDeveloper && (
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#1E293B] w-fit border border-slate-200 dark:border-[#2A3446]">
-          <button onClick={() => setTab('purchases')}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${tab === 'purchases' ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}>
-            <ShoppingBag className="w-3.5 h-3.5 inline mr-1.5 -mt-0.5" />
-            My Purchases
+      {isDeveloper ? (
+        <div className="flex items-center gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-[#2A3446] w-fit">
+          <button
+            onClick={() => setTab('purchases')}
+            className={`px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1.5 ${tab === 'purchases' ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
+          >
+            <ShoppingBag className="w-4 h-4" /> My Purchases
           </button>
-          <button onClick={() => setTab('sales')}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${tab === 'sales' ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}>
-            <TrendingUp className="w-3.5 h-3.5 inline mr-1.5 -mt-0.5" />
-            My Sales
+          <button
+            onClick={() => setTab('sales')}
+            className={`px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1.5 ${tab === 'sales' ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
+          >
+            <TrendingUp className="w-4 h-4" /> My Sales
           </button>
-          <button onClick={() => setTab('listings')}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${tab === 'listings' ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}>
-            <ListChecks className="w-3.5 h-3.5 inline mr-1.5 -mt-0.5" />
-            My Listings
+          <button
+            onClick={() => setTab('listings')}
+            className={`px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1.5 ${tab === 'listings' ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
+          >
+            <ListChecks className="w-4 h-4" /> My Listings
           </button>
         </div>
-      )}
+      ) : null}
 
-      {/* Tab content */}
-      {tab === 'purchases' && (
-        loadingPurchases ? (
-          <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-10 flex items-center justify-center text-slate-500">
-            <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading purchases...
+      <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] overflow-hidden">
+        <div className="p-4 flex flex-col md:flex-row gap-3 md:items-center md:justify-between border-b border-slate-200 dark:border-[#2A3446] bg-slate-50/50 dark:bg-[#0F172A]/70">
+          <div className="relative w-full md:flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+              placeholder={tab === 'sales' ? 'Search projects, buyers, or categories...' : 'Search projects or categories...'}
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-[#2A3446] text-sm"
+            />
           </div>
-        ) : purchases.length === 0 ? (
-          <EmptyState icon={ShoppingBag} title="No purchases yet" sub="Browse the marketplace and buy your first project." linkTo="/marketplace/projects" linkLabel="Browse Marketplace" />
-        ) : (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">My Purchases</h3>
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{purchases.length} item(s)</span>
-            </div>
-            {purchases.map((p) => <PurchaseCard key={p._id} purchase={p} />)}
-          </div>
-        )
-      )}
 
-      {tab === 'sales' && isDeveloper && (
-        loadingSales ? (
-          <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-10 flex items-center justify-center text-slate-500">
-            <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading sales...
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">My Sales</h3>
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{sales.length} sale(s)</span>
-            </div>
-            {sales.length === 0 ? (
-              <EmptyState icon={TrendingUp} title="No sales yet" sub="Submit your projects to the marketplace and start earning." linkTo="/marketplace/sell" linkLabel="Sell a Project" />
-            ) : (
-              <div className="space-y-3">
-                {sales.map((s) => <SaleCard key={s._id} sale={s} />)}
-              </div>
-            )}
-          </div>
-        )
-      )}
-
-      {tab === 'listings' && isDeveloper && (
-        <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">My Listings</h3>
+          {tab === 'listings' ? (
             <div className="flex items-center gap-2">
               <select
                 value={statusFilter}
                 onChange={(event) => setStatusFilter(event.target.value)}
-                className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#2A3446] bg-slate-50 dark:bg-[#0F172A] text-xs font-semibold text-slate-700 dark:text-slate-200"
+                className="px-3 py-2.5 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-[#2A3446] text-sm font-semibold"
               >
-                <option value="ALL">All</option>
+                <option value="ALL">All Status</option>
                 <option value="PENDING_APPROVAL">Pending</option>
-                <option value="ACTIVE">Approved</option>
+                <option value="ACTIVE">Active</option>
                 <option value="REJECTED">Rejected</option>
                 <option value="DISABLED">Disabled</option>
               </select>
-              <Link to="/marketplace/sell" className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">+ New</Link>
+              <Link to="/marketplace/sell" className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">+ New</Link>
             </div>
-          </div>
-
-          {loadingListings ? (
-            <div className="p-6 text-sm text-slate-500"><Loader2 className="w-4 h-4 inline animate-spin mr-2" />Loading listings...</div>
-          ) : filteredListings.length === 0 ? (
-            <p className="text-sm text-slate-500 dark:text-slate-400">No listings in selected status.</p>
-          ) : (
-            <div className="space-y-3">
-              {filteredListings.map((item) => {
-                const moderationReason = item?.moderation?.reason || '';
-                const isRejected = item.status === 'REJECTED';
-                const isPending = item.status === 'PENDING_APPROVAL';
-                return (
-                  <div key={item._id} className="rounded-xl border border-slate-200 dark:border-[#2A3446] bg-slate-50 dark:bg-[#0F172A] p-4">
-                    <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{capitalizeFirst(item.title || 'Project')}</p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{capitalizeFirst(item.category || 'General')} · {formatPrice(item.price)}</p>
-                        <div className="mt-1.5 inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold border border-slate-200 dark:border-[#2A3446] text-slate-600 dark:text-slate-300 bg-white dark:bg-[#111827]">
-                          {statusLabel(item.status)}
-                        </div>
-                        {isRejected && moderationReason && (
-                          <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">Reason: {moderationReason}</p>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Link
-                          to={`/marketplace/sell?projectId=${item._id}`}
-                          className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#2A3446] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-[#1E293B] inline-flex items-center gap-1"
-                        >
-                          <Pencil className="w-3.5 h-3.5" /> Update
-                        </Link>
-                        {(isRejected || item.status === 'DISABLED') && (
-                          <button
-                            disabled={actioningId === item._id}
-                            onClick={() => onResubmitListing(item._id)}
-                            className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1"
-                          >
-                            {actioningId === item._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />} Resubmit
-                          </button>
-                        )}
-                        {!isPending && (
-                          <button
-                            disabled={actioningId === item._id}
-                            onClick={() => onDeleteListing(item._id)}
-                            className="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1"
-                          >
-                            {actioningId === item._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />} Delete
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+          ) : null}
         </div>
-      )}
+
+        {tab === 'purchases' && (
+          loading.purchases ? renderLoading('Loading purchases...') : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-sm">
+                  <thead className="bg-slate-50/80 dark:bg-[#13203A] text-slate-500 dark:text-slate-400 uppercase text-xs tracking-wider">
+                    <tr>
+                      <th className="text-left py-3 px-4">Project</th>
+                      <th className="text-left py-3 px-4">Category</th>
+                      <th className="text-left py-3 px-4">Date</th>
+                      <th className="text-left py-3 px-4">Amount</th>
+                      <th className="text-left py-3 px-4">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredPurchases.map((item) => {
+                      const project = item.projectId || {};
+                      const zipUrl = normalizeMediaUrl(project.filesBundleUrl);
+                      return (
+                        <tr key={item._id} className="border-t border-slate-200 dark:border-[#1F2F4D]">
+                          <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">{project.title || 'Project'}</td>
+                          <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{project.category || '-'}</td>
+                          <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{formatDate(item.purchaseDate || item.createdAt)}</td>
+                          <td className="py-3.5 px-4 font-bold text-emerald-500">{formatPrice(item.amountPaid)}</td>
+                          <td className="py-3.5 px-4">
+                            <div className="flex items-center gap-2">
+                              {project.repoUrl ? (
+                                <a href={project.repoUrl} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 font-semibold inline-flex items-center gap-1.5">
+                                  <ExternalLink className="w-3.5 h-3.5" /> GitHub
+                                </a>
+                              ) : null}
+                              {project.liveDemoUrl ? (
+                                <a href={project.liveDemoUrl} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 font-semibold inline-flex items-center gap-1.5">
+                                  <ExternalLink className="w-3.5 h-3.5" /> Live
+                                </a>
+                              ) : null}
+                              {zipUrl ? (
+                                <a href={zipUrl} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 font-semibold inline-flex items-center gap-1.5">
+                                  <Download className="w-3.5 h-3.5" /> Download
+                                </a>
+                              ) : null}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-[#2A3446]">
+                Showing {filteredPurchases.length} of {purchases.length} purchases
+              </div>
+            </>
+          )
+        )}
+
+        {tab === 'sales' && isDeveloper && (
+          loading.sales ? renderLoading('Loading sales...') : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-sm">
+                  <thead className="bg-slate-50/80 dark:bg-[#13203A] text-slate-500 dark:text-slate-400 uppercase text-xs tracking-wider">
+                    <tr>
+                      <th className="text-left py-3 px-4">Project</th>
+                      <th className="text-left py-3 px-4">Buyer</th>
+                      <th className="text-left py-3 px-4">Category</th>
+                      <th className="text-left py-3 px-4">Date</th>
+                      <th className="text-left py-3 px-4">Price</th>
+                      <th className="text-left py-3 px-4">Commission</th>
+                      <th className="text-left py-3 px-4">Earnings</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredSales.map((item) => {
+                      const project = item.projectId || {};
+                      const amount = item.amountPaid || 0;
+                      const commission = Math.round((amount * COMMISSION_RATE) / 100);
+                      return (
+                        <tr key={item._id} className="border-t border-slate-200 dark:border-[#1F2F4D]">
+                          <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">{project.title || 'Project'}</td>
+                          <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{item?.buyerId?.name || '-'}</td>
+                          <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{project.category || '-'}</td>
+                          <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{formatDate(item.purchaseDate || item.createdAt)}</td>
+                          <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-slate-100">{formatPrice(amount)}</td>
+                          <td className="py-3.5 px-4 font-bold text-slate-500 dark:text-slate-400">{formatPrice(commission)}</td>
+                          <td className="py-3.5 px-4 font-bold text-emerald-500">{formatPrice(amount - commission)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-[#2A3446]">
+                Showing {filteredSales.length} of {sales.length} sales
+              </div>
+            </>
+          )
+        )}
+
+        {tab === 'listings' && isDeveloper && (
+          loading.listings ? renderLoading('Loading listings...') : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-sm">
+                  <thead className="bg-slate-50/80 dark:bg-[#13203A] text-slate-500 dark:text-slate-400 uppercase text-xs tracking-wider">
+                    <tr>
+                      <th className="text-left py-3 px-4">Title</th>
+                      <th className="text-left py-3 px-4">Category</th>
+                      <th className="text-left py-3 px-4">Price</th>
+                      <th className="text-left py-3 px-4">Status</th>
+                      <th className="text-left py-3 px-4">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredListings.map((item) => (
+                      <tr key={item._id} className="border-t border-slate-200 dark:border-[#1F2F4D]">
+                        <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">{item.title || 'Project'}</td>
+                        <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{item.category || '-'}</td>
+                        <td className="py-3.5 px-4 font-bold text-indigo-500">{formatPrice(item.price)}</td>
+                        <td className="py-3.5 px-4">
+                          <span className={`inline-flex px-2.5 py-1 rounded-full border text-xs font-bold ${statusClass(item.status)}`}>
+                            {String(item.status || '').replaceAll('_', ' ') || 'Unknown'}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <div className="flex items-center gap-2">
+                            <Link
+                              to={`/marketplace/sell?projectId=${item._id}`}
+                              className="px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 font-semibold inline-flex items-center gap-1.5"
+                            >
+                              <Pencil className="w-3.5 h-3.5" /> Edit
+                            </Link>
+                            {(item.status === 'REJECTED' || item.status === 'DISABLED') ? (
+                              <button
+                                onClick={() => onResubmitListing(item._id)}
+                                disabled={actioningId === item._id}
+                                className="px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+                              >
+                                {actioningId === item._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />} Resubmit
+                              </button>
+                            ) : null}
+                            {item.status !== 'PENDING_APPROVAL' ? (
+                              <button
+                                onClick={() => onDeleteListing(item._id)}
+                                disabled={actioningId === item._id}
+                                className="px-3 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+                              >
+                                {actioningId === item._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />} Delete
+                              </button>
+                            ) : null}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-[#2A3446]">
+                Showing {filteredListings.length} of {listings.length} listings
+              </div>
+            </>
+          )
+        )}
+      </div>
     </div>
   );
 }
-
