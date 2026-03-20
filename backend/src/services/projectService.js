@@ -163,7 +163,7 @@ class ProjectService {
     }
 
     const projects = await Project.find(query)
-      .populate('ownerId', 'name email')
+      .populate('ownerId', 'name email profilePicture')
       .sort({ createdAt: -1 });
 
     return projects.map((project) => this._sanitizeProject(project, { canViewPrivateDelivery: false }));
@@ -171,7 +171,7 @@ class ProjectService {
 
   async getProjectById(projectId, viewer = {}) {
     const project = await Project.findById(projectId)
-      .populate('ownerId', 'name email phone');
+      .populate('ownerId', 'name email phone profilePicture');
 
     if (!project) {
       throw new Error('Project not found');
@@ -194,7 +194,7 @@ class ProjectService {
 
   async adminGetAllProjects() {
     return Project.find()
-      .populate('ownerId', 'name email')
+      .populate('ownerId', 'name email profilePicture')
       .sort({ createdAt: -1 });
   }
 
@@ -354,7 +354,7 @@ class ProjectService {
     }
 
     const purchases = await ProjectPurchase.find({ projectId })
-      .populate('buyerId', 'name email')
+      .populate('buyerId', 'name email profilePicture')
       .sort({ purchaseDate: -1 });
 
     return purchases;
@@ -372,7 +372,7 @@ class ProjectService {
     const projectIds = projects.map((p) => p._id);
     const purchases = await ProjectPurchase.find({ projectId: { $in: projectIds } })
       .populate('projectId', 'title price category thumbnailUrl')
-      .populate('buyerId', 'name email')
+      .populate('buyerId', 'name email profilePicture')
       .sort({ purchaseDate: -1 });
     return purchases;
   }

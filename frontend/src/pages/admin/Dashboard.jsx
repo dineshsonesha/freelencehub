@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { adminApi } from '../../lib/api';
 import {
@@ -466,7 +466,7 @@ export default function AdminDashboard() {
               <thead>
                 <tr className="border-b border-slate-100">
                   {['Project', 'Client', 'Developer', 'Project Value', 'Commission', 'Date'].map(h => (
-                    <th key={h} className="text-left text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] px-6 py-3">{h}</th>
+                    <th key={h} className="text-center text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] px-6 py-3"><div className="w-full flex justify-center">{h}</div></th>
                   ))}
                 </tr>
               </thead>
@@ -534,7 +534,7 @@ export default function AdminDashboard() {
               <thead>
                 <tr className="border-b border-slate-100">
                   {['Project', 'Client', 'Developer', 'Amount', 'Days Open', 'Status', ''].map(h => (
-                    <th key={h} className="text-left text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] px-6 py-3">{h}</th>
+                    <th key={h} className="text-center text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] px-6 py-3"><div className="w-full flex justify-center">{h}</div></th>
                   ))}
                 </tr>
               </thead>
@@ -609,7 +609,7 @@ export default function AdminDashboard() {
               <thead>
                 <tr className="border-b border-slate-100">
                   {['User', 'Role', 'Status', 'Joined'].map(h => (
-                    <th key={h} className="text-left text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] px-6 py-3">{h}</th>
+                    <th key={h} className="text-center text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] px-6 py-3"><div className="w-full flex justify-center">{h}</div></th>
                   ))}
                 </tr>
               </thead>

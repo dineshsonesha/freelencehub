@@ -290,8 +290,10 @@ export default function ManageUsers() {
               <table className="w-full text-sm min-w-[800px]">
                 <thead>
                   <tr className={`border-b ${isDark ? 'border-white/[0.06] bg-white/[0.025]' : 'border-slate-200 bg-slate-50'}`}>
-                    {['#', 'User', 'Email', 'Role', 'Status', 'Joined', 'Actions'].map(h => (
-                      <th key={h} className={`text-left px-5 py-3.5 text-[10px] font-bold uppercase tracking-[0.12em] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{h}</th>
+                    {['#', 'User', 'Email', 'Role', 'Status', 'Joined', 'Actions'].map((h) => (
+                      <th key={h} className={`text-center px-5 py-3.5 text-[10px] font-bold uppercase tracking-[0.12em] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                        <div className="w-full flex justify-center">{h}</div>
+                      </th>
                     ))}
                   </tr>
                 </thead>

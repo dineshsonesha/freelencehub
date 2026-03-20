@@ -12,6 +12,7 @@ import { buildMediaCandidates, normalizeMediaUrl } from '../../utils/mediaUrl';
 const COMMISSION_RATE = 10;
 const formatPrice = (v) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+const fmtDateShort = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
 
 const capitalizeFirst = (v) => { const t = String(v || '').trim(); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 const getInitials = (n) => String(n || '').trim().split(' ').filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'U';
@@ -31,9 +32,8 @@ function RatingStars({ rating = 0, size = 'w-3.5 h-3.5', onRate }) {
           onClick={() => onRate?.(item)}
           onMouseEnter={() => onRate && setHover(item)}
           onMouseLeave={() => onRate && setHover(0)}
-          className={`${size} transition-colors ${onRate ? 'cursor-pointer' : ''} ${
-            item <= (hover || Math.round(rating)) ? 'text-amber-400 fill-amber-400' : 'text-slate-500 dark:text-slate-600'
-          }`}
+          className={`${size} transition-colors ${onRate ? 'cursor-pointer' : ''} ${item <= (hover || Math.round(rating)) ? 'text-amber-400 fill-amber-400' : 'text-slate-500 dark:text-slate-600'
+            }`}
         />
       ))}
     </div>
@@ -73,113 +73,80 @@ function MediaPreview({ gallery, activeMediaIndex, setActiveMediaIndex }) {
   const liveDemoUrl = ''; // passed from parent if needed
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] overflow-hidden">
+    <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-4 lg:p-6 flex flex-col h-full w-full min-h-0 overflow-hidden">
       {/* Main viewer */}
-      <div className="relative bg-gradient-to-br from-slate-900 to-[#0a1628] min-h-[360px] sm:min-h-[440px]">
+      <div className="relative bg-[#000000] rounded-xl overflow-hidden w-full flex-1 flex items-center justify-center shadow-inner min-h-0">
         {activeMedia ? (
           isVideo ? (
-            <video key={activeMedia} src={activeMedia} controls
-              className="w-full h-full min-h-[360px] object-contain"
+            <video key={activeMedia} src={activeMedia} controls autoPlay muted loop
+              className="w-full h-full object-contain"
               onError={() => setActiveMediaIndex(p => (p + 1 < gallery.length ? p + 1 : p))} />
           ) : (
             <img src={activeMedia} alt="Project preview"
-              className="w-full h-full min-h-[360px] object-contain"
+              className="w-full h-full object-contain"
               onError={() => setActiveMediaIndex(p => (p + 1 < gallery.length ? p + 1 : p))} />
           )
         ) : (
-          <div className="flex flex-col items-center justify-center h-full min-h-[360px] gap-3 text-slate-500 dark:text-slate-600">
+          <div className="flex flex-col items-center justify-center h-full w-full gap-3 text-slate-500 dark:text-slate-600">
             <div className="w-16 h-16 rounded-2xl bg-slate-800/50 flex items-center justify-center">
               <Code2 className="w-8 h-8 text-slate-500" />
             </div>
             <p className="text-sm">No preview available</p>
           </div>
         )}
-        {isVideo && (
-          <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm border border-white/20">
-            <Play className="w-3 h-3 text-white fill-white" />
-            <span className="text-white text-[11px] font-bold">Demo Video</span>
-          </div>
-        )}
       </div>
-
-      {/* Thumbnail strip */}
-      {gallery.length > 1 && (
-        <div className="flex gap-2 p-3 overflow-x-auto border-t border-slate-200 dark:border-[#2A3446] bg-slate-50 dark:bg-[#0F172A]">
-          {gallery.map((url, idx) => {
-            const isVid = isVideoMedia(url);
-            return (
-              <button key={idx} onClick={() => setActiveMediaIndex(idx)}
-                className={`relative shrink-0 w-16 h-12 rounded-lg overflow-hidden border-2 transition-all ${
-                  idx === activeMediaIndex ? 'border-indigo-500 shadow-md shadow-indigo-500/30' : 'border-transparent hover:border-indigo-400/50'
-                }`}>
-                {isVid ? (
-                  <div className="w-full h-full bg-slate-700 flex items-center justify-center">
-                    <Play className="w-4 h-4 text-white/80 fill-white/80" />
-                  </div>
-                ) : (
-                  <img src={url} alt={`Media ${idx + 1}`} className="w-full h-full object-cover" onError={() => {}} />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }
+
 
 /* ── Action Panel ──────────────────────────────────────────────────── */
 function ActionPanel({ project, purchased, isOwner, buying, onBuyNow }) {
   const zipUrl = normalizeMediaUrl(project?.filesBundleUrl);
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-6 flex flex-col gap-4">
-      {/* Price */}
-      <div>
-        <p className="card-label text-slate-400">Price</p>
-        <p className="text-3xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums mt-1">{formatPrice(project?.price)}</p>
-        <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 inline-flex items-center gap-1">
-          <Percent className="w-3 h-3" /> {COMMISSION_RATE}% platform commission included
-        </p>
+    <div className="rounded-2xl border border-slate-200 dark:border-[#1F2F4D] bg-transparent p-6 flex flex-col gap-3 w-full lg:w-[300px] shrink-0">
+      <div className="mb-1">
+        <p className="text-[2.25rem] leading-none font-black text-[#10B981] tabular-nums tracking-tight">{formatPrice(project?.price)}</p>
       </div>
 
       {/* Actions */}
       {isOwner && (
-        <div className="flex items-center gap-2 text-emerald-500 font-semibold text-sm">
-          <CheckCircle className="w-5 h-5" /> Your project
+        <div className="flex items-center gap-2 text-emerald-500 font-medium text-[13px] mb-2">
+          <CheckCircle className="w-4 h-4 text-emerald-500" /> Owner access
         </div>
       )}
       {purchased && !isOwner && (
-        <div className="flex items-center gap-2 text-emerald-500 font-semibold text-sm">
-          <CheckCircle className="w-5 h-5" /> Already purchased
+        <div className="flex items-center gap-2 text-emerald-500 font-medium text-[13px] mb-2">
+          <CheckCircle className="w-4 h-4 text-emerald-500" /> Already purchased
         </div>
       )}
       {!isOwner && !purchased && (
         <button onClick={onBuyNow} disabled={buying}
-          className="w-full h-12 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors shadow-md shadow-indigo-900/30">
+          className="w-full h-11 rounded-lg bg-[#10B981] hover:bg-[#059669] disabled:opacity-60 text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors">
           {buying ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShoppingCart className="w-4 h-4" />}
           {buying ? 'Processing…' : 'Buy Project'}
         </button>
       )}
       {(purchased || isOwner) && zipUrl && (
         <a href={zipUrl} target="_blank" rel="noreferrer"
-          className="w-full h-11 rounded-xl bg-emerald-600 hover:brightness-110 text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-all">
+          className="w-full h-11 rounded-lg bg-[#10B981] hover:bg-[#059669] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors">
           <Download className="w-4 h-4" /> Download ZIP
         </a>
       )}
 
       {/* Links divider */}
       {(project?.repoUrl || project?.liveDemoUrl) && (
-        <div className="border-t border-slate-100 dark:border-[#2A3446] pt-3 space-y-2">
+        <div className="flex flex-col gap-3 mt-1">
           {project?.repoUrl && (
             <a href={project.repoUrl} target="_blank" rel="noreferrer"
-              className="w-full h-10 rounded-xl border border-slate-200 dark:border-[#2A3446] hover:bg-slate-50 dark:hover:bg-[#1E293B] text-slate-700 dark:text-slate-300 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors">
+              className="w-full h-10 rounded-lg border border-slate-200 dark:border-[#2A3446] hover:bg-slate-50 dark:hover:bg-[#1E293B] text-slate-700 dark:text-slate-300 font-semibold text-[13px] inline-flex items-center justify-center gap-2 transition-colors">
               <ExternalLink className="w-4 h-4" /> GitHub Repository
             </a>
           )}
           {project?.liveDemoUrl && (
             <a href={normalizeMediaUrl(project.liveDemoUrl)} target="_blank" rel="noreferrer"
-              className="w-full h-10 rounded-xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors hover:brightness-105">
-              <LinkIcon className="w-4 h-4" /> Open Live Demo
+              className="w-full h-10 rounded-lg border border-slate-200 dark:border-[#2A3446] hover:bg-slate-50 dark:hover:bg-[#1E293B] text-slate-700 dark:text-slate-300 font-semibold text-[13px] inline-flex items-center justify-center gap-2 transition-colors">
+              <LinkIcon className="w-4 h-4" /> Live Demo
             </a>
           )}
         </div>
@@ -191,14 +158,13 @@ function ActionPanel({ project, purchased, isOwner, buying, onBuyNow }) {
 /* ── Comment List ──────────────────────────────────────────────────── */
 function CommentList({ comments, commentText, setCommentText, onAddComment, onReplyToComment, commentReplyDrafts, setCommentReplyDrafts, replyingCommentId, activeReplyCommentId, setActiveReplyCommentId, canReply }) {
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5 flex flex-col h-[520px]">
-      <div className="flex items-center gap-2 mb-4">
-        <MessageSquare className="w-5 h-5 text-indigo-400" />
-        <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">Comments</h3>
-        <span className="ml-auto text-xs text-slate-400 dark:text-slate-500">{comments.length} total</span>
+    <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5 lg:p-6 flex flex-col h-full w-full min-h-0 overflow-hidden">
+      <div className="flex flex-col gap-1 mb-6 shrink-0">
+        <h3 className="text-lg font-bold text-slate-900 dark:text-white">Comments</h3>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Ask questions about this project</p>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-3" style={{ scrollbarWidth: 'thin', scrollbarColor: '#334155 transparent' }}>
+      <div className="flex-1 min-h-0 overflow-y-auto pr-2 space-y-5" style={{ scrollbarWidth: 'thin', scrollbarColor: '#334155 transparent' }}>
         {comments.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 gap-2 text-sm">
             <MessageSquare className="w-7 h-7 text-slate-300 dark:text-slate-600" />
@@ -206,33 +172,33 @@ function CommentList({ comments, commentText, setCommentText, onAddComment, onRe
           </div>
         ) : (
           comments.map((comment) => (
-            <div key={comment._id} className="rounded-xl border border-slate-100 dark:border-[#1F2F4D] bg-slate-50 dark:bg-[#0F172A] p-3">
-              <div className="flex items-start gap-2.5">
+            <div key={comment._id} className="bg-transparent">
+              <div className="flex items-start gap-3">
                 <ProfileAvatar userInfo={comment?.authorId} size="w-8 h-8" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{getUserName(comment?.authorId)}</p>
+                    <p className="text-[13px] font-bold text-slate-900 dark:text-slate-100 truncate">{getUserName(comment?.authorId)}</p>
                     <div className="flex items-center gap-2 shrink-0">
                       {canReply && (
                         <button onClick={() => setActiveReplyCommentId(p => (p === comment._id ? '' : comment._id))}
-                          className="text-[11px] font-bold text-indigo-500 dark:text-indigo-400 hover:text-indigo-400">Reply</button>
+                          className="text-xs font-semibold text-[#10B981] hover:text-emerald-400 transition-colors">Reply</button>
                       )}
-                      <span className="text-[11px] text-slate-400 dark:text-slate-500">{fmtDate(comment?.createdAt)}</span>
+                      <span className="text-xs text-slate-400 dark:text-slate-500">{fmtDateShort(comment?.createdAt)}</span>
                     </div>
                   </div>
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words">{comment.content}</p>
+                  <p className="mt-0.5 text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed break-words">{comment.content}</p>
                 </div>
               </div>
 
               {/* Replies */}
               {Array.isArray(comment?.replies) && comment.replies.length > 0 && (
-                <div className="mt-2 ml-10 border-l-2 border-indigo-200 dark:border-indigo-500/30 pl-3 space-y-2">
+                <div className="mt-3 ml-11 pl-3 border-l-2 border-slate-200 dark:border-[#2A3446] space-y-4">
                   {comment.replies.map((reply) => (
-                    <div key={reply._id} className="flex items-start gap-2">
+                    <div key={reply._id} className="flex items-start gap-2.5">
                       <ProfileAvatar userInfo={reply?.authorId} size="w-6 h-6" textSize="text-[10px]" />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-indigo-600 dark:text-indigo-300">{getUserName(reply?.authorId)}</p>
-                        <p className="text-xs text-slate-600 dark:text-slate-300 break-words">{reply?.content}</p>
+                        <p className="text-[12px] font-bold text-slate-900 dark:text-slate-100">{getUserName(reply?.authorId)}</p>
+                        <p className="text-[12px] text-slate-600 dark:text-slate-300 break-words leading-relaxed mt-0.5">{reply?.content}</p>
                       </div>
                     </div>
                   ))}
@@ -240,12 +206,12 @@ function CommentList({ comments, commentText, setCommentText, onAddComment, onRe
               )}
 
               {canReply && activeReplyCommentId === comment._id && (
-                <div className="mt-2 ml-10 flex gap-2">
+                <div className="mt-3 ml-11 flex gap-2">
                   <input value={commentReplyDrafts?.[comment._id] || ''} placeholder="Reply…"
                     onChange={(e) => setCommentReplyDrafts(p => ({ ...p, [comment._id]: e.target.value }))}
-                    className="flex-1 h-8 px-3 rounded-lg border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#0F172A] text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400" />
+                    className="flex-1 h-8 px-3 rounded-lg border border-slate-200 dark:border-[#2A3446] bg-transparent text-[13px] text-slate-800 dark:text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-[#10B981]" />
                   <button onClick={() => onReplyToComment(comment._id)} disabled={replyingCommentId === comment._id || !(commentReplyDrafts?.[comment._id] || '').trim()}
-                    className="h-8 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-xs font-bold transition-colors">
+                    className="h-8 px-3.5 rounded-lg bg-[#10B981] hover:bg-[#059669] disabled:opacity-40 text-white text-[12px] font-bold transition-colors shadow-sm shrink-0">
                     {replyingCommentId === comment._id ? '…' : 'Send'}
                   </button>
                 </div>
@@ -255,14 +221,14 @@ function CommentList({ comments, commentText, setCommentText, onAddComment, onRe
         )}
       </div>
 
-      <div className="mt-3 pt-3 border-t border-slate-200 dark:border-[#2A3446] flex gap-2">
+      <div className="mt-4 flex gap-2 w-full pt-2 shrink-0 border-t border-slate-100 dark:border-[#1F2F4D]">
         <input value={commentText} onChange={(e) => setCommentText(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && onAddComment()}
-          placeholder="Ask about features, stack, or support…"
-          className="flex-1 h-9 px-3 rounded-xl border border-slate-200 dark:border-[#2A3446] bg-slate-50 dark:bg-[#0F172A] text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          placeholder="Ask about features, stack, suppor"
+          className="flex-1 h-8 px-3 rounded-lg border border-slate-200 dark:border-[#2A3446] bg-transparent text-[13px] text-slate-800 dark:text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-[#10B981]" />
         <button onClick={onAddComment} disabled={!commentText.trim()}
-          className="h-9 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-bold text-sm inline-flex items-center gap-1.5 transition-colors">
-          <Send className="w-3.5 h-3.5" />
+          className="h-8 px-4 rounded-lg bg-[#10B981] hover:bg-[#059669] disabled:opacity-40 text-white font-bold text-[12px] inline-flex items-center gap-1.5 transition-colors shrink-0">
+          <Send className="w-3.5 h-3.5" /> Send
         </button>
       </div>
     </div>
@@ -271,97 +237,141 @@ function CommentList({ comments, commentText, setCommentText, onAddComment, onRe
 
 /* ── Review Section ────────────────────────────────────────────────── */
 function ReviewSection({ project, reviews, filteredReviews, reviewStats, reviewFilter, setReviewFilter, reviewForm, setReviewForm, submittingReview, submitReview, isOwner, purchased, replyDrafts, setReplyDrafts, replyingReviewId, submitReply }) {
+  const [showReviewForm, setShowReviewForm] = useState(false);
+
+  const handleReviewSubmit = async () => {
+    await submitReview();
+    setShowReviewForm(false);
+  };
+
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5">
+    <div className="rounded-2xl border border-slate-200 dark:border-[#1F2F4D] bg-white dark:bg-[#0B1120] p-6 lg:p-7">
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
-        <div className="flex items-center gap-2">
-          <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
-          <div>
-            <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">Reviews</h2>
-            <p className="text-xs text-slate-400 dark:text-slate-500">{reviewStats.total} reviews · {Number(project.ratingAverage || 0).toFixed(1)} average</p>
-          </div>
+      <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
+        <div>
+          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white mb-1">Reviews</h2>
+          <p className="text-[13px] text-slate-500 dark:text-slate-400">{reviewStats.total} reviews · {Number(project.ratingAverage || 0).toFixed(1)} average</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {['ALL', '5', '4', '3', '2', '1'].map((key) => (
             <button key={key} onClick={() => setReviewFilter(key)}
-              className={`h-8 px-3.5 rounded-xl text-xs font-bold transition-all ${
-                reviewFilter === key
-                  ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-900/20'
-                  : 'bg-slate-100 dark:bg-[#1E293B] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#243552]'
-              }`}>
+              className={`h-8 px-4 rounded-xl text-xs font-bold transition-all ${reviewFilter === key
+                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-900/20'
+                : 'bg-slate-100 dark:bg-[#1E293B] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#2A3446]'
+                }`}>
               {key === 'ALL' ? 'All' : `${key}★`}
             </button>
           ))}
           {!isOwner && purchased && (
-            <button onClick={submitReview} disabled={submittingReview}
-              className="h-8 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors ml-1">
-              {submittingReview ? <Loader2 className="w-3 h-3 animate-spin" /> : null} Update Review
+            <button onClick={() => setShowReviewForm(!showReviewForm)} disabled={submittingReview}
+              className={`h-8 px-4 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors ml-2 ${showReviewForm ? 'bg-[#475569] hover:bg-slate-500 text-white' : 'bg-[#5B45F2] hover:bg-indigo-500 text-white disabled:opacity-60'}`}>
+              {showReviewForm ? 'Cancel' : (reviewForm?.rating > 0 ? 'Update Review' : 'Write Review')}
             </button>
           )}
         </div>
       </div>
 
       {/* Grid layout: review list left, rating summary right */}
-      <div className="grid grid-cols-1 xl:grid-cols-[2fr_0.85fr] gap-5 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[2fr_0.85fr] gap-6 items-start">
         {/* ── Reviews List (scrollable) ── */}
-        <div className="overflow-y-auto pr-1" style={{ maxHeight: '480px', scrollbarWidth: 'thin', scrollbarColor: '#334155 transparent' }}>
+        <div className="overflow-y-auto pr-2" style={{ maxHeight: '600px', scrollbarWidth: 'thin', scrollbarColor: '#334155 transparent' }}>
+
           {/* Write review form (buyer only) */}
-          {!isOwner && purchased && (
-            <div className="rounded-xl border border-indigo-200 dark:border-indigo-500/20 bg-indigo-50/50 dark:bg-indigo-500/5 p-4 mb-4">
-              <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wide mb-3">Your Review</p>
-              <div className="flex items-center gap-3 mb-3">
-                <RatingStars rating={reviewForm.rating} size="w-6 h-6" onRate={(r) => setReviewForm(p => ({ ...p, rating: r }))} />
-                <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">{reviewForm.rating}/5 stars</span>
-              </div>
-              <textarea rows={3} value={reviewForm.reviewText}
-                onChange={(e) => setReviewForm(p => ({ ...p, reviewText: e.target.value }))}
-                placeholder="Share your experience with this project…"
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#0F172A] text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          {!isOwner && purchased && showReviewForm && (
+            <div className="rounded-xl border border-slate-200 dark:border-[#1F2F4D] bg-transparent p-4 mb-4 shrink-0">
+              {reviewForm?.rating > 0 && reviewForm?.reviewText ? (
+                // UPDATE MODE
+                <>
+                  <p className="text-[14px] font-bold text-slate-900 dark:text-slate-100 mb-3">Update your review</p>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="relative">
+                      <select value={reviewForm.rating} onChange={(e) => setReviewForm(p => ({ ...p, rating: Number(e.target.value) }))}
+                        className="h-8 pl-3 pr-8 rounded-lg border border-slate-200 dark:border-[#2A3446] bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none appearance-none cursor-pointer">
+                        {[5, 4, 3, 2, 1].map(n => <option key={n} value={n} className="bg-[#0B1120]">{n} Star</option>)}
+                      </select>
+                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none">▼</span>
+                    </div>
+                    <button onClick={handleReviewSubmit} disabled={submittingReview}
+                      className="h-8 px-4 rounded-lg bg-[#5B45F2] hover:bg-indigo-500 disabled:opacity-60 text-white text-[12px] font-bold inline-flex items-center gap-2 transition-colors">
+                      {submittingReview ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+                      Update Review
+                    </button>
+                  </div>
+                  <textarea rows={2} value={reviewForm.reviewText}
+                    onChange={(e) => setReviewForm(p => ({ ...p, reviewText: e.target.value }))}
+                    className="w-full px-4 py-2.5 rounded-lg border border-indigo-500 bg-transparent text-[13.5px] text-slate-800 dark:text-slate-200 placeholder-slate-500 resize-none focus:outline-none" />
+                </>
+              ) : (
+                // WRITE MODE
+                <>
+                  <p className="text-[11px] font-bold text-indigo-500 uppercase tracking-wider mb-4">Your Review</p>
+                  <div className="flex items-center gap-3 mb-4">
+                    <RatingStars rating={reviewForm.rating} size="w-5 h-5" onRate={(r) => setReviewForm(p => ({ ...p, rating: r }))} />
+                    <span className="text-[13px] font-bold text-slate-700 dark:text-slate-200">{reviewForm.rating}/5 stars</span>
+                  </div>
+                  <textarea rows={2} value={reviewForm.reviewText}
+                    onChange={(e) => setReviewForm(p => ({ ...p, reviewText: e.target.value }))}
+                    placeholder="Share your experience with this project…"
+                    className="w-full px-4 py-2.5 rounded-lg border border-indigo-500/20 focus:border-[#5B45F2] bg-transparent text-[13.5px] text-slate-800 dark:text-slate-200 placeholder-slate-500 resize-none outline-none transition-colors mb-3" />
+                  <div className="flex justify-end">
+                    <button onClick={handleReviewSubmit} disabled={submittingReview || !reviewForm.rating}
+                      className="h-8 px-4 rounded-lg bg-[#5B45F2] hover:bg-indigo-500 disabled:opacity-60 text-white text-[12px] font-bold inline-flex items-center gap-1.5 transition-colors">
+                      {submittingReview ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                      Submit Review
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           )}
 
           {filteredReviews.length === 0 ? (
-            <div className="text-center py-8 text-slate-400 dark:text-slate-500 text-sm">No reviews match this filter.</div>
+            <div className="text-center py-10 text-slate-400 dark:text-slate-500 text-sm font-medium border border-dashed border-slate-200 dark:border-[#2A3446] rounded-2xl">No reviews match this filter.</div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {filteredReviews.map((review) => (
-                <div key={review._id} className="rounded-xl border border-slate-100 dark:border-[#1F2F4D] bg-slate-50 dark:bg-[#0F172A] p-4">
+                <div key={review._id} className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-slate-50/50 dark:bg-[#111827] p-5">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                      <ProfileAvatar userInfo={review?.buyerId} size="w-9 h-9" />
+                    <div className="flex items-start gap-3 min-w-0 flex-1 border-b border-transparent dark:border-[#1F2F4D]/0">
+                      <ProfileAvatar userInfo={review?.buyerId} size="w-10 h-10" />
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{getUserName(review?.buyerId) || 'Verified Buyer'}</p>
-                          <RatingStars rating={review.rating} size="w-3.5 h-3.5" />
+                        <div className="flex items-start justify-between gap-4 mb-2">
+                          <div className="flex items-center gap-2">
+                            <p className="text-[14px] font-bold text-slate-900 dark:text-slate-100 truncate">{getUserName(review?.buyerId) || 'Verified Buyer'}</p>
+                            <span className="text-[11.5px] font-[450] text-slate-500">{fmtDateShort(review?.createdAt)}</span>
+                          </div>
+                          <div className="flex shrink-0">
+                            <RatingStars rating={review.rating} size="w-3.5 h-3.5" />
+                          </div>
                         </div>
-                        <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{review.reviewText || 'Great project.'}</p>
-                        <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">{fmtDate(review?.createdAt)}</p>
+                        <p className="text-[13.5px] text-slate-700 dark:text-slate-300 font-[450] leading-relaxed mb-4">{review.reviewText || 'Great project.'}</p>
                       </div>
                     </div>
                   </div>
 
-                  {/* Developer reply */}
                   {review?.developerReply?.text && (
-                    <div className="mt-3 ml-11 flex items-start gap-2 pl-3 border-l-2 border-indigo-300 dark:border-indigo-500/40">
-                      <ProfileAvatar userInfo={review?.developerReply?.authorId || project?.ownerId} size="w-6 h-6" textSize="text-[10px]" />
-                      <div>
-                        <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{getUserName(review?.developerReply?.authorId) || 'Owner'}</p>
-                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{review.developerReply.text}</p>
+                    <div className="ml-[52px] flex items-start gap-2.5 pl-3 border-l-[3px] border-indigo-200 dark:border-[#5B45F2]">
+                      <ProfileAvatar userInfo={review?.developerReply?.repliedBy || project?.ownerId} size="w-6 h-6" textSize="text-[10px]" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[12px] text-slate-600 dark:text-slate-300 font-[450] mt-0.5">{review.developerReply.text}</p>
                       </div>
                     </div>
                   )}
 
-                  {/* Reply input for owner */}
-                  {isOwner && !review?.developerReply?.text && (
-                    <div className="mt-3 flex items-center gap-2">
-                      <input value={replyDrafts[review._id] || ''} placeholder="Reply as owner…"
-                        onChange={(e) => setReplyDrafts(p => ({ ...p, [review._id]: e.target.value }))}
-                        className="flex-1 h-8 px-3 rounded-lg border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#0F172A] text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none" />
-                      <button onClick={() => submitReply(review._id)} disabled={replyingReviewId === review._id || !(replyDrafts[review._id] || '').trim()}
-                        className="h-8 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-xs font-bold transition-colors">
-                        {replyingReviewId === review._id ? '…' : 'Reply'}
-                      </button>
+                  {/* Reply input for owner (shows always to allow updating/creating) */}
+                  {isOwner && (
+                    <div className="mt-4 pt-4 border-t border-slate-200 dark:border-[#1F2F4D]">
+                      <div className="flex items-center gap-2">
+                        <input
+                          value={replyDrafts[review._id] !== undefined ? replyDrafts[review._id] : (review?.developerReply?.text || '')}
+                          placeholder={review?.developerReply?.text ? "Update your reply…" : "Reply to this review as owner…"}
+                          onChange={(e) => setReplyDrafts(p => ({ ...p, [review._id]: e.target.value }))}
+                          className="flex-1 h-8 px-3 rounded-lg border border-slate-200 dark:border-[#2A3446] bg-transparent text-[12px] text-slate-800 dark:text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#5B45F2]" />
+                        <button onClick={() => submitReply(review._id)} disabled={replyingReviewId === review._id || !(replyDrafts[review._id] !== undefined ? replyDrafts[review._id] : (review?.developerReply?.text || '')).trim()}
+                          className="h-8 px-4 rounded-lg bg-[#5B45F2] hover:bg-indigo-500 disabled:opacity-60 text-white text-[12px] font-bold transition-colors shrink-0">
+                          {replyingReviewId === review._id ? '…' : (review?.developerReply?.text ? 'Update' : 'Reply')}
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -371,7 +381,7 @@ function ReviewSection({ project, reviews, filteredReviews, reviewStats, reviewF
         </div>
 
         {/* ── Rating Summary (sticky right panel) ── */}
-        <div className="rounded-xl border border-slate-100 dark:border-[#1F2F4D] bg-slate-50 dark:bg-[#0F172A] p-5 sticky top-4">
+        <div className="rounded-2xl border border-slate-200 dark:border-[#1F2F4D] bg-white dark:bg-[#111827] p-6 lg:p-7 sticky top-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">Rating Summary</h3>
             <span className="text-xs text-slate-400 dark:text-slate-500">{reviewStats.total} reviews</span>
@@ -445,7 +455,15 @@ export default function MarketplaceDetail() {
       ]);
       const projectData = projectRes?.data || null;
       setProject(projectData);
-      setReviews(reviewRes?.data?.items || []);
+
+      const allReviews = reviewRes?.data?.items || [];
+      setReviews(allReviews);
+
+      const myReview = allReviews.find(r => String(r?.buyerId?._id || r?.buyerId) === String(currentUserId || ''));
+      if (myReview) {
+        setReviewForm({ rating: myReview.rating || 5, reviewText: myReview.reviewText || '' });
+      }
+
       setComments(commentRes?.data?.items || []);
       setPurchased(Boolean(projectData?.repoUrl || projectData?.filesBundleUrl));
     } catch {
@@ -527,46 +545,45 @@ export default function MarketplaceDetail() {
   return (
     <div className="space-y-5">
       {/* ── Header Info Card ──────────────────────────────────────────── */}
-      <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-6">
-        <div className="flex flex-col lg:flex-row items-start lg:items-stretch justify-between gap-6">
-          <div className="min-w-0 flex-1 flex flex-col">
-            {/* Breadcrumb */}
-            <div className="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500 mb-3">
-              <Link to="/marketplace/projects" className="hover:text-indigo-500 transition-colors">Marketplace</Link>
-              <span>/</span>
-              <span className="text-slate-600 dark:text-slate-300 font-medium truncate">{capitalizeFirst(project.title)}</span>
-            </div>
+      <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-8">
+        <div className="flex flex-col lg:flex-row items-start justify-between gap-10 lg:gap-16">
+          <div className="min-w-0 flex-1 flex flex-col pt-3">
+            <h1 className="text-sm lg:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight mb-2.5 tracking-tight">
+              <span>{capitalizeFirst(project.title || 'Project')}</span>
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl mb-8">
+              {project.description || project.shortDescription}
+            </p>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">{capitalizeFirst(project.title || 'Project')}</h1>
-            <p className="mt-3 text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-3xl">{project.description || project.shortDescription}</p>
+            <div className="flex flex-col items-start gap-4 mt-auto">
+              {/* Badges Row */}
+              <div className="flex flex-wrap items-center gap-3">
+                {project.category && (
+                  <span className="px-3.5 py-[5px] rounded-full border border-slate-200 dark:border-[#1F2F4D] text-slate-700 dark:text-slate-400 text-sm font-semibold bg-transparent">
+                    {project.category}
+                  </span>
+                )}
 
-            <div className="mt-4 flex flex-wrap items-center gap-2 mt-auto pt-4">
-              {project.status === 'ACTIVE' && (
-                <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-bold">Active</span>
-              )}
-              {project.category && (
-                <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-[#2A3446] text-slate-600 dark:text-slate-300 text-xs font-semibold">{project.category}</span>
-              )}
-              {project.ownerId && (
-                <span className="text-xs text-slate-400 dark:text-slate-500">Owner: <span className="text-slate-600 dark:text-slate-300 font-semibold">{getUserName(project.ownerId)}</span></span>
-              )}
-              {(project.totalSales || 0) >= 2 && (
-                <span className="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-bold inline-flex items-center gap-1">
-                  <Award className="w-3 h-3" /> Bestseller
-                </span>
-              )}
-              <div className="flex items-center gap-1">
-                <RatingStars rating={project.ratingAverage} size="w-4 h-4" />
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{Number(project.ratingAverage || 0).toFixed(1)} ({project.totalSales || 0} sales)</span>
+                <div className="flex items-center gap-1.5 px-3 py-[5px] rounded-full border border-slate-200 dark:border-[#1F2F4D] bg-transparent">
+                  <RatingStars rating={project.ratingAverage} size="w-[12px] h-[12px]" />
+                  <span className="text-sm text-slate-500 dark:text-slate-400 font-medium ml-1.5">{Number(project.ratingAverage || 0).toFixed(1)}</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-500 font-medium mx-0.5">{project.totalSales || 0} sales</span>
+                </div>
+              </div>
+
+              {/* Commission Row */}
+              <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-emerald-400/80 dark:border-[#064E3B] bg-emerald-200/70 dark:bg-[#064E3B]/40 text-emerald-800 dark:text-[#10b981] text-[13px] font-extrabold mt-1.5">
+                <span>{COMMISSION_RATE}% Platform Commission</span>
               </div>
             </div>
           </div>
+
           <ActionPanel project={project} purchased={purchased} isOwner={isOwner} buying={buying} onBuyNow={handleBuyNow} />
         </div>
       </div>
 
       {/* ── Media + Comments ──────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 xl:grid-cols-[1.5fr_0.85fr] gap-5 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[1.9fr_1fr] gap-5 items-stretch min-h-[500px] xl:h-[580px]">
         <MediaPreview gallery={gallery} activeMediaIndex={activeMediaIndex} setActiveMediaIndex={setActiveMediaIndex} />
         <CommentList
           comments={comments} commentText={commentText} setCommentText={setCommentText}

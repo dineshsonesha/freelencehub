@@ -115,7 +115,7 @@ export default function MyPurchases() {
   ];
 
   /* ── Shared centered table header helper ──────────────────── */
-  const Th = ({ children }) => <th className="text-center px-4 py-3">{children}</th>;
+  const Th = ({ children }) => <th className="text-center px-4 py-3"><div className="w-full flex justify-center">{children}</div></th>;
   const Td = ({ children, className = '' }) => <td className={`text-center px-4 py-3.5 ${className}`}>{children}</td>;
 
   return (

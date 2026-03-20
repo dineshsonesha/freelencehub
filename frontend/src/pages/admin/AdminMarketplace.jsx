@@ -278,7 +278,7 @@ export default function AdminMarketplace() {
               <thead className="table-header">
                 <tr>
                   {['Title', 'Owner', 'Category', 'Status', 'Price', 'Sales', 'Commission', 'Submitted', 'Actions'].map((h) => (
-                    <th key={h}>{h}</th>
+                    <th key={h} className="text-center"><div className="w-full flex justify-center">{h}</div></th>
                   ))}
                 </tr>
               </thead>

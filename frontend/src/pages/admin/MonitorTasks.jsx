@@ -246,9 +246,11 @@ export default function MonitorTasks() {
             <table className="w-full text-sm min-w-[900px]">
               <thead>
                 <tr className={`border-b ${isDark ? 'border-white/[0.06] bg-white/[0.025]' : 'border-slate-200 bg-slate-50'}`}>
-                  {['Title', 'Client', 'Developer', 'Budget', 'Status', 'Skills', 'Actions'].map(h => (
-                    <th key={h} className={`text-left px-5 py-3.5 text-[10px] font-bold uppercase tracking-[0.12em] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{h}</th>
-                  ))}
+                    {['Title', 'Client', 'Developer', 'Budget', 'Status', 'Skills', 'Actions'].map((h) => (
+                      <th key={h} className={`text-center px-5 py-3.5 text-[10px] font-bold uppercase tracking-[0.12em] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                        <div className="w-full flex justify-center">{h}</div>
+                      </th>
+                    ))}
                 </tr>
               </thead>
               <tbody>

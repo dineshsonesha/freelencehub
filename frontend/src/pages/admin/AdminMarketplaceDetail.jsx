@@ -3,25 +3,27 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft, CheckCircle, ChevronRight, DollarSign, ExternalLink,
   Loader2, MessageSquare, Search, ShoppingCart, Star, TrendingUp, X,
-  AlertTriangle, Store, Pencil, Trash2
+  AlertTriangle, Store, Pencil, Trash2, Download, LinkIcon, Percent, ChevronDown
 } from 'lucide-react';
 import { marketplaceApi } from '../../lib/api';
+import { buildMediaCandidates, normalizeMediaUrl } from '../../utils/mediaUrl';
 
 /* ── helpers ─────────────────────────────────────────────────── */
-const fmtInr  = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+const fmtInr = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
 const fmtDateShort = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : '—';
 const capitalize = (v) => { const t = String(v || '').trim(); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
-const getInitials = (n) => String(n || '').trim().split(' ').filter(Boolean).slice(0,2).map(w => w[0]?.toUpperCase()).join('') || 'U';
-const getUserName = (u) => { if (!u) return 'User'; if (typeof u === 'string') return u; return u?.name || u?.fullName || 'User'; };
+const getInitials = (n) => String(n || '').trim().split(' ').filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase()).join('') || 'U';
+const getUserName = (u) => { if (!u) return 'User'; if (typeof u === 'string') return u; return u?.name || u?.fullName || u?.username || 'User'; };
+const getAvatarValue = (u) => (u && typeof u !== 'string') ? (u?.profilePicture || u?.avatar || u?.profileImage || u?.photoUrl || u?.image || u?.picture || '') : '';
 
 const COMMISSION_RATE = 10;
 
 const STATUS_COLORS = {
-  ACTIVE:           'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30',
+  ACTIVE: 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30',
   PENDING_APPROVAL: 'text-amber-700   dark:text-amber-400   bg-amber-50   dark:bg-amber-500/10   border-amber-200   dark:border-amber-500/30',
-  REJECTED:         'text-rose-700    dark:text-rose-400    bg-rose-50    dark:bg-rose-500/10    border-rose-200    dark:border-rose-500/30',
-  DISABLED:         'text-slate-600   dark:text-slate-400   bg-slate-100  dark:bg-slate-500/10   border-slate-200   dark:border-slate-500/30',
+  REJECTED: 'text-rose-700    dark:text-rose-400    bg-rose-50    dark:bg-rose-500/10    border-rose-200    dark:border-rose-500/30',
+  DISABLED: 'text-slate-600   dark:text-slate-400   bg-slate-100  dark:bg-slate-500/10   border-slate-200   dark:border-slate-500/30',
 };
 
 function StatusBadge({ status }) {
@@ -34,10 +36,49 @@ function StatusBadge({ status }) {
 }
 
 function Avatar({ userInfo, size = 'w-8 h-8', textSize = 'text-xs' }) {
+  const sources = useMemo(() => buildMediaCandidates(getAvatarValue(userInfo)), [userInfo]);
+  const [idx, setIdx] = useState(0);
+  useEffect(() => { setIdx(0); }, [sources]);
   const name = getUserName(userInfo);
+  const src = sources[idx] || '';
+  if (src) return (
+    <img src={src} alt={name} className={`${size} rounded-full object-cover shrink-0 bg-slate-700`}
+      onError={() => setIdx(p => (p + 1 < sources.length ? p + 1 : p))} />
+  );
   return (
-    <div className={`${size} rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center ${textSize} font-bold text-white shrink-0`}>
+    <div className={`${size} rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center ${textSize} font-bold text-white shrink-0 shadow-sm`}>
       {getInitials(name)}
+    </div>
+  );
+}
+
+function AdminActionPanel({ project, onUpdateStatus, onDelete }) {
+  const zipUrl = normalizeMediaUrl(project?.filesBundleUrl);
+  return (
+    <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-slate-50 dark:bg-[#0F172A] p-6 flex flex-col gap-3 w-full lg:w-[320px] shrink-0">
+      <p className="card-label text-slate-400 mb-1">Quick Actions</p>
+      
+      {zipUrl && (
+        <a href={zipUrl} target="_blank" rel="noreferrer"
+          className="w-full h-11 rounded-xl bg-emerald-600 hover:brightness-110 text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-all">
+          <Download className="w-4 h-4" /> Download ZIP
+        </a>
+      )}
+
+      {project?.repoUrl && (
+        <a href={project.repoUrl} target="_blank" rel="noreferrer"
+          className="w-full h-10 rounded-xl border border-slate-200 dark:border-[#2A3446] hover:bg-white dark:hover:bg-[#1E293B] text-slate-700 dark:text-slate-300 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors">
+          <ExternalLink className="w-4 h-4" /> GitHub Repository
+        </a>
+      )}
+
+      {project?.liveDemoUrl && (
+        <a href={normalizeMediaUrl(project.liveDemoUrl)} target="_blank" rel="noreferrer"
+          className="w-full h-10 rounded-xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors hover:brightness-105">
+          <LinkIcon className="w-4 h-4" /> Open Live Demo
+        </a>
+      )}
+
     </div>
   );
 }
@@ -45,7 +86,7 @@ function Avatar({ userInfo, size = 'w-8 h-8', textSize = 'text-xs' }) {
 function RatingStars({ rating = 0, size = 'w-3 h-3' }) {
   return (
     <div className="flex items-center gap-0.5">
-      {[1,2,3,4,5].map(i => (
+      {[1, 2, 3, 4, 5].map(i => (
         <Star key={i} className={`${size} ${i <= Math.round(rating) ? 'text-amber-400 fill-amber-400' : 'text-slate-500 dark:text-slate-600'}`} />
       ))}
     </div>
@@ -57,15 +98,17 @@ export default function AdminMarketplaceDetail() {
   const { projectId } = useParams();
   const navigate = useNavigate();
 
-  const [loading, setLoading]   = useState(true);
-  const [project, setProject]   = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [project, setProject] = useState(null);
   const [purchases, setPurchases] = useState([]);
   const [comments, setComments] = useState([]);
-  const [reviews, setReviews]   = useState([]);
+  const [reviews, setReviews] = useState([]);
+  const [reviewFilter, setReviewFilter] = useState('ALL');
   const [updateModal, setUpdateModal] = useState(false);
-  const [action, setAction]     = useState('ACTIVE');
-  const [reason, setReason]     = useState('');
-  const [saving, setSaving]     = useState(false);
+  const [action, setAction] = useState('ACTIVE');
+  const [reason, setReason] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [statusSelectOpen, setStatusSelectOpen] = useState(false);
 
   const loadAll = async () => {
     setLoading(true);
@@ -77,7 +120,7 @@ export default function AdminMarketplaceDetail() {
       ]);
       const proj = projRes?.data || null;
       setProject(proj);
-      setReviews(revRes?.data?.items  || []);
+      setReviews(revRes?.data?.items || []);
       setComments(comRes?.data?.items || []);
 
       // Try to load purchases if admin API exposes it
@@ -99,6 +142,13 @@ export default function AdminMarketplaceDetail() {
     const commission = Math.round(gross * COMMISSION_RATE / 100);
     return { price, sales, gross, commission };
   }, [project]);
+
+  const reviewStats = useMemo(() => {
+    const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    reviews.forEach(r => { const s = Math.min(5, Math.max(1, Math.round(Number(r?.rating || 0)))); counts[s]++; });
+    return { counts, total: reviews.length };
+  }, [reviews]);
+  const filteredReviews = useMemo(() => reviewFilter === 'ALL' ? reviews : reviews.filter(r => Math.round(Number(r?.rating || 0)) === Number(reviewFilter)), [reviews, reviewFilter]);
 
   const handleUpdateStatus = async () => {
     setSaving(true);
@@ -149,43 +199,34 @@ export default function AdminMarketplaceDetail() {
         </button>
       </div>
 
-      {/* ── Project Info Card ────────────────────────────────── */}
+      {/* ── Header Info Card ──────────────────────────────────────────── */}
       <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-6">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-col lg:flex-row items-start lg:items-stretch justify-between gap-6">
+          <div className="min-w-0 flex-1 flex flex-col">
             <div className="flex items-center gap-3 flex-wrap mb-2">
               <h1 className="text-2xl font-black text-slate-900 dark:text-white">{capitalize(project.title)}</h1>
               <StatusBadge status={project.status} />
             </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
               <span className="text-slate-400 dark:text-slate-500">Owner:</span>{' '}
               <span className="font-semibold text-slate-700 dark:text-slate-300">{getUserName(project.ownerId)}</span>
               {project.category && <> &nbsp;·&nbsp; <span className="font-medium">{project.category}</span></>}
             </p>
+
+            <div className="flex-1 min-h-0">
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-none">
+                {project.description || project.shortDescription || 'No description provided.'}
+              </p>
+            </div>
+
             {project.rejectionReason && (
-              <div className="mt-2 flex items-start gap-2 px-3 py-2 rounded-lg bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 text-rose-700 dark:text-rose-400 text-sm">
+              <div className="mt-6 flex items-start gap-2 px-3 py-2 rounded-lg bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 text-rose-700 dark:text-rose-400 text-sm">
                 <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
                 <span><span className="font-bold">Rejection reason:</span> {project.rejectionReason}</span>
               </div>
             )}
-            <p className="mt-3 text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-2xl">{project.description || project.shortDescription}</p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {project.liveDemoUrl && (
-              <a href={project.liveDemoUrl} target="_blank" rel="noreferrer"
-                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-[#2A3446] bg-slate-50 dark:bg-[#1E293B] text-slate-700 dark:text-slate-300 text-sm font-semibold inline-flex items-center gap-2 hover:bg-slate-100 dark:hover:bg-[#243552] transition-colors">
-                <ExternalLink className="w-4 h-4" /> Open Demo
-              </a>
-            )}
-            <button onClick={() => setUpdateModal(true)}
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors">
-              <Pencil className="w-3.5 h-3.5" /> Update Status
-            </button>
-            <button onClick={handleDelete}
-              className="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors">
-              <Trash2 className="w-3.5 h-3.5" /> Delete
-            </button>
-          </div>
+          <AdminActionPanel project={project} onUpdateStatus={() => setUpdateModal(true)} onDelete={handleDelete} />
         </div>
       </div>
 
@@ -208,10 +249,10 @@ export default function AdminMarketplaceDetail() {
       </div>
 
       {/* ── Purchases + Comments (split grid) ────────────────── */}
-      <div className="grid grid-cols-1 xl:grid-cols-[1fr_0.8fr] gap-5">
+      <div className="grid grid-cols-1 xl:grid-cols-[1.5fr_0.85fr] gap-5 items-stretch">
         {/* Purchases table */}
-        <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-100 dark:border-[#2A3446] bg-slate-50/50 dark:bg-[#0F172A]/50 flex items-center gap-2">
+        <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] overflow-hidden flex flex-col h-[520px]">
+          <div className="px-5 py-4 border-b border-slate-100 dark:border-[#2A3446] bg-slate-50/50 dark:bg-[#0F172A]/50 flex items-center gap-2 shrink-0">
             <ShoppingCart className="w-4 h-4 text-indigo-400" />
             <h2 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">Purchases</h2>
             {purchases.length > 0 && <span className="ml-auto text-xs text-slate-400">{purchases.length} total</span>}
@@ -223,32 +264,47 @@ export default function AdminMarketplaceDetail() {
             </div>
           ) : (
             <>
-              <div className="overflow-x-auto">
-                <table className="data-table w-full">
-                  <thead className="table-header">
+              <div className="flex-1 min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: '#334155 transparent' }}>
+                <table className="data-table w-full relative table-fixed">
+                  <thead className="table-header border-b border-slate-100 dark:border-[#2A3446] sticky top-0 bg-white dark:bg-[#111827] z-10">
                     <tr>
-                      <th className="text-left pl-5">Buyer</th>
-                      <th className="text-center">Amount</th>
-                      <th className="text-center">Date</th>
+                      <th className="w-[25%] text-center py-3 text-xs font-bold text-slate-500 uppercase"><div className="w-full flex justify-center">Buyer</div></th>
+                      <th className="w-[25%] text-center py-3 text-xs font-bold text-slate-500 uppercase"><div className="w-full flex justify-center">Amount</div></th>
+                      <th className="w-[25%] text-center py-3 text-xs font-bold text-slate-500 uppercase"><div className="w-full flex justify-center">Date</div></th>
+                      <th className="w-[25%] text-center py-3 text-xs font-bold text-slate-500 uppercase"><div className="w-full flex justify-center">Action</div></th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-slate-100 dark:divide-[#2A3446]">
                     {purchases.map((p, idx) => (
-                      <tr key={p._id || idx} className="table-row">
-                        <td className="pl-5">
-                          <div className="flex items-center gap-2">
+                      <tr key={p._id || idx} className="table-row hover:bg-slate-50 dark:hover:bg-[#0F172A] transition-colors">
+                        <td className="text-center py-3">
+                          <div className="flex items-center justify-center gap-2">
                             <Avatar userInfo={p.buyerId} size="w-7 h-7" textSize="text-[10px]" />
                             <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{getUserName(p.buyerId)}</span>
                           </div>
                         </td>
-                        <td className="text-center font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{fmtInr(p.amountPaid)}</td>
-                        <td className="text-center text-xs text-slate-400 dark:text-slate-500">{fmtDate(p.purchaseDate || p.createdAt)}</td>
+                        <td className="text-center py-3 font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{fmtInr(p.amountPaid)}</td>
+                        <td className="text-center py-3 text-xs text-slate-400 dark:text-slate-500">{fmtDate(p.purchaseDate || p.createdAt)}</td>
+                        <td className="text-center py-3">
+                          <button onClick={() => {
+                            const text = `RECEIPT\n\nProject: ${project?.title}\nBuyer: ${getUserName(p.buyerId)}\nAmount: ${fmtInr(p.amountPaid)}\nDate: ${fmtDate(p.purchaseDate || p.createdAt)}\nPayment ID: ${p.paymentId || p._id}`;
+                            const blob = new Blob([text], { type: 'text/plain' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `Receipt_${p.paymentId || p._id}.txt`;
+                            a.click();
+                            URL.revokeObjectURL(url);
+                          }} className="text-indigo-600 hover:text-indigo-500 font-semibold text-xs inline-flex items-center justify-center gap-1 transition-colors group">
+                            <Download className="w-3.5 h-3.5 group-hover:-translate-y-0.5 transition-transform" /> Receipt
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <p className="px-5 py-2.5 text-xs text-slate-400 dark:text-slate-500 border-t border-slate-100 dark:border-[#2A3446]">
+              <p className="shrink-0 px-5 py-2.5 text-xs text-slate-400 dark:text-slate-500 border-t border-slate-100 dark:border-[#2A3446]">
                 Total purchases: {purchases.length}
               </p>
             </>
@@ -256,44 +312,45 @@ export default function AdminMarketplaceDetail() {
         </div>
 
         {/* Comments panel */}
-        <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] overflow-hidden flex flex-col">
-          <div className="px-5 py-4 border-b border-slate-100 dark:border-[#2A3446] bg-slate-50/50 dark:bg-[#0F172A]/50 flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-indigo-400" />
-            <h2 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">Comments</h2>
-            {comments.length > 0 && <span className="ml-auto text-xs text-slate-400">{comments.length} total</span>}
+        <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5 flex flex-col h-[520px]">
+          <div className="flex items-center gap-2 mb-4 shrink-0">
+            <MessageSquare className="w-5 h-5 text-indigo-400" />
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">Comments</h3>
+            <span className="ml-auto text-xs text-slate-400 dark:text-slate-500">{comments.length} total</span>
           </div>
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-[#2A3446]" style={{ maxHeight: '380px', scrollbarWidth: 'thin', scrollbarColor: '#334155 transparent' }}>
+          <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-4" style={{ scrollbarWidth: 'thin', scrollbarColor: '#334155 transparent' }}>
             {comments.length === 0 ? (
-              <div className="p-10 text-center text-slate-400 dark:text-slate-500 text-sm">
-                <MessageSquare className="w-7 h-7 text-slate-300 dark:text-slate-700 mx-auto mb-2" /> No comments yet
+              <div className="h-full flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 gap-2 text-sm">
+                <MessageSquare className="w-7 h-7 text-slate-300 dark:text-slate-600" />
+                <p>No comments yet.</p>
               </div>
             ) : (
-              comments.map((c) => (
-                <div key={c._id} className="px-5 py-3.5 hover:bg-slate-50 dark:hover:bg-[#0F172A] transition-colors">
+              comments.map((comment) => (
+                <div key={comment._id} className="bg-transparent">
                   <div className="flex items-start gap-2.5">
-                    <Avatar userInfo={c.authorId} size="w-7 h-7" textSize="text-[10px]" />
+                    <Avatar userInfo={comment?.authorId} size="w-8 h-8" textSize="text-[10px]" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{getUserName(c.authorId)}</p>
-                        <span className="text-[11px] text-slate-400 dark:text-slate-500 shrink-0">{fmtDateShort(c.createdAt)}</span>
+                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{getUserName(comment?.authorId)}</p>
+                        <span className="text-[11px] text-slate-400 dark:text-slate-500 shrink-0">{fmtDateShort(comment?.createdAt)}</span>
                       </div>
-                      <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words">{c.content}</p>
-                      {/* Replies */}
-                      {Array.isArray(c.replies) && c.replies.length > 0 && (
-                        <div className="mt-1.5 pl-3 border-l-2 border-indigo-300 dark:border-indigo-500/30 space-y-1.5 ml-0.5">
-                          {c.replies.map(r => (
-                            <div key={r._id} className="flex items-start gap-2">
-                              <Avatar userInfo={r.authorId} size="w-5 h-5" textSize="text-[9px]" />
-                              <div>
-                                <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{getUserName(r.authorId)}</p>
-                                <p className="text-xs text-slate-600 dark:text-slate-300">{r.content}</p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words">{comment.content}</p>
                     </div>
                   </div>
+                  {/* Replies */}
+                  {Array.isArray(comment?.replies) && comment.replies.length > 0 && (
+                    <div className="mt-3 ml-10 border-l-2 border-indigo-200 dark:border-indigo-500/30 pl-3 space-y-3">
+                      {comment.replies.map((reply) => (
+                        <div key={reply._id} className="flex items-start gap-2.5">
+                          <Avatar userInfo={reply?.authorId} size="w-6 h-6" textSize="text-[10px]" />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{getUserName(reply?.authorId)}</p>
+                            <p className="text-xs text-slate-600 dark:text-slate-300 break-words mt-0.5">{reply?.content}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))
             )}
@@ -302,44 +359,99 @@ export default function AdminMarketplaceDetail() {
       </div>
 
       {/* ── Reviews Section ───────────────────────────────────── */}
-      <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 dark:border-[#2A3446] bg-slate-50/50 dark:bg-[#0F172A]/50 flex items-center gap-2">
-          <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-          <h2 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">Reviews</h2>
-          <div className="flex items-center gap-1.5 ml-2">
-            <RatingStars rating={project.ratingAverage} />
-            <span className="text-xs text-slate-500 dark:text-slate-400">{Number(project.ratingAverage || 0).toFixed(1)} · {reviews.length} reviews</span>
+      <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5">
+        <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
+          <div className="flex items-center gap-2">
+            <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
+            <div>
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">Reviews</h2>
+              <p className="text-xs text-slate-400 dark:text-slate-500">{reviewStats.total} reviews · {Number(project.ratingAverage || 0).toFixed(1)} average</p>
+            </div>
           </div>
-        </div>
-        {reviews.length === 0 ? (
-          <div className="p-10 text-center text-slate-400 dark:text-slate-500 text-sm">
-            <Star className="w-7 h-7 text-slate-300 dark:text-slate-700 mx-auto mb-2" /> No reviews yet
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-100 dark:divide-[#2A3446]">
-            {reviews.map(r => (
-              <div key={r._id} className="px-5 py-4 hover:bg-slate-50 dark:hover:bg-[#0F172A] transition-colors flex items-start gap-3">
-                <Avatar userInfo={r.buyerId} size="w-8 h-8" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{getUserName(r.buyerId) || 'Verified Buyer'}</p>
-                    <div className="flex items-center gap-2">
-                      <RatingStars rating={r.rating} />
-                      <span className="text-[11px] text-slate-400 dark:text-slate-500">{fmtDateShort(r.createdAt)}</span>
-                    </div>
-                  </div>
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{r.reviewText}</p>
-                  {r?.developerReply?.text && (
-                    <div className="mt-2 pl-3 border-l-2 border-indigo-300 dark:border-indigo-500/30 text-xs">
-                      <p className="font-bold text-indigo-600 dark:text-indigo-400">Owner Reply</p>
-                      <p className="text-slate-500 dark:text-slate-400 mt-0.5">{r.developerReply.text}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            {['ALL', '5', '4', '3', '2', '1'].map((key) => (
+              <button key={key} onClick={() => setReviewFilter(key)}
+                className={`h-8 px-3.5 rounded-xl text-xs font-bold transition-all ${reviewFilter === key
+                  ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-900/20'
+                  : 'bg-slate-100 dark:bg-[#1E293B] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#243552]'
+                  }`}>
+                {key === 'ALL' ? 'All' : `${key}★`}
+              </button>
             ))}
           </div>
-        )}
+        </div>
+
+        <div className="grid grid-cols-1 xl:grid-cols-[2fr_0.85fr] gap-5 items-start">
+          <div className="overflow-y-auto pr-1" style={{ maxHeight: '480px', scrollbarWidth: 'thin', scrollbarColor: '#334155 transparent' }}>
+            {filteredReviews.length === 0 ? (
+              <div className="text-center py-8 text-slate-400 dark:text-slate-500 text-sm">No reviews match this filter.</div>
+            ) : (
+              <div className="space-y-3">
+                {filteredReviews.map(r => (
+                  <div key={r._id} className="rounded-xl border border-slate-100 dark:border-[#1F2F4D] bg-slate-50 dark:bg-[#0F172A] p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                        <Avatar userInfo={r.buyerId} size="w-9 h-9" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{getUserName(r.buyerId) || 'Verified Buyer'}</p>
+                            <RatingStars rating={r.rating} size="w-3.5 h-3.5" />
+                          </div>
+                          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{r.reviewText || 'Great project.'}</p>
+                          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">{fmtDate(r.createdAt)}</p>
+                        </div>
+                      </div>
+                    </div>
+                    {r?.developerReply?.text && (
+                      <div className="mt-3 ml-11 flex items-start gap-2 pl-3 border-l-2 border-indigo-300 dark:border-indigo-500/40">
+                        <Avatar userInfo={r?.developerReply?.repliedBy || project?.ownerId} size="w-6 h-6" textSize="text-[10px]" />
+                        <div>
+                          <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                            {r?.developerReply?.repliedBy ? getUserName(r.developerReply.repliedBy) : (getUserName(project?.ownerId) || 'Owner')}
+                          </p>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{r.developerReply.text}</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-slate-100 dark:border-[#1F2F4D] bg-slate-50 dark:bg-[#0F172A] p-5 sticky top-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">Rating Summary</h3>
+              <span className="text-xs text-slate-400 dark:text-slate-500">{reviewStats.total} reviews</span>
+            </div>
+            <div className="flex items-center gap-3 mb-5">
+              <p className="text-[2.5rem] leading-none font-black text-slate-900 dark:text-white tabular-nums">
+                {Number(project.ratingAverage || 0).toFixed(1)}
+              </p>
+              <div>
+                <RatingStars rating={project.ratingAverage} size="w-4 h-4" />
+                <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">out of 5</p>
+              </div>
+            </div>
+            <div className="space-y-2.5">
+              {[5, 4, 3, 2, 1].map((score) => {
+                const count = reviewStats.counts[score] || 0;
+                const pct = reviewStats.total ? (count / reviewStats.total) * 100 : 0;
+                return (
+                  <button key={score} onClick={() => setReviewFilter(String(score))}
+                    className="w-full flex items-center gap-2.5 hover:opacity-80 transition-opacity group">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 w-6 text-right shrink-0">{score}★</span>
+                    <div className="flex-1 h-2 rounded-full bg-slate-200 dark:bg-[#1E293B] overflow-hidden">
+                      <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500"
+                        style={{ width: `${pct}%` }} />
+                    </div>
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 w-3 text-right shrink-0">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* ── Update Status Modal ───────────────────────────────── */}
@@ -354,17 +466,51 @@ export default function AdminMarketplaceDetail() {
             </div>
             <div className="p-6 space-y-4">
               <div>
-                <p className="text-xs text-slate-400 mb-1">Project</p>
-                <p className="text-sm font-bold text-slate-800 dark:text-slate-200">{capitalize(project.title)}</p>
+                <p className="text-[10px] tracking-[0.15em] text-slate-500 font-bold uppercase mb-1.5">Project</p>
+                <p className="text-sm font-extrabold text-slate-800 dark:text-white">{capitalize(project.title)}</p>
               </div>
-              <div>
-                <label className="text-xs text-slate-400 font-semibold block mb-2">New Status</label>
-                <select value={action} onChange={e => setAction(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#1E293B] border border-slate-200 dark:border-[#2A3446] text-slate-800 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
-                  <option value="ACTIVE">✅ Approve — Set Active</option>
-                  <option value="REJECTED">❌ Reject</option>
-                  <option value="DISABLED">🚫 Disable</option>
-                </select>
+              
+              <div className="relative">
+                <label className="text-[10px] tracking-[0.15em] text-slate-500 font-bold uppercase block mb-2">New Status</label>
+                
+                {/* Custom Select Button */}
+                <button
+                  type="button"
+                  onClick={() => setStatusSelectOpen(!statusSelectOpen)}
+                  className={`w-full px-4 py-2.5 rounded-xl bg-transparent border ${statusSelectOpen ? 'border-indigo-500 ring-4 ring-indigo-500/20' : 'border-slate-300 dark:border-[#334155] hover:border-slate-400 dark:hover:border-[#475569]'} text-left text-sm text-slate-800 dark:text-slate-200 font-medium flex items-center justify-between transition-all`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    {action === 'ACTIVE' && <span>✅ Approve — Set Active</span>}
+                    {action === 'REJECTED' && <span>❌ Reject</span>}
+                    {action === 'DISABLED' && <span>🚫 Disable</span>}
+                  </span>
+                  <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${statusSelectOpen ? 'rotate-180 text-indigo-500' : ''}`} />
+                </button>
+
+                {/* Dropdown Options List */}
+                {statusSelectOpen && (
+                  <div className="absolute left-0 right-0 mt-2 p-1.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-[#334155] shadow-2xl z-50 flex flex-col">
+                    {[
+                      { val: 'ACTIVE', label: '✅ Approve — Set Active' },
+                      { val: 'REJECTED', label: '❌ Reject' },
+                      { val: 'DISABLED', label: '🚫 Disable' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.val}
+                        type="button"
+                        onClick={() => { setAction(opt.val); setStatusSelectOpen(false); }}
+                        className={`w-full px-3 py-2 rounded-lg text-sm text-left transition-colors font-medium flex items-center justify-between
+                          ${action === opt.val 
+                            ? 'bg-blue-600 text-white shadow-md' 
+                            : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#1e293b] hover:text-slate-900 dark:hover:text-white'
+                          }
+                        `}
+                      >
+                        <span>{opt.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
               {(action === 'REJECTED' || action === 'DISABLED') && (
                 <div>

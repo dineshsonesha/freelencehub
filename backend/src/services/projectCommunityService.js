@@ -53,6 +53,7 @@ class ProjectCommunityService {
     const [items, total] = await Promise.all([
       ProjectReview.find(filter)
         .populate('buyerId', 'name profilePicture role')
+        .populate('developerReply.repliedBy', 'name profilePicture role')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit),

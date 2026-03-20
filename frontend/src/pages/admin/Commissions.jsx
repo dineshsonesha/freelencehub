@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { adminApi } from '../../lib/api';
 import { DollarSign, TrendingUp, Briefcase, Users, CheckCircle2, RefreshCw, Search, X, ChevronDown } from 'lucide-react';
 
@@ -191,7 +191,7 @@ export default function Commissions() {
               <thead>
                 <tr className="border-b border-slate-100">
                   {['#', 'Job / Project', 'Client', 'Developer', 'Job Value', 'Commission', 'Date'].map(h => (
-                    <th key={h} className="text-left text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] px-5 py-3">{h}</th>
+                    <th key={h} className="text-center text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em] px-5 py-3"><div className="w-full flex justify-center">{h}</div></th>
                   ))}
                 </tr>
               </thead>
