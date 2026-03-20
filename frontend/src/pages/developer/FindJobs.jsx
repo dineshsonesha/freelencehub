@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { tasksApi } from '../../lib/api';
 import {
@@ -72,7 +72,7 @@ export default function FindJobs() {
 
       {/* â”€â”€ Search + Filter Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {/* ── Search + Filter Bar ─────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm overflow-hidden">
 
         {/* Single row on laptop, stacked on mobile */}
         <div className="flex flex-col sm:flex-row gap-2.5 p-3 sm:p-4">
@@ -267,7 +267,7 @@ export default function FindJobs() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 p-14 text-center shadow-sm">
+        <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] p-14 text-center shadow-sm">
           <div className="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Briefcase className="w-7 h-7 text-indigo-300"/>
           </div>
@@ -340,7 +340,7 @@ export default function FindJobs() {
                   to={`/developer/find-jobs/${task._id}`}
                   className="mt-auto w-full flex items-center justify-center py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-colors shadow-sm shadow-emerald-900/20"
                 >
-                  View &amp; Apply
+                  View & Apply
                 </Link>
               </div>
             </div>

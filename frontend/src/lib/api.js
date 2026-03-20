@@ -153,6 +153,10 @@ export const marketplaceApi = {
   replyComment:       (projectId, commentId, content) => api.post(`/projects/${projectId}/comments/${commentId}/reply`, { content }),
   likeComment:        (commentId) => api.post(`/projects/comments/${commentId}/like`, {}),
   reportComment:      (commentId) => api.post(`/projects/comments/${commentId}/report`, {}),
+
+  // Admin helpers (thin wrappers for AdminMarketplaceDetail)
+  updateProjectStatus: (projectId, { status, reason }) => api.patch(`/projects/admin/${projectId}/approval`, { status, reason }),
+  getProjectPurchases: (projectId) => api.get(`/projects/${projectId}/purchases`),
 };
 
 // ── Notifications ─────────────────────────────────────────────────────────

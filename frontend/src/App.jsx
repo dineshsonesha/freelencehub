@@ -70,6 +70,7 @@ import ManageUsers      from './pages/admin/ManageUsers';
 import MonitorTasks     from './pages/admin/MonitorTasks';
 import Commissions      from './pages/admin/Commissions';
 import AdminMarketplace from './pages/admin/AdminMarketplace';
+import AdminMarketplaceDetail from './pages/admin/AdminMarketplaceDetail';
 import AdminSettings    from './pages/admin/Settings';
 import AdminStatistics from './pages/admin/Statistics';
 import ClientStats     from './pages/client/Statistics';
@@ -195,7 +196,8 @@ export default function App() {
                 <Route path="stats"                 element={<AdminStatistics />} />
                 <Route path="settings"              element={<AdminSettings />} />
                 <Route path="tasks/:taskId/arbitration" element={<TaskArbitration />} />
-                              <Route path="marketplace"              element={<AdminMarketplace />} />
+                <Route path="marketplace"              element={<AdminMarketplace />} />
+                <Route path="marketplace/:projectId"    element={<AdminMarketplaceDetail />} />
               </Route>
 
               {/* ── Marketplace (client + developer) ─────────────── */}
