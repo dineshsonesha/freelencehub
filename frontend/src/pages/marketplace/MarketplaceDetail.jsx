@@ -68,6 +68,13 @@ const widthClassByPercent = (percent) => {
   return 'w-11/12';
 };
 
+const isVideoMedia = (value) => {
+  const url = String(value || '').toLowerCase();
+  if (!url) return false;
+  if (url.startsWith('data:video/')) return true;
+  return /\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(url);
+};
+
 function RatingStars({ rating = 0, size = 'w-3.5 h-3.5' }) {
   return (
     <div className="flex items-center gap-0.5">
@@ -159,7 +166,7 @@ function ActionPanel({ project, purchased, isOwner, buying, onBuyNow }) {
           href={zipUrl}
           target="_blank"
           rel="noreferrer"
-          className="mt-5 w-full h-12 rounded-xl bg-emerald-600 hover:brightness-110 text-white font-semibold text-sm transition-all duration-200 inline-flex items-center justify-center gap-2"
+          className="mt-5 w-full h-11 rounded-xl bg-emerald-600 hover:brightness-110 text-white font-semibold text-sm transition-all duration-200 inline-flex items-center justify-center gap-2"
         >
           <Download className="w-4 h-4" /> Download ZIP
         </a>
@@ -172,7 +179,7 @@ function ActionPanel({ project, purchased, isOwner, buying, onBuyNow }) {
               href={project.repoUrl}
               target="_blank"
               rel="noreferrer"
-              className="w-full h-12 rounded-xl border border-white/10 hover:bg-white/5 text-slate-200 font-semibold text-sm transition-all duration-200 inline-flex items-center justify-center gap-2"
+              className="w-full h-11 rounded-xl border border-white/10 hover:bg-white/5 text-slate-200 font-semibold text-sm transition-all duration-200 inline-flex items-center justify-center gap-2"
             >
               <ExternalLink className="w-4 h-4" /> GitHub Repository
             </a>
@@ -183,7 +190,7 @@ function ActionPanel({ project, purchased, isOwner, buying, onBuyNow }) {
               href={normalizeMediaUrl(project.liveDemoUrl)}
               target="_blank"
               rel="noreferrer"
-              className="w-full h-12 rounded-xl border border-white/10 hover:bg-white/5 text-slate-200 font-semibold text-sm transition-all duration-200 inline-flex items-center justify-center gap-2"
+              className="w-full h-11 rounded-xl border border-white/10 hover:bg-white/5 text-slate-200 font-semibold text-sm transition-all duration-200 inline-flex items-center justify-center gap-2"
             >
               <LinkIcon className="w-4 h-4" /> Live Demo
             </a>
@@ -205,17 +212,17 @@ function ProjectCard({ project, purchased, isOwner, buying, onBuyNow, commission
           </p>
 
           <div className="mt-4 lg:mt-auto">
-            <div className="flex flex-wrap items-center gap-4">
-              <span className="px-4 py-1.5 rounded-full border border-white/10 bg-[#0e1a35] text-slate-200 text-sm font-semibold">{capitalizeFirst(project?.category || 'General')}</span>
-              <span className="px-4 py-1.5 rounded-full border border-white/10 bg-[#0e1a35] inline-flex items-center gap-2.5">
-                <RatingStars rating={project?.ratingAverage} size="w-5 h-5" />
-                <span className="text-sm font-semibold text-slate-300">{Number(project?.ratingAverage || 0).toFixed(1)}</span>
-                <span className="text-sm font-semibold text-slate-300">{project?.totalSales || 0} sales</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="px-3 py-1 rounded-full border border-white/10 bg-[#0e1a35] text-slate-200 text-xs font-semibold">{capitalizeFirst(project?.category || 'General')}</span>
+              <span className="px-3 py-1 rounded-md border border-white/10 bg-[#0e1a35] inline-flex items-center gap-2">
+                <RatingStars rating={project?.ratingAverage} size="w-4 h-4" />
+                <span className="text-xs font-semibold text-slate-300">{Number(project?.ratingAverage || 0).toFixed(1)}</span>
+                <span className="text-xs font-semibold text-slate-300">{project?.totalSales || 0} sales</span>
               </span>
             </div>
 
-            <div className="mt-3 inline-flex items-center gap-2 px-5 py-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-sm font-semibold">
-              <Percent className="w-5 h-5" /> {commissionRate}% Platform Commission
+            <div className="mt-2.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs font-semibold">
+              <Percent className="w-4 h-4" /> {commissionRate}% Platform Commission
             </div>
           </div>
         </div>
@@ -367,6 +374,7 @@ export default function MarketplaceDetail() {
   const [replyDrafts, setReplyDrafts] = useState({});
   const [replyingReviewId, setReplyingReviewId] = useState('');
   const [reviewFilter, setReviewFilter] = useState('ALL');
+  const [activeMediaIndex, setActiveMediaIndex] = useState(0);
 
   const loadData = async () => {
     setLoading(true);
@@ -396,13 +404,29 @@ export default function MarketplaceDetail() {
     loadData();
   }, [projectId]);
 
+  useEffect(() => {
+    if (!project) return;
+    console.log('Marketplace media from backend:', {
+      demoVideoUrl: project?.demoVideoUrl,
+      thumbnailUrl: project?.thumbnailUrl,
+      galleryUrls: project?.galleryUrls,
+      liveDemoUrl: project?.liveDemoUrl,
+      filesBundleUrl: project?.filesBundleUrl,
+    });
+  }, [project]);
+
   const gallery = useMemo(() => {
     if (!project) return [];
-    return [project.thumbnailUrl, ...(project.galleryUrls || [])]
+    return [project.demoVideoUrl, project.thumbnailUrl, ...(project.galleryUrls || [])]
       .map((value) => normalizeMediaUrl(value))
       .filter(Boolean)
+      .filter((value, index, list) => list.indexOf(value) === index)
       .slice(0, 8);
   }, [project]);
+
+  useEffect(() => {
+    setActiveMediaIndex(0);
+  }, [gallery]);
 
   const isOwner = String(project?.ownerId?._id || project?.ownerId || '') === String(currentUserId || '');
 
@@ -473,6 +497,7 @@ export default function MarketplaceDetail() {
       alert('Failed to add comment');
     }
   };
+
 
   const onReplyToComment = async (commentId) => {
     const text = (commentReplyDrafts[commentId] || '').trim();
@@ -557,11 +582,21 @@ export default function MarketplaceDetail() {
       <section className="grid grid-cols-1 xl:grid-cols-[2fr_0.95fr] gap-5 items-stretch min-h-[560px]">
         <div className="rounded-[20px] border border-white/10 bg-[#101d38] p-4 h-full hover:shadow-[0_0_0_1px_rgba(255,255,255,0.06)] transition-all duration-200">
           <div className="rounded-2xl border border-white/10 bg-black overflow-hidden h-full">
-            {gallery[0] ? (
-              gallery[0].includes('video') ? (
-                <video src={gallery[0]} controls className="w-full h-full min-h-[520px] object-cover" />
+            {gallery[activeMediaIndex] ? (
+              isVideoMedia(gallery[activeMediaIndex]) ? (
+                <video
+                  src={gallery[activeMediaIndex]}
+                  controls
+                  className="w-full h-full min-h-[520px] object-cover"
+                  onError={() => setActiveMediaIndex((prev) => (prev + 1 < gallery.length ? prev + 1 : prev))}
+                />
               ) : (
-                <img src={gallery[0]} alt="Project preview" className="w-full h-full min-h-[520px] object-cover" />
+                <img
+                  src={gallery[activeMediaIndex]}
+                  alt="Project preview"
+                  className="w-full h-full min-h-[520px] object-cover"
+                  onError={() => setActiveMediaIndex((prev) => (prev + 1 < gallery.length ? prev + 1 : prev))}
+                />
               )
             ) : (
               <div className="w-full h-full min-h-[520px] flex items-center justify-center text-slate-500">Project preview not available</div>
