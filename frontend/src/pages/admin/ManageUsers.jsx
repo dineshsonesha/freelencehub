@@ -55,9 +55,13 @@ function ProfileModal({ user, onClose }) {
         </div>
 
         <div className="px-6 pb-5">
-          <div className={`w-16 h-16 rounded-2xl border-4 border-[#0f172a] -mt-8 flex items-center justify-center text-white text-xl font-bold ${rm.avatar}`}>
-            {initials(user.name)}
-          </div>
+          {user.profilePicture ? (
+            <img src={user.profilePicture} alt="User" className="w-16 h-16 rounded-2xl border-4 border-[#0f172a] -mt-8 object-cover shadow-sm bg-[#0f172a] z-10 relative" />
+          ) : (
+            <div className={`w-16 h-16 rounded-2xl border-4 border-[#0f172a] -mt-8 flex items-center justify-center text-white text-xl font-bold relative z-10 ${rm.avatar}`}>
+              {initials(user.name)}
+            </div>
+          )}
 
           <div className="mt-3 flex items-start justify-between">
             <div>
