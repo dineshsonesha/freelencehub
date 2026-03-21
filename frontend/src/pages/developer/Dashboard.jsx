@@ -9,30 +9,30 @@ import {
 } from 'lucide-react';
 
 const STATUS_META = {
-  OPEN:         { label: 'Open',         cls: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300'           },
-  PAYMENT_HELD: { label: 'Funded',       cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'  },
-  IN_PROGRESS:  { label: 'In Progress',  cls: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300'},
-  SUBMITTED:    { label: 'Submitted',    cls: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300'},
-  COMPLETED:    { label: 'Completed',    cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'},
-  DISPUTED:     { label: 'Disputed',     cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'      },
-  CANCELLED:    { label: 'Cancelled',    cls: 'bg-slate-100 text-slate-600 dark:bg-slate-700/50 dark:text-slate-400'  },
+  OPEN: { label: 'Open', cls: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' },
+  PAYMENT_HELD: { label: 'Funded', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
+  IN_PROGRESS: { label: 'In Progress', cls: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300' },
+  SUBMITTED: { label: 'Submitted', cls: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300' },
+  COMPLETED: { label: 'Completed', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
+  DISPUTED: { label: 'Disputed', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' },
+  CANCELLED: { label: 'Cancelled', cls: 'bg-slate-100 text-slate-600 dark:bg-slate-700/50 dark:text-slate-400' },
 };
 
 const PROPOSAL_META = {
-  PENDING:   { cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'   },
-  ACCEPTED:  { cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'},
-  REJECTED:  { cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'       },
-  WITHDRAWN: { cls: 'bg-slate-100 text-slate-500 dark:bg-slate-700/50 dark:text-slate-400'   },
+  PENDING: { cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
+  ACCEPTED: { cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
+  REJECTED: { cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' },
+  WITHDRAWN: { cls: 'bg-slate-100 text-slate-500 dark:bg-slate-700/50 dark:text-slate-400' },
 };
 
 const RUNNING_STATUSES = ['OPEN', 'PAYMENT_HELD', 'IN_PROGRESS', 'SUBMITTED', 'DISPUTED'];
 
 const PROGRESS = {
-  OPEN:         { pct: 8,  bar: 'bg-sky-400',    txt: 'text-sky-600'    },
-  PAYMENT_HELD: { pct: 22, bar: 'bg-amber-400',   txt: 'text-amber-600'  },
-  IN_PROGRESS:  { pct: 55, bar: 'bg-indigo-500',  txt: 'text-indigo-600' },
-  SUBMITTED:    { pct: 88, bar: 'bg-purple-500',  txt: 'text-purple-600' },
-  DISPUTED:     { pct: 65, bar: 'bg-rose-400',    txt: 'text-rose-600'   },
+  OPEN: { pct: 8, bar: 'bg-sky-400', txt: 'text-sky-600' },
+  PAYMENT_HELD: { pct: 22, bar: 'bg-amber-400', txt: 'text-amber-600' },
+  IN_PROGRESS: { pct: 55, bar: 'bg-indigo-500', txt: 'text-indigo-600' },
+  SUBMITTED: { pct: 88, bar: 'bg-purple-500', txt: 'text-purple-600' },
+  DISPUTED: { pct: 65, bar: 'bg-rose-400', txt: 'text-rose-600' },
 };
 
 const avatarBg = n => {
@@ -40,8 +40,8 @@ const avatarBg = n => {
   return p[(n?.charCodeAt(0) || 0) % p.length];
 };
 const initials = n => (n || '').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?';
-const fmtCur   = n => `₹${(n || 0).toLocaleString('en-IN')}`;
-const fmt      = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—';
+const fmtCur = n => `₹${(n || 0).toLocaleString('en-IN')}`;
+const fmt = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—';
 
 function Sk({ className = '' }) {
   return <div className={`bg-slate-100 dark:bg-slate-800 animate-pulse rounded-xl ${className}`} />;
@@ -50,11 +50,11 @@ function Sk({ className = '' }) {
 export default function DeveloperDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [tasks,     setTasks]     = useState([]);
+  const [tasks, setTasks] = useState([]);
   const [proposals, setProposals] = useState([]);
-  const [wallet,    setWallet]    = useState(null);
-  const [loading,   setLoading]   = useState(true);
-  const [error,     setError]     = useState(null);
+  const [wallet, setWallet] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -70,15 +70,15 @@ export default function DeveloperDashboard() {
     return () => { cancelled = true; };
   }, []);
 
-  const totalProposals   = proposals.length;
-  const activeJobs       = tasks.filter(t => RUNNING_STATUSES.includes(t.status)).length;
-  const completedJobs    = tasks.filter(t => t.status === 'COMPLETED').length;
+  const totalProposals = proposals.length;
+  const activeJobs = tasks.filter(t => RUNNING_STATUSES.includes(t.status)).length;
+  const completedJobs = tasks.filter(t => t.status === 'COMPLETED').length;
   const pendingProposals = proposals.filter(p => p.status === 'PENDING').length;
 
   const runningTasks = tasks
     .filter(t => RUNNING_STATUSES.includes(t.status))
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  const firstName   = user?.name?.split(' ')[0] ?? 'there';
+  const firstName = user?.name?.split(' ')[0] ?? 'there';
 
   if (loading) return (
     <div className="space-y-5">
@@ -120,17 +120,17 @@ export default function DeveloperDashboard() {
             <p className="text-violet-200 text-sm">Here's an overview of your freelancer portal activity.</p>
           </div>
           <Link to="/developer/find-work"
-            className="flex items-center gap-2 px-5 py-2.5 bg-white text-violet-700 text-sm font-bold rounded-xl hover:bg-violet-50 transition-colors shadow-sm shrink-0">
+            className="flex items-center gap-2 px-6 py-2.5 bg-white text-violet-700 text-sm font-extrabold rounded-xl hover:bg-slate-50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-900/20 active:scale-95 transition-all duration-200 shadow-xl shrink-0">
             <Search className="w-4 h-4" /> Find Work
           </Link>
         </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="My Proposals"    value={totalProposals} icon={FileText}    color="indigo"  trend="up" trendValue="submitted"  />
-        <StatCard title="Active Projects" value={activeJobs}     icon={Briefcase}   color="purple"  trend="up" trendValue="in progress" />
-        <StatCard title="Completed"       value={completedJobs}  icon={CheckCircle} color="emerald" subtitle="all time"                />
-        <StatCard title="Wallet Balance"  value={fmtCur(wallet?.balance)} icon={Wallet} color="amber" subtitle="available"             />
+        <StatCard title="My Proposals" value={totalProposals} icon={FileText} color="indigo" trend="up" trendValue="submitted" />
+        <StatCard title="Active Projects" value={activeJobs} icon={Briefcase} color="purple" trend="up" trendValue="in progress" />
+        <StatCard title="Completed" value={completedJobs} icon={CheckCircle} color="emerald" subtitle="all time" />
+        <StatCard title="Wallet Balance" value={fmtCur(wallet?.balance)} icon={Wallet} color="amber" subtitle="available" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -170,8 +170,8 @@ export default function DeveloperDashboard() {
             <>
               <div className="divide-y divide-slate-100 dark:divide-[#2A3446]">
                 {runningTasks.slice(0, 5).map(task => {
-                  const sm  = STATUS_META[task.status] || { label: task.status, cls: 'bg-slate-100 text-slate-600 dark:bg-slate-700/50 dark:text-slate-400' };
-                  const pg  = PROGRESS[task.status]    || { pct: 0, bar: 'bg-slate-300', txt: 'text-slate-500' };
+                  const sm = STATUS_META[task.status] || { label: task.status, cls: 'bg-slate-100 text-slate-600 dark:bg-slate-700/50 dark:text-slate-400' };
+                  const pg = PROGRESS[task.status] || { pct: 0, bar: 'bg-slate-300', txt: 'text-slate-500' };
                   return (
                     <div key={task._id}
                       onClick={() => navigate(`/developer/active-projects/${task._id}`)}
@@ -270,11 +270,18 @@ export default function DeveloperDashboard() {
                   const jobTitle = p.taskId?.title || 'Job';
                   return (
                     <div key={p._id}
-                      onClick={() => navigate('/developer/my-proposals')}
+                      onClick={() => navigate(p.taskId?._id ? `/developer/job/${p.taskId._id}` : '/developer/my-proposals')}
                       className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-[#1A2332] transition-colors duration-150 cursor-pointer">
                       <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 truncate capitalize">{jobTitle}</p>
-                        <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">{fmt(p.createdAt)}</p>
+                        <div className="flex items-center gap-2">
+                          <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 truncate capitalize">{jobTitle}</p>
+                          <span className="text-[10px] text-slate-400 dark:text-slate-500 tracking-wide shrink-0">{fmt(p.createdAt)}</span>
+                        </div>
+                        {p.taskId?.clientId && (
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium truncate">
+                            by {p.taskId.clientId.username || p.taskId.clientId.name || 'Client'}
+                          </p>
+                        )}
                       </div>
                       <div className="text-right shrink-0">
                         <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5 justify-end">

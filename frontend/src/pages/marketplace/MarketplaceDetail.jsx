@@ -72,6 +72,10 @@ function MediaPreview({ gallery, activeMediaIndex, setActiveMediaIndex }) {
 
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-4 lg:p-6 flex flex-col h-full w-full min-h-0 overflow-hidden">
+      <div className="flex flex-col gap-1 mb-6 shrink-0">
+        <h3 className="text-lg font-bold text-slate-900 dark:text-white">Media Preview</h3>
+        <p className="text-sm text-slate-500 dark:text-slate-400">View project screenshots and video demonstrations</p>
+      </div>
       <div className="relative bg-[#000000] rounded-xl overflow-hidden w-full flex-1 flex items-center justify-center shadow-inner min-h-0">
         {activeMedia ? (
           isVideo ? (
@@ -176,7 +180,7 @@ function CommentList({ comments, commentText, setCommentText, onAddComment, onRe
                         <button onClick={() => setActiveReplyCommentId(p => (p === comment._id ? '' : comment._id))}
                           className="text-xs font-semibold text-[#10B981] hover:text-emerald-400 transition-colors">Reply</button>
                       )}
-                      <span className="text-xs text-slate-400 dark:text-slate-500">{fmtDateShort(comment?.createdAt)}</span>
+                      <span className="text-xs text-slate-400 dark:text-slate-500">{fmtDate(comment?.createdAt)}</span>
                     </div>
                   </div>
                   <p className="mt-0.5 text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed break-words">{comment.content}</p>
@@ -323,7 +327,7 @@ function ReviewSection({ project, reviews, filteredReviews, reviewStats, reviewF
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
                             <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{getUserName(review.buyerId) || 'Verified Buyer'}</p>
-                            <span className="text-[11px] text-slate-500">{fmtDateShort(review.createdAt)}</span>
+                            <span className="text-[11px] text-slate-500">{fmtDate(review.createdAt)}</span>
                           </div>
                           <RatingStars rating={review.rating} size="w-3.5 h-3.5" />
                         </div>
@@ -331,7 +335,7 @@ function ReviewSection({ project, reviews, filteredReviews, reviewStats, reviewF
                       </div>
                     </div>
                   </div>
-                  
+
                   {review?.developerReply?.text && (
                     <div className="mt-2 ml-11 flex items-start gap-2 pl-3 border-l-[2.5px] border-indigo-200 dark:border-indigo-500/40">
                       <ProfileAvatar userInfo={review?.developerReply?.repliedBy || project?.ownerId} size="w-6 h-6" textSize="text-[10px]" />
@@ -513,8 +517,57 @@ export default function MarketplaceDetail() {
   };
 
   if (loading) return (
-    <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-10 flex items-center justify-center text-slate-400 gap-2">
-      <Loader2 className="w-5 h-5 animate-spin" /> Loading project details…
+    <div className="space-y-5">
+      <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-6 lg:p-7 animate-pulse">
+        <div className="flex flex-col lg:flex-row items-start justify-between gap-8 lg:gap-12">
+          <div className="min-w-0 flex-1 flex flex-col pt-2 w-full">
+            <div className="h-8 bg-slate-200 dark:bg-[#1E293B] rounded-lg w-3/4 mb-4" />
+            <div className="flex items-center gap-2 mb-4 mt-1">
+              <div className="w-6 h-6 rounded-full bg-slate-200 dark:bg-[#1E293B]" />
+              <div className="h-4 bg-slate-200 dark:bg-[#1E293B] rounded w-24" />
+            </div>
+            <div className="space-y-2 mb-6">
+              <div className="h-3.5 bg-slate-200 dark:bg-[#1E293B] rounded w-full" />
+              <div className="h-3.5 bg-slate-200 dark:bg-[#1E293B] rounded w-5/6" />
+              <div className="h-3.5 bg-slate-200 dark:bg-[#1E293B] rounded w-4/6" />
+            </div>
+            <div className="flex flex-wrap gap-2 mb-8">
+              {[1, 2, 3].map(i => <div key={i} className="h-6 w-16 bg-slate-200 dark:bg-[#1E293B] rounded-md" />)}
+            </div>
+            <div className="flex gap-4 mt-auto pt-6">
+              <div className="h-8 w-24 bg-slate-200 dark:bg-[#1E293B] rounded-full" />
+              <div className="h-8 w-32 bg-slate-200 dark:bg-[#1E293B] rounded-full" />
+            </div>
+          </div>
+          <div className="rounded-2xl border border-slate-200 dark:border-[#1F2F4D] p-6 flex flex-col gap-4 w-full lg:w-[300px] shrink-0">
+            <div className="h-10 bg-slate-200 dark:bg-[#1E293B] rounded w-1/3 mb-2" />
+            <div className="h-11 bg-slate-200 dark:bg-[#1E293B] rounded-lg w-full" />
+            <div className="h-10 bg-slate-200 dark:bg-[#1E293B] rounded-lg w-full" />
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 xl:grid-cols-[1.9fr_1fr] gap-5 items-stretch min-h-[500px] xl:h-[580px] animate-pulse">
+        <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-4 lg:p-6 flex flex-col h-full">
+          <div className="h-6 bg-slate-200 dark:bg-[#1E293B] rounded w-1/4 mb-2" />
+          <div className="h-4 bg-slate-200 dark:bg-[#1E293B] rounded w-1/3 mb-6" />
+          <div className="flex-1 rounded-xl bg-slate-100 dark:bg-[#0F172A] w-full" />
+        </div>
+        <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-4 lg:p-6 flex flex-col h-full">
+          <div className="h-6 bg-slate-200 dark:bg-[#1E293B] rounded w-1/4 mb-2" />
+          <div className="h-4 bg-slate-200 dark:bg-[#1E293B] rounded w-1/3 mb-6" />
+          <div className="space-y-6 flex-1 mt-4">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="flex gap-3">
+                <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#1E293B] shrink-0" />
+                <div className="space-y-2 flex-1 pt-1.5">
+                  <div className="h-3 bg-slate-200 dark:bg-[#1E293B] rounded w-1/3" />
+                  <div className="h-3 bg-slate-200 dark:bg-[#1E293B] rounded w-[90%]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
   if (!project) return (
@@ -531,6 +584,12 @@ export default function MarketplaceDetail() {
             <h1 className="text-sm lg:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight mb-2 tracking-tight">
               <span>{capitalizeFirst(project.title || 'Project')}</span>
             </h1>
+            {!isOwner && project.ownerId && (
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-slate-400 dark:text-slate-500">Owner:</span>{' '}
+                <span className="font-semibold text-slate-700 dark:text-slate-300">{getUserName(project.ownerId)}</span>
+              </div>
+            )}
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl mb-3">
               {project.description || project.shortDescription}
             </p>

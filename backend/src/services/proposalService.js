@@ -49,7 +49,7 @@ class ProposalService {
 
   async getProposalsByTask(taskId) {
     const proposals = await Proposal.find({ taskId })
-      .populate('developerId', 'name email phone')
+      .populate('developerId', 'name email phone profilePicture')
       .sort({ createdAt: -1 });
 
     return proposals;
@@ -57,7 +57,10 @@ class ProposalService {
 
   async getProposalsByDeveloper(developerId) {
     const proposals = await Proposal.find({ developerId })
-      .populate('taskId')
+      .populate({
+        path: 'taskId',
+        populate: { path: 'clientId', select: 'name username profilePicture' }
+      })
       .sort({ createdAt: -1 });
 
     return proposals;
@@ -65,7 +68,7 @@ class ProposalService {
 
   async getProposalById(proposalId) {
     const proposal = await Proposal.findById(proposalId)
-      .populate('developerId', 'name email phone')
+      .populate('developerId', 'name email phone profilePicture')
       .populate('taskId');
 
     if (!proposal) {
@@ -104,7 +107,7 @@ class ProposalService {
     task.acceptedProposalId = proposal._id;
     await task.save();
 
-    return proposal.populate('developerId', 'name email');
+    return proposal.populate('developerId', 'name email profilePicture');
   }
 
   async rejectProposal(proposalId, clientId) {
@@ -148,7 +151,7 @@ class ProposalService {
   }
 
   async getAllProposals() {
-    return Proposal.find().populate('taskId', 'title').populate('developerId', 'name email').sort({ createdAt: -1 });
+    return Proposal.find().populate('taskId', 'title').populate('developerId', 'name email profilePicture').sort({ createdAt: -1 });
   }
 
   async deleteProposal(proposalId, developerId) {

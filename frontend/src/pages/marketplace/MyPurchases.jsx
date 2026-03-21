@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Download, ExternalLink, ListChecks, Loader2, Search, ShoppingBag,
-  TrendingUp, Trash2, RefreshCw, Pencil, IndianRupee, Wallet
+  TrendingUp, Trash2, RefreshCw, Pencil, IndianRupee, Wallet, FileText
 } from 'lucide-react';
 import { marketplaceApi } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
@@ -22,6 +22,7 @@ const statusStyle = (s) => ({
 const statusLabel = (s) => String(s || '').replace(/_/g, ' ') || 'Unknown';
 
 export default function MyPurchases() {
+  const navigate    = useNavigate();
   const { user }    = useAuth();
   const isDev       = user?.role === 'DEVELOPER';
 
@@ -105,6 +106,44 @@ export default function MyPurchases() {
     </div>
   );
 
+  const handleDownloadReceipt = (item) => {
+    const project = item.projectId || {};
+    const date = formatDate(item.purchaseDate || item.createdAt);
+    const amount = formatPrice(item.amountPaid || 0);
+    const receiptContent = `===========================================
+FREELANCEHUB PAYMENT RECEIPT
+===========================================
+
+Receipt ID:  ${item._id}
+Date:        ${date}
+Buyer:       ${user?.name || item.buyerId?.name || 'Customer'}
+
+-------------------------------------------
+PROJECT DETAILS
+-------------------------------------------
+Title:       ${project.title || 'Unknown Project'}
+Category:    ${project.category || 'N/A'}
+Developer:   ${project.developerId?.name || 'Platform Seller'}
+
+-------------------------------------------
+PAYMENT SUMMARY
+-------------------------------------------
+Total Paid:  ${amount}
+
+Thank you for your purchase on FreelanceHub!
+===========================================`;
+
+    const blob = new Blob([receiptContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Receipt_${project.title?.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'purchase'}_${item._id.slice(-6)}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const statCards = [
     { label: 'Purchased', value: totals.purchasesCount, icon: ShoppingBag, accent: 'accent-indigo', valueClass: 'text-slate-900 dark:text-white', iconBg: 'bg-indigo-50 dark:bg-indigo-500/10', iconColor: 'text-indigo-500' },
     { label: 'Total Spent', value: formatPrice(totals.totalSpent), icon: IndianRupee, accent: 'accent-violet', valueClass: 'text-indigo-600 dark:text-indigo-400', iconBg: 'bg-violet-50 dark:bg-violet-500/10', iconColor: 'text-violet-500' },
@@ -115,7 +154,7 @@ export default function MyPurchases() {
   ];
 
   const Th = ({ children }) => <th className="text-center px-4 py-3"><div className="w-full flex justify-center">{children}</div></th>;
-  const Td = ({ children, className = '' }) => <td className={`text-center px-4 py-3.5 ${className}`}>{children}</td>;
+  const Td = ({ children, className = '' }) => <td className={`text-center px-4 py-2.5 ${className}`}>{children}</td>;
 
   return (
     <div className="space-y-5">
@@ -196,7 +235,12 @@ export default function MyPurchases() {
                       const project = item.projectId || {};
                       const zipUrl = normalizeMediaUrl(project.filesBundleUrl);
                       return (
-                        <tr key={item._id} className="table-row">
+                        <tr key={item._id} 
+                          className="table-row cursor-pointer hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
+                          onClick={(e) => {
+                            if (e.target.closest('button') || e.target.closest('a')) return;
+                            navigate(`/marketplace/projects/${project._id}`);
+                          }}>
                           <Td className="font-semibold text-slate-900 dark:text-slate-100">{project.title || 'Project'}</Td>
                           <Td>
                             <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 whitespace-nowrap">
@@ -225,6 +269,10 @@ export default function MyPurchases() {
                                   <Download className="w-3 h-3" /> Download
                                 </a>
                               )}
+                              <button onClick={() => handleDownloadReceipt(item)}
+                                className="px-2.5 py-1 rounded-lg border border-slate-400/30 dark:border-slate-500/30 bg-slate-50 dark:bg-slate-500/10 text-slate-600 dark:text-slate-300 text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors hover:bg-slate-100 dark:hover:bg-slate-500/20">
+                                <FileText className="w-3 h-3" /> Receipt
+                              </button>
                             </div>
                           </Td>
                         </tr>
@@ -263,7 +311,12 @@ export default function MyPurchases() {
                       const amount = item.amountPaid || 0;
                       const commission = Math.round(amount * COMMISSION_RATE / 100);
                       return (
-                        <tr key={item._id} className="table-row">
+                        <tr key={item._id} 
+                          className="table-row cursor-pointer hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
+                          onClick={(e) => {
+                            if (e.target.closest('button') || e.target.closest('a')) return;
+                            navigate(`/marketplace/projects/${item._id}`);
+                          }}>
                           <Td className="font-semibold text-slate-900 dark:text-slate-100">{project.title || 'Project'}</Td>
                           <Td className="text-slate-600 dark:text-slate-300">{item?.buyerId?.name || '-'}</Td>
                           <Td>
@@ -305,7 +358,12 @@ export default function MyPurchases() {
                   </thead>
                   <tbody>
                     {filteredListings.map(item => (
-                      <tr key={item._id} className="table-row">
+                      <tr key={item._id} 
+                        className="table-row cursor-pointer hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
+                        onClick={(e) => {
+                          if (e.target.closest('button') || e.target.closest('a')) return;
+                          navigate(`/marketplace/projects/${item._id}`);
+                        }}>
                         <Td className="font-semibold text-slate-900 dark:text-slate-100">{item.title || 'Project'}</Td>
                         <Td>
                           <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 whitespace-nowrap">

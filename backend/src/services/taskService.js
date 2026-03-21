@@ -44,8 +44,8 @@ class TaskService {
     }
 
     const tasks = await Task.find(query)
-      .populate('clientId', 'name email')
-      .populate('developerId', 'name email')
+      .populate('clientId', 'name email profilePicture')
+      .populate('developerId', 'name email profilePicture')
       .sort({ createdAt: -1 });
 
     return tasks;
@@ -54,7 +54,7 @@ class TaskService {
   async getTaskById(taskId) {
     const task = await Task.findById(taskId)
       .populate('clientId', 'name email phone createdAt profilePicture')
-      .populate('developerId', 'name email phone');
+      .populate('developerId', 'name email phone profilePicture');
 
     if (!task) {
       throw new Error('Task not found');
@@ -84,7 +84,7 @@ class TaskService {
 
   async getTasksByClient(clientId) {
     const tasks = await Task.find({ clientId })
-      .populate('developerId', 'name email')
+      .populate('developerId', 'name email profilePicture')
       .sort({ createdAt: -1 });
 
     return tasks;
@@ -92,7 +92,7 @@ class TaskService {
 
   async getTasksByDeveloper(developerId) {
     const tasks = await Task.find({ developerId })
-      .populate('clientId', 'name email')
+      .populate('clientId', 'name email profilePicture')
       .sort({ createdAt: -1 });
 
     return tasks;
@@ -288,7 +288,7 @@ class TaskService {
     }
 
     const reports = await ProgressReport.find({ taskId })
-      .populate('developerId', 'name email')
+      .populate('developerId', 'name email profilePicture')
       .sort({ submittedAt: -1 });
 
     return reports;
@@ -324,12 +324,12 @@ class TaskService {
     }
 
     const task = await Task.findById(taskId)
-      .populate('clientId',    'name email')
-      .populate('developerId', 'name email');
+      .populate('clientId',    'name email profilePicture')
+      .populate('developerId', 'name email profilePicture');
     if (!task) { const e = new Error('Task not found'); e.statusCode = 404; throw e; }
 
     const reports = await ProgressReport.find({ taskId })
-      .populate('developerId', 'name email')
+      .populate('developerId', 'name email profilePicture')
       .sort({ submittedAt: 1 });  // chronological for timeline
 
     const transactions = await Transaction.find({ referenceType: 'TASK', referenceId: taskId })

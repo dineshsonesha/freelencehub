@@ -8,42 +8,43 @@ import {
 import { tasksApi, walletApi, proposalsApi } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import StatCard from '../../shared/components/StatCard';
+import { normalizeMediaUrl } from '../../utils/mediaUrl';
 
 const ACTIVE_STATUSES = ['OPEN', 'PAYMENT_HELD', 'IN_PROGRESS', 'SUBMITTED', 'DISPUTED'];
 
 const STATUS_META = {
-  OPEN:         { label: 'Open',            cls: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300'           },
-  PAYMENT_HELD: { label: 'Funded',          cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'   },
-  IN_PROGRESS:  { label: 'In Progress',     cls: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300'},
-  SUBMITTED:    { label: 'Under Review',    cls: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300'},
-  COMPLETED:    { label: 'Completed',       cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'},
-  DISPUTED:     { label: 'Disputed',        cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'       },
-  CANCELLED:    { label: 'Cancelled',       cls: 'bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-400'   },
+  OPEN: { label: 'Open', cls: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' },
+  PAYMENT_HELD: { label: 'Funded', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
+  IN_PROGRESS: { label: 'In Progress', cls: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300' },
+  SUBMITTED: { label: 'Under Review', cls: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300' },
+  COMPLETED: { label: 'Completed', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
+  DISPUTED: { label: 'Disputed', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' },
+  CANCELLED: { label: 'Cancelled', cls: 'bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-400' },
 };
 const PROPOSAL_STATUS = {
-  PENDING:   { cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'   },
-  ACCEPTED:  { cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'},
-  REJECTED:  { cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'       },
-  WITHDRAWN: { cls: 'bg-slate-100 text-slate-500 dark:bg-slate-700/60 dark:text-slate-400'   },
+  PENDING: { cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
+  ACCEPTED: { cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
+  REJECTED: { cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' },
+  WITHDRAWN: { cls: 'bg-slate-100 text-slate-500 dark:bg-slate-700/60 dark:text-slate-400' },
 };
 
-const avatarBg = n => { const p = ['bg-violet-500','bg-indigo-500','bg-sky-500','bg-teal-500','bg-amber-500','bg-rose-500']; return p[(n?.charCodeAt(0)||0)%p.length]; };
-const initials  = n => (n||'').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'?';
-const fmtCur    = n => `₹${(n||0).toLocaleString('en-IN')}`;
-const fmt       = d => d ? new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : '—';
+const avatarBg = n => { const p = ['bg-violet-500', 'bg-indigo-500', 'bg-sky-500', 'bg-teal-500', 'bg-amber-500', 'bg-rose-500']; return p[(n?.charCodeAt(0) || 0) % p.length]; };
+const initials = n => (n || '').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?';
+const fmtCur = n => `₹${(n || 0).toLocaleString('en-IN')}`;
+const fmt = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—';
 
 function Sk({ className = '' }) {
   return <div className={`bg-slate-100 dark:bg-slate-800 animate-pulse rounded-xl ${className}`} />;
 }
 
 export default function ClientDashboard() {
-  const navigate      = useNavigate();
-  const { user }      = useAuth();
-  const [tasks, setTasks]           = useState([]);
-  const [proposals, setProposals]   = useState([]);
-  const [wallet, setWallet]         = useState(null);
-  const [loading, setLoading]       = useState(true);
-  const [error, setError]           = useState(null);
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [tasks, setTasks] = useState([]);
+  const [proposals, setProposals] = useState([]);
+  const [wallet, setWallet] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,7 +63,7 @@ export default function ClientDashboard() {
             )
           );
           if (!cancelled) {
-            setProposals(proposalResults.flat().sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt)));
+            setProposals(proposalResults.flat().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
           }
         }
       } catch (err) { if (!cancelled) setError(err.message || 'Failed to load dashboard data.'); }
@@ -72,19 +73,19 @@ export default function ClientDashboard() {
     return () => { cancelled = true; };
   }, []);
 
-  const totalJobs      = tasks.length;
-  const activeJobs     = tasks.filter(t => ACTIVE_STATUSES.includes(t.status)).length;
-  const completedJobs  = tasks.filter(t => t.status === 'COMPLETED').length;
+  const totalJobs = tasks.length;
+  const activeJobs = tasks.filter(t => ACTIVE_STATUSES.includes(t.status)).length;
+  const completedJobs = tasks.filter(t => t.status === 'COMPLETED').length;
   const inProgressJobs = tasks.filter(t => t.status === 'IN_PROGRESS').length;
-  const submittedJobs  = tasks.filter(t => t.status === 'SUBMITTED').length;
-  const disputedJobs   = tasks.filter(t => t.status === 'DISPUTED').length;
+  const submittedJobs = tasks.filter(t => t.status === 'SUBMITTED').length;
+  const disputedJobs = tasks.filter(t => t.status === 'DISPUTED').length;
   const pendingProposals = proposals.filter(p => p.status === 'PENDING').length;
-  const firstName      = user?.name?.split(' ')[0] ?? 'there';
+  const firstName = user?.name?.split(' ')[0] ?? 'there';
 
   if (loading) return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[1,2,3,4].map(i => <Sk key={i} className="h-24" />)}
+        {[1, 2, 3, 4].map(i => <Sk key={i} className="h-24" />)}
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Sk className="h-96 lg:col-span-8" />
@@ -108,7 +109,7 @@ export default function ClientDashboard() {
     </div>
   );
 
-const sortedJobs = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const sortedJobs = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
   return (
     <div className="space-y-5">
@@ -123,22 +124,22 @@ const sortedJobs = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.
             <p className="text-indigo-200 text-sm">Here's an overview of your freelancer portal activity.</p>
           </div>
           <button onClick={() => navigate('/client/post-job')}
-            className="flex items-center gap-2 px-5 py-2.5 bg-white text-indigo-700 text-sm font-bold rounded-xl hover:bg-indigo-50 hover:-translate-y-px hover:shadow-lg transition-all shadow-sm shrink-0">
+            className="flex items-center gap-2 px-6 py-2.5 bg-white text-indigo-700 text-sm font-extrabold rounded-xl hover:bg-slate-50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-900/20 active:scale-95 transition-all duration-200 shadow-xl shrink-0">
             <Plus className="w-4 h-4" /> Post a Job
           </button>
         </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="Total Jobs"         value={totalJobs}        icon={Briefcase}   color="indigo"  trend="up" trendValue="all posted" />
-        <StatCard title="Active Jobs"        value={activeJobs}       icon={TrendingUp}  color="emerald" trend="up" trendValue="in progress" />
-        <StatCard title="Completed"          value={completedJobs}    icon={CheckCircle} color="amber"  subtitle="all time" />
-        <StatCard title="Proposals Received" value={proposals.length} icon={Users}       color="rose"   trend="up" trendValue="received" />
+        <StatCard title="Total Jobs" value={totalJobs} icon={Briefcase} color="indigo" trend="up" trendValue="all posted" />
+        <StatCard title="Active Jobs" value={activeJobs} icon={TrendingUp} color="emerald" trend="up" trendValue="in progress" />
+        <StatCard title="Completed" value={completedJobs} icon={CheckCircle} color="amber" subtitle="all time" />
+        <StatCard title="Proposals Received" value={proposals.length} icon={Users} color="rose" trend="up" trendValue="received" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-        <div className="lg:col-span-8 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm overflow-hidden">
+        <div className="lg:col-span-8 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm overflow-hidden flex flex-col">
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-[#2A3446]">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 bg-indigo-50 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center">
@@ -171,7 +172,7 @@ const sortedJobs = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.
             </div>
           ) : (
             <>
-              <div className="hidden sm:grid grid-cols-[2fr_1.2fr_1fr_1fr_0.8fr_28px] gap-x-3 px-5 py-2 bg-slate-50 dark:bg-[#0d1526] border-b border-slate-100 dark:border-[#2A3446] text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+              <div className="hidden sm:grid grid-cols-[2fr_1.2fr_1fr_1fr_0.8fr_28px] gap-x-3 px-5 py-3 bg-slate-50 dark:bg-[#0d1526] border-b border-slate-100 dark:border-[#2A3446] text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                 <div>Job Title</div>
                 <div className="text-center">Status</div>
                 <div className="text-right">Budget</div>
@@ -180,7 +181,7 @@ const sortedJobs = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.
                 <div />
               </div>
               <div className="divide-y divide-slate-100 dark:divide-[#2A3446]">
-                {sortedJobs.slice(0, 5).map(job => {
+                {sortedJobs.slice(0, 10).map(job => {
                   const sm = STATUS_META[job.status] || { label: job.status, cls: 'bg-slate-100 text-slate-600' };
                   const dotCls = {
                     OPEN: 'bg-sky-400', PAYMENT_HELD: 'bg-amber-400', IN_PROGRESS: 'bg-indigo-400',
@@ -194,7 +195,7 @@ const sortedJobs = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.
                       <div className="min-w-0">
                         <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 truncate capitalize">{job.title}</p>
                         <p className="text-[10px] text-slate-400 mt-0.5 sm:hidden flex items-center gap-1.5">
-                          <IndianRupee className="w-2.5 h-2.5" />{(job.acceptedBidAmount||job.budget||0).toLocaleString('en-IN')}
+                          <IndianRupee className="w-2.5 h-2.5" />{(job.acceptedBidAmount || job.budget || 0).toLocaleString('en-IN')}
                           <span>·</span>{job.duration}<span>·</span>{fmt(job.createdAt)}
                         </p>
                       </div>
@@ -230,11 +231,18 @@ const sortedJobs = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.
                 })}
               </div>
               
+              {tasks.length > 5 && (
+                <div className="mt-auto flex items-center justify-center p-3 border-t border-slate-100 dark:border-[#2A3446] bg-slate-50/50 dark:bg-[#0B1120]/50 shrink-0">
+                  <Link to="/client/my-jobs" className="text-[11px] font-bold text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors uppercase tracking-wider">
+                    See {tasks.length - 10 > 0 ? tasks.length - 10 : 'All'} More Jobs
+                  </Link>
+                </div>
+              )}
             </>
           )}
         </div>
 
-        <div className="lg:col-span-4 flex flex-col gap-4">
+        <div className="lg:col-span-4 flex flex-col h-full gap-4">
 
           <div
             onClick={() => navigate('/client/wallet')}
@@ -258,7 +266,7 @@ const sortedJobs = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.
             </div>
           </div>
 
-          
+
 
           <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm overflow-hidden flex-1 flex flex-col">
             <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-[#2A3446]">
@@ -280,18 +288,38 @@ const sortedJobs = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.
               <div className="divide-y divide-slate-50 dark:divide-[#2A3446]">
                 {proposals.slice(0, 5).map(p => {
                   const ps = PROPOSAL_STATUS[p.status] || { cls: 'bg-slate-100 text-slate-500' };
-                  const devName = p.developerId?.name || 'Developer';
+                  const dev = p.developerId || {};
+                  const devName = dev.name || dev.fullName || 'Developer';
+                  const avatarRaw = dev.profilePicture || dev.profileImage || dev.avatar || dev.picture || dev.image || '';
+                  const avatarUrl = avatarRaw ? normalizeMediaUrl(avatarRaw) : '';
+
                   return (
                     <div key={p._id}
                       onClick={() => navigate('/client/all-proposals')}
-                      className="flex items-center gap-2 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-[#1A2332] transition-colors duration-150 cursor-pointer">
+                      className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-[#1A2332] transition-colors duration-150 cursor-pointer">
+                      
+                      {avatarUrl ? (
+                        <div className="relative shrink-0">
+                          <img src={avatarUrl} alt={devName} className="w-8 h-8 rounded-full object-cover shadow-sm border border-white/10 bg-slate-700"
+                               onError={(e) => { e.target.style.display = 'none'; e.target.nextElementSibling.style.display = 'flex'; }} />
+                          <div className={`w-8 h-8 rounded-full ${avatarBg(devName)} text-white flex items-center justify-center text-[10px] font-bold shadow-sm border border-white/10`}
+                               style={{ display: 'none' }}>
+                            {initials(devName)}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className={`w-8 h-8 rounded-full ${avatarBg(devName)} text-white flex items-center justify-center text-[10px] font-bold shrink-0 shadow-sm border border-white/10`}>
+                          {initials(devName)}
+                        </div>
+                      )}
+
                       <div className="flex-1 min-w-0">
                         <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 truncate">{devName}</p>
                         <p className="text-[10px] text-slate-400 truncate capitalize">{p._taskTitle}</p>
                       </div>
                       <div className="text-right shrink-0">
                         <p className="text-xs font-bold text-emerald-600 flex items-center gap-0.5 justify-end">
-                          <IndianRupee className="w-2.5 h-2.5" />{(p.bidAmount||0).toLocaleString('en-IN')}
+                          <IndianRupee className="w-2.5 h-2.5" />{(p.bidAmount || 0).toLocaleString('en-IN')}
                         </p>
                         <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${ps.cls}`}>{p.status}</span>
                       </div>

@@ -56,7 +56,7 @@ function AdminActionPanel({ project, onUpdateStatus, onDelete }) {
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-slate-50 dark:bg-[#0F172A] p-6 flex flex-col gap-3 w-full lg:w-[320px] shrink-0">
       <p className="card-label text-slate-400 mb-1">Quick Actions</p>
-      
+
       {zipUrl && (
         <a href={zipUrl} target="_blank" rel="noreferrer"
           className="w-full h-11 rounded-xl bg-emerald-600 hover:brightness-110 text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-all">
@@ -190,9 +190,6 @@ export default function AdminMarketplaceDetail() {
           <ChevronRight className="w-3.5 h-3.5" />
           <span className="text-slate-700 dark:text-slate-300 font-semibold truncate max-w-[200px]">{capitalize(project.title)}</span>
         </nav>
-        <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
-          <ArrowLeft className="w-4 h-4" /> Back
-        </button>
       </div>
 
       <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-6">
@@ -327,24 +324,24 @@ export default function AdminMarketplaceDetail() {
             ) : (
               comments.map((comment) => (
                 <div key={comment._id} className="bg-transparent">
-                  <div className="flex items-start gap-2.5">
+                  <div className="flex items-start gap-3">
                     <Avatar userInfo={comment?.authorId} size="w-8 h-8" textSize="text-[10px]" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{getUserName(comment?.authorId)}</p>
-                        <span className="text-[11px] text-slate-400 dark:text-slate-500 shrink-0">{fmtDateShort(comment?.createdAt)}</span>
+                        <p className="text-[13px] font-bold text-slate-900 dark:text-slate-100 truncate">{getUserName(comment?.authorId)}</p>
+                        <span className="text-xs text-slate-400 dark:text-slate-500 shrink-0">{fmtDate(comment?.createdAt)}</span>
                       </div>
-                      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words">{comment.content}</p>
+                      <p className="mt-0.5 text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed break-words">{comment.content}</p>
                     </div>
                   </div>
                   {Array.isArray(comment?.replies) && comment.replies.length > 0 && (
-                    <div className="mt-3 ml-10 border-l-2 border-indigo-200 dark:border-indigo-500/30 pl-3 space-y-3">
+                    <div className="mt-3 ml-11 border-l-2 border-slate-200 dark:border-[#2A3446] pl-3 space-y-4">
                       {comment.replies.map((reply) => (
                         <div key={reply._id} className="flex items-start gap-2.5">
                           <Avatar userInfo={reply?.authorId} size="w-6 h-6" textSize="text-[10px]" />
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{getUserName(reply?.authorId)}</p>
-                            <p className="text-xs text-slate-600 dark:text-slate-300 break-words mt-0.5">{reply?.content}</p>
+                            <p className="text-[12px] font-bold text-slate-900 dark:text-slate-100">{getUserName(reply?.authorId)}</p>
+                            <p className="text-[12px] text-slate-600 dark:text-slate-300 break-words leading-relaxed mt-0.5">{reply?.content}</p>
                           </div>
                         </div>
                       ))}
@@ -468,10 +465,10 @@ export default function AdminMarketplaceDetail() {
                 <p className="text-[10px] tracking-[0.15em] text-slate-500 font-bold uppercase mb-1.5">Project</p>
                 <p className="text-sm font-extrabold text-slate-800 dark:text-white">{capitalize(project.title)}</p>
               </div>
-              
+
               <div className="relative">
                 <label className="text-[10px] tracking-[0.15em] text-slate-500 font-bold uppercase block mb-2">New Status</label>
-                
+
                 <button
                   type="button"
                   onClick={() => setStatusSelectOpen(!statusSelectOpen)}
@@ -497,8 +494,8 @@ export default function AdminMarketplaceDetail() {
                         type="button"
                         onClick={() => { setAction(opt.val); setStatusSelectOpen(false); }}
                         className={`w-full px-3 py-2 rounded-lg text-sm text-left transition-colors font-medium flex items-center justify-between
-                          ${action === opt.val 
-                            ? 'bg-blue-600 text-white shadow-md' 
+                          ${action === opt.val
+                            ? 'bg-blue-600 text-white shadow-md'
                             : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#1e293b] hover:text-slate-900 dark:hover:text-white'
                           }
                         `}
