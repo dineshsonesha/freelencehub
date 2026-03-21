@@ -284,9 +284,6 @@ export default function FindJobs() {
                       <p className="text-[11px] text-slate-400 mt-0.5 truncate">by {task.clientId.name}</p>
                     )}
                   </div>
-                  <span className="flex items-center gap-0.5 font-bold text-emerald-600 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-100 dark:border-emerald-800/50 px-2.5 py-1 rounded-lg text-xs shrink-0">
-                    <IndianRupee className="w-3 h-3"/>{task.budget?.toLocaleString('en-IN')}
-                  </span>
                 </div>
 
                 <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
@@ -306,22 +303,31 @@ export default function FindJobs() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-x-3 gap-y-1 text-xs text-slate-400 flex-wrap">
-                  {task.duration && (
-                    <span className="flex items-center gap-1"><Clock className="w-3 h-3 shrink-0"/>{task.duration}</span>
-                  )}
-                  {task.proposalCount > 0 && (
-                    <span className="flex items-center gap-1"><Users className="w-3 h-3 shrink-0"/>{task.proposalCount} bids</span>
-                  )}
-                  <span className="flex items-center gap-1 ml-auto"><Calendar className="w-3 h-3 shrink-0"/>{timeAgo(task.createdAt)}</span>
-                </div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-[#2A3446] mt-auto">
+                  <div className="flex items-center gap-3 text-xs text-slate-400 shrink-0">
+                    <span className="flex items-center gap-0.5 font-bold text-emerald-600 dark:text-emerald-400">
+                      <IndianRupee className="w-3.5 h-3.5"/>{task.budget?.toLocaleString('en-IN')}
+                    </span>
+                    {task.duration && (
+                      <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5 shrink-0"/>{task.duration}</span>
+                    )}
+                    <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5 shrink-0"/>{timeAgo(task.createdAt)}</span>
+                  </div>
 
-                <Link
-                  to={`/developer/find-jobs/${task._id}`}
-                  className="mt-auto w-full flex items-center justify-center py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-colors shadow-sm shadow-emerald-900/20"
-                >
-                  View & Apply
-                </Link>
+                  <div className="flex items-center gap-2 overflow-x-auto">
+                    {task.proposalCount > 0 && (
+                      <span className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-bold rounded-xl shadow-sm">
+                        <Users className="w-3.5 h-3.5"/>{task.proposalCount} Bids
+                      </span>
+                    )}
+                    <Link
+                      to={`/developer/find-jobs/${task._id}`}
+                      className="shrink-0 flex items-center justify-center px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition-colors"
+                    >
+                      View & Apply
+                    </Link>
+                  </div>
+                </div>
               </div>
             </div>
           ))}

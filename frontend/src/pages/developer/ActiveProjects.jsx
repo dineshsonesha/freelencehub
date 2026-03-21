@@ -141,22 +141,19 @@ export default function ActiveProjects() {
                     </div>
                   )}
 
-                  <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mb-4 flex-wrap">
-                    <span className="flex items-center gap-0.5 font-extrabold text-emerald-600 dark:text-emerald-400">
-                      <IndianRupee className="w-3 h-3" />
-                      {(task.acceptedBidAmount || task.budget) ? Number(task.acceptedBidAmount || task.budget).toLocaleString('en-IN') : '—'}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" />{task.duration}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <User className="w-3.5 h-3.5" />{task.clientId?.name || 'Client'}
-                    </span>
-                    <span className="text-slate-300 dark:text-slate-600 text-[10px] ml-auto">{fmt(task.createdAt)}</span>
-                  </div>
+                  <div className="mt-auto pt-4 border-t border-slate-100 dark:border-[#2A3446] flex flex-col sm:flex-row sm:items-center justify-between gap-3" onClick={e => e.stopPropagation()}>
+                    <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                      <span className="flex items-center gap-0.5 font-extrabold text-emerald-600 dark:text-emerald-400">
+                        <IndianRupee className="w-3 h-3" />
+                        {(task.acceptedBidAmount || task.budget) ? Number(task.acceptedBidAmount || task.budget).toLocaleString('en-IN') : '—'}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5" />{task.duration}
+                      </span>
+                      <span className="text-slate-300 dark:text-slate-600">{fmt(task.createdAt)}</span>
+                    </div>
 
-                  <div className="mt-auto pt-3 border-t border-slate-100 dark:border-[#2A3446]" onClick={e => e.stopPropagation()}>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 overflow-x-auto">
                       {['PAYMENT_HELD','IN_PROGRESS','SUBMITTED'].includes(task.status) && (
                         <button
                           onClick={() => navigate(`/developer/active-projects/${task._id}?tab=messages`)}

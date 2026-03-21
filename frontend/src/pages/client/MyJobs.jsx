@@ -278,79 +278,74 @@ export default function MyJobs() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-4 text-[12px] text-slate-500 pt-1 border-t border-slate-100">
-                    <span className="flex items-center gap-1 font-bold text-emerald-600">
-                      <IndianRupee className="w-3.5 h-3.5" />
-                      {fmtCur(task.acceptedBidAmount || task.budget)}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
-                      {task.duration || '—'}
-                    </span>
-                    {task.developerId && (
-                      <span className="flex items-center gap-1 truncate max-w-[100px]">
-                        <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span className="truncate">{task.developerId?.name || 'Developer'}</span>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 mt-auto border-t border-slate-100 dark:border-slate-800/60">
+                    <div className="flex items-center gap-4 text-[12px] text-slate-500 shrink-0">
+                      <span className="flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
+                        <IndianRupee className="w-3.5 h-3.5" />
+                        {fmtCur(task.acceptedBidAmount || task.budget)}
                       </span>
-                    )}
-                    {task.status === 'OPEN' && proposalCount > 0 && (
-                      <span className="flex items-center gap-1 text-indigo-600 font-semibold">
-                        <Users className="w-3.5 h-3.5" />
-                        {proposalCount}
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-slate-400" />
+                        {task.duration || '—'}
                       </span>
-                    )}
-                    <span className="ml-auto text-slate-400 text-[11px] shrink-0">{fmt(task.createdAt)}</span>
-                  </div>
+                      <span className="flex items-center gap-1 shrink-0 ml-2">
+                        {fmt(task.createdAt)}
+                      </span>
+                    </div>
 
-                  <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
-                    {task.status === 'OPEN' && (
-                      <Link to={`/client/proposals/${task._id}`}
-                        className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-colors shadow-sm">
-                        <Eye className="w-3.5 h-3.5" />
-                        Proposals{proposalCount > 0 ? ` (${proposalCount})` : ''}
-                      </Link>
-                    )}
-                    {task.status === 'OPEN' && task.developerId && (
-                      <button
-                        onClick={() => holdEscrow(task)}
-                        disabled={actionId === task._id}
-                        className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shadow-sm disabled:opacity-60"
-                      >
-                        {actionId === task._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CreditCard className="w-3.5 h-3.5" />}
-                        Fund
-                      </button>
-                    )}
-                    {['PAYMENT_HELD','IN_PROGRESS','SUBMITTED'].includes(task.status) && (
-                      <button
-                        onClick={() => navigate(`/client/my-jobs/${task._id}`)}
-                        className="group flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-[#1E293B] hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-bold rounded-xl transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm border border-slate-200 dark:border-[#334155] hover:border-indigo-200 dark:hover:border-indigo-800/60"
-                      >
-                        <MessageSquare className="w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" /> Chat
-                      </button>
-                    )}
-                    {task.status === 'SUBMITTED' && (
-                      <button
-                        onClick={e => { e.stopPropagation(); navigate(`/client/my-jobs/${task._id}`, { state: { tab: 'Reports' } }); }}
-                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-colors shadow-sm"
-                      >
-                        <CheckCircle className="w-3.5 h-3.5" /> Approve Work
-                      </button>
-                    )}
-                    {task.status === 'IN_PROGRESS' && (
-                      <button
-                        onClick={() => raiseDispute(task)}
-                        disabled={actionId === task._id}
-                        className="flex items-center gap-1.5 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl transition-colors disabled:opacity-60"
-                      >
-                        {actionId === task._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <AlertTriangle className="w-3.5 h-3.5" />}
-                        Dispute
-                      </button>
-                    )}
-                    {task.status === 'COMPLETED' && (
-                      <div className="flex items-center gap-1.5 text-emerald-600 text-xs font-bold">
-                        <CheckCircle className="w-4 h-4" /> Payment released
-                      </div>
-                    )}
+                    <div className="flex items-center gap-2 overflow-x-auto" onClick={e => e.stopPropagation()}>
+                      <span className={`shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${sm.cls}`}>
+                        {sm.label}
+                      </span>
+                      {task.status === 'OPEN' && (
+                        <Link to={`/client/proposals/${task._id}`}
+                          className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-bold rounded-xl transition-colors shadow-sm">
+                          <Users className="w-3.5 h-3.5" />
+                          {proposalCount > 0 ? `${proposalCount} Bids` : 'Proposals'}
+                        </Link>
+                      )}
+                      {task.status === 'OPEN' && task.developerId && (
+                        <button
+                          onClick={() => holdEscrow(task)}
+                          disabled={actionId === task._id}
+                          className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shadow-sm disabled:opacity-60"
+                        >
+                          {actionId === task._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CreditCard className="w-3.5 h-3.5" />}
+                          Fund
+                        </button>
+                      )}
+                      {['PAYMENT_HELD','IN_PROGRESS','SUBMITTED'].includes(task.status) && (
+                        <button
+                          onClick={() => navigate(`/client/my-jobs/${task._id}`)}
+                          className="shrink-0 group flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-[#1E293B] hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-bold rounded-xl transition-all duration-200"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" /> Chat
+                        </button>
+                      )}
+                      {task.status === 'SUBMITTED' && (
+                        <button
+                          onClick={e => { e.stopPropagation(); navigate(`/client/my-jobs/${task._id}`, { state: { tab: 'Reports' } }); }}
+                          className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-colors shadow-sm"
+                        >
+                          <CheckCircle className="w-3.5 h-3.5" /> Approve
+                        </button>
+                      )}
+                      {task.status === 'IN_PROGRESS' && (
+                        <button
+                          onClick={() => raiseDispute(task)}
+                          disabled={actionId === task._id}
+                          className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl transition-colors disabled:opacity-60"
+                        >
+                          {actionId === task._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <AlertTriangle className="w-3.5 h-3.5" />}
+                          Dispute
+                        </button>
+                      )}
+                      {task.status === 'COMPLETED' && (
+                        <div className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold rounded-xl border border-emerald-100 dark:border-emerald-500/20">
+                          <CheckCircle className="w-3.5 h-3.5" /> Paid
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                 </div>

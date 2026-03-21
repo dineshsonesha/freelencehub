@@ -146,10 +146,6 @@ export default function MyProposals() {
                       <h3 className="font-extrabold text-slate-800 dark:text-slate-50 text-[0.95rem] leading-snug flex-1 capitalize">
                         {p.taskId?.title || 'Job Title Unavailable'}
                       </h3>
-                      <span className={`shrink-0 flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${sm.cls}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${sm.dot}`} />
-                        {sm.label}
-                      </span>
                     </div>
 
                     {(p.message || p.coverLetter) && (
@@ -159,7 +155,7 @@ export default function MyProposals() {
                     )}
 
                     {p.taskId?.techSkills?.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mt-3">
+                      <div className="flex flex-wrap gap-1.5 mt-3 mb-4">
                         {p.taskId.techSkills.slice(0, 4).map(s => (
                           <span key={s}
                             className="bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-800/50 px-2.5 py-0.5 rounded-lg text-[10px] font-semibold transition-colors">
@@ -174,25 +170,33 @@ export default function MyProposals() {
                       </div>
                     )}
 
-                    <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 flex-wrap mt-auto pt-4 mb-4">
-                      <span className="flex items-center gap-1 font-extrabold text-emerald-600 dark:text-emerald-400">
-                        <IndianRupee className="w-3 h-3" />{p.bidAmount ? Number(p.bidAmount).toLocaleString('en-IN') : '—'}
-                      </span>
-                      {(p.deliveryTime || p.estimatedDuration) && (
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3" />{p.deliveryTime || p.estimatedDuration}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-auto pt-4 border-t border-slate-100 dark:border-slate-800/60">
+                      <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                        <span className="flex items-center gap-1 font-extrabold text-emerald-600 dark:text-emerald-400">
+                          <IndianRupee className="w-3.5 h-3.5" />{p.bidAmount ? Number(p.bidAmount).toLocaleString('en-IN') : '—'}
                         </span>
-                      )}
-                      <span className="ml-auto tabular-nums text-slate-400 dark:text-slate-500">{fmt(p.createdAt)}</span>
-                    </div>
+                        {(p.deliveryTime || p.estimatedDuration) && (
+                          <span className="flex items-center gap-1">
+                            <Clock className="w-3.5 h-3.5 text-slate-400" />{p.deliveryTime || p.estimatedDuration}
+                          </span>
+                        )}
+                        <span className="tabular-nums">{fmt(p.createdAt)}</span>
+                      </div>
 
-                    {p.taskId?._id && (
-                      <button
-                        onClick={() => navigate(`/developer/find-jobs/${p.taskId._id}`)}
-                        className="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 bg-slate-50 dark:bg-slate-800/50 hover:bg-emerald-600 dark:hover:bg-emerald-600 text-slate-600 dark:text-slate-300 hover:text-white dark:hover:text-white text-xs font-bold rounded-xl transition-all duration-200 border border-slate-200 dark:border-slate-700/60 hover:border-emerald-600 dark:hover:border-emerald-600 hover:shadow-md hover:shadow-emerald-900/25 group-hover:scale-[1.01]">
-                        <Eye className="w-3.5 h-3.5" /> View Job Posting
-                      </button>
-                    )}
+                      <div className="flex items-center gap-2 overflow-x-auto">
+                        <span className={`shrink-0 flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${sm.cls}`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${sm.dot}`} />
+                          {sm.label}
+                        </span>
+                        {p.taskId?._id && (
+                          <button
+                            onClick={() => navigate(`/developer/find-jobs/${p.taskId._id}`)}
+                            className="shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 bg-slate-50 dark:bg-slate-800/50 hover:bg-emerald-600 text-slate-600 dark:text-slate-300 hover:text-white text-xs font-bold rounded-xl transition-all duration-200 border border-slate-200 dark:border-slate-700/60 hover:border-emerald-600">
+                            <Eye className="w-3.5 h-3.5" /> View
+                          </button>
+                        )}
+                      </div>
+                    </div>
 
                   </div>
                 </div>
