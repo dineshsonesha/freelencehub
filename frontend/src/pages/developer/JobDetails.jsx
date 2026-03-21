@@ -189,14 +189,26 @@ export default function JobDetails() {
   const [task,       setTask]       = useState(null);
   const [loading,    setLoading]    = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [myProposal, setMyProposal] = useState(null);
   const [form, setForm] = useState({ bidAmount: '', coverLetter: '', estimatedDuration: '' });
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
 
   useEffect(() => {
     if (!id) return;
-    tasksApi.getById(id)
-      .then(r => setTask(r.data))
-      .catch(console.error)
+    setLoading(true);
+    Promise.all([
+      tasksApi.getById(id).catch(err => { console.error('Task fetch error:', err); return null; }),
+      proposalsApi.getByTask(id).catch(err => { console.error('Proposal fetch error:', err); return null; })
+    ])
+      .then(([taskRes, propRes]) => {
+        if (taskRes?.data) setTask(taskRes.data);
+        if (propRes?.data) {
+          const proposals = Array.isArray(propRes.data) ? propRes.data : [propRes.data];
+          if (proposals.length > 0) {
+            setMyProposal(proposals[0]);
+          }
+        }
+      })
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -299,43 +311,59 @@ export default function JobDetails() {
 
         <div className="lg:col-span-2 flex flex-col gap-5">
 
-          <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm dark:shadow-slate-900/50 overflow-hidden flex-1 flex flex-col">
+          <div className="bg-white dark:bg-[#111827] rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-sm overflow-hidden flex-1 flex flex-col">
 
-            <div className={`h-1 bg-gradient-to-r ${sm.accent} opacity-90`} style={{ backgroundImage: undefined }} />
-
-            <div className="px-7 pt-6 pb-2">
-              <div className="flex items-start justify-between gap-4 flex-wrap">
-                <h1 className="text-[1.65rem] font-extrabold text-slate-900 dark:text-slate-50 leading-snug capitalize tracking-tight">
+            <div className="p-5 sm:p-6 flex flex-col flex-1">
+              <div className="flex items-start justify-between gap-4 flex-wrap mb-4 pb-4 border-b border-slate-100 dark:border-slate-800/80">
+                <h1 className="text-2xl font-black text-slate-900 dark:text-slate-50 capitalize tracking-tight">
                   {task.title}
                 </h1>
-                <span className={`inline-flex items-center gap-1.5 px-3 py-1 border rounded-full text-xs font-bold shrink-0 mt-1.5 ${sm.cls}`}>
+                <span className={`inline-flex items-center gap-1.5 px-3 py-1 border rounded-lg text-xs font-bold shrink-0 shadow-sm ${sm.cls}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${sm.dot}`} /> {sm.label}
                 </span>
               </div>
-              <span className="text-xs text-slate-400 dark:text-slate-500 flex items-center gap-1.5 mt-1.5">
-                <Calendar className="w-3.5 h-3.5" /> {fmt(task.createdAt)}
-              </span>
-            </div>
 
-            <div className="mx-7 my-4 h-px bg-slate-100 dark:bg-slate-700/60" />
-
-            <div className="px-7 pb-6 flex-1">
-              <p className="text-slate-500 dark:text-slate-400 leading-relaxed whitespace-pre-wrap text-[0.9rem]">
-                {task.description}
-              </p>
+              <div className="pt-2">
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-wrap text-[0.95rem]">
+                  {task.description}
+                </p>
+              </div>
             </div>
 
             {task.techSkills?.length > 0 && (
-              <div className="px-7 py-4 border-t border-slate-100 dark:border-slate-700/60 dark:bg-slate-800/20 flex items-center gap-2 flex-wrap">
-                <Tag className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
-                {task.techSkills.map(s => (
-                  <span key={s} className="px-3 py-1 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 rounded-lg text-xs font-semibold border border-emerald-100 dark:border-emerald-800/50">
-                    {s}
-                  </span>
-                ))}
+              <div className="px-5 sm:px-6 py-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800/80 mt-auto">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <Tag className="w-4 h-4 text-slate-400 shrink-0" />
+                  {task.techSkills.map(s => (
+                    <span key={s} className="px-3 py-1 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 shadow-sm">
+                      {s}
+                    </span>
+                  ))}
+                </div>
               </div>
             )}
           </div>
+
+          {myProposal && (myProposal.coverLetter || myProposal.message) && (
+            <div className="bg-white dark:bg-[#111827] rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-sm overflow-hidden flex-shrink-0">
+              <div className="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800/80 flex items-center gap-3 bg-slate-50/50 dark:bg-slate-900/50">
+                <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800/50 flex items-center justify-center shrink-0 shadow-inner">
+                  <FileText className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                </div>
+                <h2 className="text-lg font-black text-slate-900 dark:text-slate-50">Your Cover Letter</h2>
+              </div>
+              <div className="p-5 sm:p-6">
+                <div className="bg-slate-50 dark:bg-slate-800/40 p-4 sm:p-5 rounded-2xl border border-slate-100 dark:border-slate-700/50">
+                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap text-[0.95rem] font-medium">
+                    {(() => {
+                      const txt = myProposal.coverLetter || myProposal.message || '';
+                      return txt.charAt(0).toUpperCase() + txt.slice(1);
+                    })()}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
 
           {isOpen ? (
           <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm dark:shadow-slate-900/50 overflow-hidden">

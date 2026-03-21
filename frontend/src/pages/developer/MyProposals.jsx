@@ -148,9 +148,9 @@ export default function MyProposals() {
                       </h3>
                     </div>
 
-                    {(p.message || p.coverLetter) && (
-                      <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 line-clamp-2 italic border-l-2 border-slate-200 dark:border-slate-700 pl-2.5">
-                        {p.message || p.coverLetter}
+                    {p.taskId?.description && (
+                      <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
+                        {p.taskId.description}
                       </p>
                     )}
 
