@@ -1,5 +1,4 @@
 const STATUS_MAP = {
-  // Task statuses (uppercase)
   OPEN:           { label: 'Open',            dot: 'bg-sky-400',     bg: 'bg-sky-50',      text: 'text-sky-700',      border: 'border-sky-200'      },
   PAYMENT_HELD:   { label: 'Funded · Escrow', dot: 'bg-amber-400',   bg: 'bg-amber-50',    text: 'text-amber-700',    border: 'border-amber-200'    },
   IN_PROGRESS:    { label: 'In Progress',     dot: 'bg-indigo-500',  bg: 'bg-indigo-50',   text: 'text-indigo-700',   border: 'border-indigo-200'   },
@@ -12,7 +11,6 @@ const STATUS_MAP = {
   ACCEPTED:       { label: 'Accepted',        dot: 'bg-emerald-500', bg: 'bg-emerald-50',  text: 'text-emerald-700',  border: 'border-emerald-200'  },
   REJECTED:       { label: 'Rejected',        dot: 'bg-rose-500',    bg: 'bg-rose-50',     text: 'text-rose-700',     border: 'border-rose-200'     },
   WITHDRAWN:      { label: 'Withdrawn',       dot: 'bg-slate-400',   bg: 'bg-slate-100',   text: 'text-slate-500',    border: 'border-slate-200'    },
-  // lowercase variants
   open:           { label: 'Open',            dot: 'bg-sky-400',     bg: 'bg-sky-50',      text: 'text-sky-700',      border: 'border-sky-200'      },
   'in-progress':  { label: 'In Progress',     dot: 'bg-indigo-500',  bg: 'bg-indigo-50',   text: 'text-indigo-700',   border: 'border-indigo-200'   },
   completed:      { label: 'Completed',       dot: 'bg-emerald-500', bg: 'bg-emerald-50',  text: 'text-emerald-700',  border: 'border-emerald-200'  },

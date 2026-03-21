@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { useAppTheme } from '../../context/ThemeContext';
 
-/* ─── helpers ─────────────────────────────────────────────────── */
 const fmtCur = n => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const MONTHS  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const getDeveloperRef = (task) => task?.developerId || task?.assignedTo || null;
@@ -46,7 +45,6 @@ function sumByMonth(items, amountField, dateField = 'createdAt') {
   return map;
 }
 
-/* ─── tooltip ─────────────────────────────────────────────────── */
 const ChartTooltip = ({ active, payload, label, currency = false, formatter }) => {
   if (!active || !payload?.length) return null;
   return (
@@ -63,7 +61,6 @@ const ChartTooltip = ({ active, payload, label, currency = false, formatter }) =
   );
 };
 
-/* ─── shared UI ───────────────────────────────────────────────── */
 const Skeleton = ({ className }) => (
   <div className={`animate-pulse rounded-2xl border border-slate-200 bg-slate-100 ${className}`} />
 );
@@ -140,7 +137,6 @@ const renderPieLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent })
   );
 };
 
-/* ─── main ────────────────────────────────────────────────────── */
 export default function AdminStatistics() {
   const { mode } = useAppTheme();
   const isDark = mode === 'dark';
@@ -168,25 +164,21 @@ export default function AdminStatistics() {
 
   const { users, tasks, txns } = state;
 
-  /* user breakdown */
   const clients    = users.filter(u => u.role === 'CLIENT').length;
   const devs       = users.filter(u => u.role === 'DEVELOPER').length;
   const admins     = users.filter(u => u.role === 'ADMIN').length;
 
-  /* task breakdown */
   const openTasks      = tasks.filter(t => t.status === 'OPEN').length;
   const activeTasks    = tasks.filter(t => ['IN_PROGRESS','PAYMENT_HELD'].includes(t.status)).length;
   const submittedTasks = tasks.filter(t => t.status === 'SUBMITTED').length;
   const completedTasks = tasks.filter(t => t.status === 'COMPLETED').length;
   const disputedTasks  = tasks.filter(t => t.status === 'DISPUTED').length;
 
-  /* revenue from transactions */
   const commissionTxns  = txns.filter(t => t.type === 'COMMISSION');
   const platformRevenue = commissionTxns.reduce((s,t)=>s+(t.amount||0), 0);
   const totalFlow       = txns.filter(t=>['ESCROW_HOLD','PAYMENT'].includes(t.type)).reduce((s,t)=>s+(t.amount||0), 0);
   const activeDevs      = [...new Set(tasks.filter(t=>t.status!=='COMPLETED').map(getDeveloperRef).filter(Boolean).map(getEntityId))].length;
 
-  /* monthly */
   const months         = getLast6Months();
   const taskByMonth    = bucketByMonth(tasks);
   const userByMonth    = bucketByMonth(users);
@@ -233,7 +225,6 @@ export default function AdminStatistics() {
     { name: 'Disputed',  value: disputedTasks,  fill: '#f87171' },
   ].filter(d => d.value > 0);
 
-  /* top developers by completed tasks */
   const devTaskMap = {};
   tasks.filter(t=>t.status==='COMPLETED').forEach(t=>{
     const dev = getDeveloperRef(t);
@@ -257,7 +248,6 @@ export default function AdminStatistics() {
   return (
     <div className="space-y-6 pb-8">
 
-      {/* summary strip */}
       <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-gradient-to-r from-white via-slate-50 to-amber-50 px-5 py-4 shadow-sm shadow-slate-200/70 dark:border-white/[0.08] dark:from-slate-900/70 dark:via-slate-900/60 dark:to-amber-950/30 dark:shadow-black/20 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">System-wide analytics and health overview</p>
@@ -274,7 +264,6 @@ export default function AdminStatistics() {
         </div>
       </div>
 
-      {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard icon={Users}       label="Total Users"       value={users.length}         sub={`${clients} clients · ${devs} devs`}   accent="indigo"  />
         <KpiCard icon={Briefcase}   label="Total Projects"    value={tasks.length}          sub={`${completedTasks} completed`}          accent="emerald" />
@@ -289,7 +278,6 @@ export default function AdminStatistics() {
         <KpiCard icon={BarChart3}   label="Disputed"          value={disputedTasks}         sub="under dispute"                          accent="rose"    />
       </div>
 
-      {/* Revenue area chart */}
       <ChartCard title="Platform Revenue" sub="Monthly commissions vs. total transaction volume" icon={TrendingUp}
         right={<span className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">Total: {fmtCur(platformRevenue)}</span>}>
         {revenueData.every(d=>d.Revenue===0&&d.Volume===0)
@@ -324,7 +312,6 @@ export default function AdminStatistics() {
           )}
       </ChartCard>
 
-      {/* Projects activity bar + User distribution pie */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
         <ChartCard title="Platform Activity" sub="Projects &amp; new users per month" icon={Activity}>
@@ -374,7 +361,6 @@ export default function AdminStatistics() {
 
       </div>
 
-      {/* Task status breakdown stacked bar + Task status pie */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
         <ChartCard title="Task Status Breakdown" sub="Monthly project statuses" icon={BarChart3} className="lg:col-span-8">
@@ -426,7 +412,6 @@ export default function AdminStatistics() {
 
       </div>
 
-      {/* Top developers table + Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
         <ChartCard title="Top Developers" sub="By completed project count" icon={Users}>

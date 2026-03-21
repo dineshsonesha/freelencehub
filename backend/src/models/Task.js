@@ -52,13 +52,11 @@ const taskSchema = new mongoose.Schema({
     ref: 'Proposal',
     default: null
   },
-  // Escrow idempotency — set on hold, cleared on release/refund
   escrowTransactionId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Transaction',
     default: null
   },
-  // Extended job metadata (set by client on creation)
   paymentType: {
     type: String,
     enum: ['fixed', 'hourly'],
@@ -76,7 +74,6 @@ const taskSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
-  // Monitoring tracking
   lastReportAt:     { type: Date, default: null },
   inactivityFlagged:{ type: Boolean, default: false },
   disputeReason:    { type: String, default: '' },
@@ -86,7 +83,6 @@ const taskSchema = new mongoose.Schema({
   }
 });
 
-// Indexes for better query performance
 taskSchema.index({ clientId: 1 });
 taskSchema.index({ developerId: 1 });
 taskSchema.index({ status: 1 });

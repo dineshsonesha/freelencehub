@@ -206,20 +206,16 @@ const getTheme = (mode) =>
 export const ThemeProvider = ({ children }) => {
   const [mode, setMode] = useState(() => {
     const saved = localStorage.getItem('theme') || 'dark';
-    // Apply immediately on init so there's no flash
     document.documentElement.classList.toggle('dark', saved === 'dark');
     return saved;
   });
 
-  // Counter — incremented by ForceLight on auth pages, decremented on unmount.
-  // When > 0 the dark class must NOT be applied regardless of user preference.
   const [forceLightCount, setForceLightCount] = useState(0);
   const pushForceLight = () => setForceLightCount(n => n + 1);
   const popForceLight  = () => setForceLightCount(n => Math.max(0, n - 1));
 
   const effectiveMode = forceLightCount > 0 ? 'light' : mode;
 
-  // Keep HTML class in sync whenever effective mode changes
   useEffect(() => {
     document.documentElement.classList.toggle('dark', effectiveMode === 'dark');
   }, [effectiveMode]);

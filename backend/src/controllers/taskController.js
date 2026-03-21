@@ -124,7 +124,6 @@ class TaskController {
   async submitTask(req, res) {
     try {
       const task = await taskService.submitTask(req.params.id, req.user.userId);
-      // Notify client via socket
       const io = req.app.get('io');
       if (io) {
         io.to(`task:${task._id}`).emit('task_submitted', {
@@ -132,7 +131,6 @@ class TaskController {
           developerId: req.user.userId,
           message:     'Developer has marked work as completed. Please review and release payment.',
         });
-        // Notify admin
         io.to('role:ADMIN').emit('admin_notification', {
           type:    'TASK_SUBMITTED',
           taskId:  task._id,
@@ -178,9 +176,7 @@ class TaskController {
     }
   }
 
-  // ── Progress Report Endpoints ──────────────────────────────────────────
 
-  /** POST /tasks/:id/reports — developer submits a progress report */
   async submitProgressReport(req, res) {
     try {
       const report = await taskService.submitProgressReport(
@@ -202,7 +198,6 @@ class TaskController {
     }
   }
 
-  /** GET /tasks/:id/reports — client / developer / admin fetch reports */
   async getProgressReports(req, res) {
     try {
       const reports = await taskService.getProgressReports(
@@ -216,7 +211,6 @@ class TaskController {
     }
   }
 
-  /** PATCH /tasks/:id/reports/:reportId — admin reviews or flags a report */
   async updateReportStatus(req, res) {
     try {
       const report = await taskService.updateReportStatus(
@@ -231,7 +225,6 @@ class TaskController {
     }
   }
 
-  /** GET /tasks/:id/detail — full arbitration detail (task + reports + txns) */
   async getTaskArbitrationDetail(req, res) {
     try {
       const detail = await taskService.getTaskArbitrationDetail(

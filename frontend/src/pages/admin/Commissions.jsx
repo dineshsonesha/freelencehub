@@ -45,7 +45,6 @@ export default function Commissions() {
 
   useEffect(load, []);
 
-  // ── All hooks must come before any early return ──────────────────────────
   const kpis = [
     { label: 'Total Commission',  value: fmtInr(stats?.total),        icon: DollarSign,  iconBg: 'bg-emerald-50', iconColor: 'text-emerald-500', valueColor: 'text-slate-800' },
     { label: 'Commission MTD',    value: fmtInr(stats?.mtd),          icon: TrendingUp,  iconBg: 'bg-indigo-50',  iconColor: 'text-indigo-500',  valueColor: 'text-slate-800' },
@@ -53,11 +52,9 @@ export default function Commissions() {
     { label: 'Active Escrow',     value: fmtInr(stats?.activeEscrow), icon: Users,       iconBg: 'bg-violet-50',  iconColor: 'text-violet-500',  valueColor: 'text-slate-800' },
   ];
 
-  // Filter + sort pipeline
   const linkedRows = useMemo(() => {
     let r = rows.filter(c => c.taskTitle);
 
-    // Search by job title, client, or developer name
     if (search.trim()) {
       const q = search.trim().toLowerCase();
       r = r.filter(c =>
@@ -67,7 +64,6 @@ export default function Commissions() {
       );
     }
 
-    // Sort
     r = [...r].sort((a, b) => {
       if (sortBy === 'newest')  return new Date(b.date) - new Date(a.date);
       if (sortBy === 'oldest')  return new Date(a.date) - new Date(b.date);
@@ -83,7 +79,6 @@ export default function Commissions() {
 
   const clearFilters = () => { setSearch(''); setSortBy('newest'); };
 
-  // ── Early returns AFTER all hooks ────────────────────────────────────────
   if (loading) return (
     <div className="space-y-6 animate-pulse">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -108,14 +103,11 @@ export default function Commissions() {
   return (
     <div className="space-y-6">
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map(k => <KpiCard key={k.label} {...k} />)}
       </div>
 
-      {/* Commissions Table */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        {/* Table header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <div>
             <h2 className="font-bold text-slate-800 text-sm">Commission Earnings</h2>
@@ -131,10 +123,8 @@ export default function Commissions() {
           </div>
         </div>
 
-        {/* Controls toolbar */}
         <div className="px-6 py-3 border-b border-slate-100 flex items-center gap-3">
 
-          {/* Search */}
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
             <input
@@ -151,7 +141,6 @@ export default function Commissions() {
             )}
           </div>
 
-          {/* Sort */}
           <div className="relative shrink-0">
             <select
               value={sortBy}
@@ -166,7 +155,6 @@ export default function Commissions() {
             <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-400 pointer-events-none" />
           </div>
 
-          {/* Clear all */}
           {hasFilters && (
             <button
               onClick={clearFilters}
@@ -201,10 +189,8 @@ export default function Commissions() {
                     key={String(r.id)}
                     className={`hover:bg-slate-50 transition-colors ${i < linkedRows.length - 1 ? 'border-b border-slate-100' : ''}`}
                   >
-                    {/* # */}
                     <td className="px-5 py-4 text-slate-400 text-xs font-mono w-10">{i + 1}</td>
 
-                    {/* Job */}
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2.5">
                         <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
@@ -217,7 +203,6 @@ export default function Commissions() {
                       </div>
                     </td>
 
-                    {/* Client */}
                     <td className="px-5 py-4">
                       {r.clientName ? (
                         <div className="flex items-center gap-2">
@@ -229,7 +214,6 @@ export default function Commissions() {
                       ) : <span className="text-slate-300 text-xs">—</span>}
                     </td>
 
-                    {/* Developer */}
                     <td className="px-5 py-4">
                       {r.developerName ? (
                         <div className="flex items-center gap-2">
@@ -241,14 +225,12 @@ export default function Commissions() {
                       ) : <span className="text-slate-300 text-xs">—</span>}
                     </td>
 
-                    {/* Job Value */}
                     <td className="px-5 py-4">
                       <span className="font-semibold text-slate-700 tabular-nums text-sm">
                         {r.jobValue > 0 ? fmtInr(r.jobValue) : <span className="text-slate-300">—</span>}
                       </span>
                     </td>
 
-                    {/* Commission */}
                     <td className="px-5 py-4">
                       <div className="inline-flex items-center gap-1.5">
                         <span className="font-bold text-emerald-600 tabular-nums">{fmtInr(r.amount)}</span>
@@ -256,7 +238,6 @@ export default function Commissions() {
                       </div>
                     </td>
 
-                    {/* Date */}
                     <td className="px-5 py-4 text-xs text-slate-400 whitespace-nowrap">{fmtDate(r.date)}</td>
                   </tr>
                 ))}

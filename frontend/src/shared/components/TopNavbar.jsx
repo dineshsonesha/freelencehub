@@ -68,7 +68,6 @@ const TopNavbar = ({ onMobileToggle, collapsed, user, role, title }) => {
         </Typography>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          {/* Theme toggle */}
           <Tooltip title={mode === 'dark' ? 'Light mode' : 'Dark mode'}>
             <IconButton onClick={toggleTheme} size="small" sx={{ color: 'text.secondary' }}>
               {mode === 'dark'
@@ -78,7 +77,6 @@ const TopNavbar = ({ onMobileToggle, collapsed, user, role, title }) => {
             </IconButton>
           </Tooltip>
 
-          {/* Notifications */}
           <Tooltip title="Notifications">
             <IconButton
               size="small"
@@ -149,7 +147,6 @@ const TopNavbar = ({ onMobileToggle, collapsed, user, role, title }) => {
             ))}
           </Menu>
 
-          {/* Account menu */}
           <Tooltip title="Account">
             <IconButton size="small" onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ ml: 0.5 }}>
               <Avatar

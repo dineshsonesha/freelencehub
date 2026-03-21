@@ -4,7 +4,6 @@ const User = require('../models/User');
 
 class ProposalService {
   async createProposal(developerId, proposalData) {
-    // Accept both field-name variants (frontend uses coverLetter/estimatedDuration)
     const {
       taskId,
       bidAmount,
@@ -17,13 +16,11 @@ class ProposalService {
     const finalDeliveryTime = deliveryTime || estimatedDuration;
     const finalMessage      = message      || coverLetter;
 
-    // Check if developer exists
     const developer = await User.findById(developerId);
     if (!developer || developer.role !== 'DEVELOPER') {
       throw new Error('Only developers can create proposals');
     }
 
-    // Check if task exists and is open
     const task = await Task.findById(taskId);
     if (!task) {
       throw new Error('Task not found');
@@ -33,7 +30,6 @@ class ProposalService {
       throw new Error('Task is not accepting proposals');
     }
 
-    // Check if developer already submitted a proposal
     const existingProposal = await Proposal.findOne({ taskId, developerId });
     if (existingProposal) {
       throw new Error('You have already submitted a proposal for this task');
@@ -87,7 +83,6 @@ class ProposalService {
 
     const task = proposal.taskId;
 
-    // Verify client owns the task
     if (task.clientId.toString() !== clientId.toString()) {
       throw new Error('Only the task owner can accept proposals');
     }
@@ -96,17 +91,14 @@ class ProposalService {
       throw new Error('Task is not accepting proposals');
     }
 
-    // Accept this proposal
     proposal.status = 'ACCEPTED';
     await proposal.save();
 
-    // Reject all other proposals for this task
     await Proposal.updateMany(
       { taskId: task._id, _id: { $ne: proposalId } },
       { status: 'REJECTED' }
     );
 
-    // Assign the developer and record the accepted bid on the task
     task.developerId        = proposal.developerId;
     task.acceptedBidAmount  = proposal.bidAmount;
     task.acceptedProposalId = proposal._id;
@@ -123,7 +115,6 @@ class ProposalService {
 
     const task = proposal.taskId;
 
-    // Verify client owns the task
     if (task.clientId.toString() !== clientId.toString()) {
       throw new Error('Only the task owner can reject proposals');
     }

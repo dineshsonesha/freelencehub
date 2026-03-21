@@ -9,14 +9,12 @@ import {
   TimerIcon, BarChart3, ArrowLeft, Info, HelpCircle,
 } from 'lucide-react';
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
 const avatarBg  = n => { const p = ['bg-violet-500','bg-indigo-500','bg-sky-500','bg-teal-500','bg-amber-500','bg-rose-500']; return p[(n?.charCodeAt(0)||0) % p.length]; };
 const initials  = n => (n||'').split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2) || '?';
 const fmt       = d => d ? new Date(d).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : '—';
 const fmtLong   = d => d ? new Date(d).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '—';
 const pColor    = p => p>=100 ? 'bg-emerald-500' : p>=60 ? 'bg-indigo-500' : p>=30 ? 'bg-amber-500' : 'bg-rose-400';
 
-// ─── Constants ────────────────────────────────────────────────────────────────
 const PROGRESS_STEPS = [
   { key:'OPEN',         label:'Job Posted',    sub:'Open for proposals'      },
   { key:'PAYMENT_HELD', label:'Funded',         sub:'Escrow secured'          },
@@ -41,7 +39,6 @@ const REP_STATUS = {
   FLAGGED:          { label:'Admin Flagged',    cls:'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400',     dot:'bg-orange-500'  },
 };
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
 function Sk({ className = '' }) {
   return <div className={`bg-slate-100 dark:bg-[#1F2937]/60 animate-pulse rounded-xl ${className}`} />;
 }
@@ -111,20 +108,17 @@ function ConfirmModal({ open, title, description, confirmLabel, confirmClass, on
   );
 }
 
-// ─── Main Component ───────────────────────────────────────────────────────────
 export default function ProjectDetail() {
   const { taskId } = useParams();
   const navigate   = useNavigate();
   const location   = useLocation();
   const { user }   = useAuth();
 
-  // ── UI state ─────────────────────────────────────────────────────────────
   const [tab, setTab]             = useState(() => {
     const queryTab = new URLSearchParams(location.search).get('tab');
     return queryTab?.toLowerCase() === 'messages' ? 'messages' : 'overview';
   });
 
-  // ── Data state ────────────────────────────────────────────────────────────
   const [task, setTask]               = useState(null);
   const [reports, setReports]         = useState([]);
   const [responseMap, setResponseMap] = useState({});
@@ -132,14 +126,12 @@ export default function ProjectDetail() {
   const [loading, setLoading]         = useState(true);
   const [error,   setError]           = useState(null);
 
-  // ── Report form ───────────────────────────────────────────────────────────
   const [form, setForm]               = useState({ completionPercent:0, description:'', evidenceUrls:'' });
   const [submitting, setSubmitting]   = useState(false);
   const [submitErr,  setSubmitErr]    = useState('');
   const [submitted,  setSubmitted]    = useState(false);
   const [reportConfirm, setReportConfirm] = useState(false);
 
-  // ── Modals ────────────────────────────────────────────────────────────────
   const [markCompleteModal, setMarkCompleteModal] = useState(false);
   const [markCompleteBusy,  setMarkCompleteBusy]  = useState(false);
   const [disputeModal, setDisputeModal]           = useState(false);
@@ -147,21 +139,18 @@ export default function ProjectDetail() {
   const [disputeErr,    setDisputeErr]            = useState('');
   const [disputeSubmitting, setDisputeSubmitting] = useState(false);
 
-  // ── Messages ──────────────────────────────────────────────────────────────
   const [messages,   setMessages]   = useState([]);
   const [msgLoading, setMsgLoading] = useState(false);
   const [msgText,    setMsgText]    = useState('');
   const [sending,    setSending]    = useState(false);
   const bottomRef = useRef(null);
   const pollRef   = useRef(null);
-  // ── Support (admin) chat ──────────────────────────────────
   const [supportMsgs,    setSupportMsgs]    = useState([]);
   const [supportLoading, setSupportLoading] = useState(false);
   const [supportText,    setSupportText]    = useState('');
   const [supportSending, setSupportSending] = useState(false);
   const supportBottomRef = useRef(null);
   const supportPollRef   = useRef(null);
-  // ── Load data ─────────────────────────────────────────────────────────────
   const loadData = useCallback(() => {
     setLoading(true);
     Promise.all([
@@ -186,7 +175,6 @@ export default function ProjectDetail() {
     if (queryTab?.toLowerCase() === 'messages') setTab('messages');
   }, [location.search]);
 
-  // ── Messages polling ──────────────────────────────────────────────────────
   const fetchMessages = useCallback(() =>
     messagesApi.getByTask(taskId).then(r => setMessages(r.data || [])).catch(() => {}),
   [taskId]);
@@ -200,7 +188,6 @@ export default function ProjectDetail() {
   }, [tab, fetchMessages]);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior:'smooth' }); }, [messages]);
-  // ── Support chat polling ─────────────────────────────────────
   const fetchSupport = useCallback(() =>
     messagesApi.getSupportMessages(taskId).then(r => setSupportMsgs(r.data || [])).catch(() => {}),
   [taskId]);
@@ -231,7 +218,6 @@ export default function ProjectDetail() {
       setSupportText(content);
     } finally { setSupportSending(false); }
   };
-  // ── Actions ───────────────────────────────────────────────────────────────
   const handleSend = async e => {
     e.preventDefault();
     const content = msgText.trim();
@@ -283,7 +269,6 @@ export default function ProjectDetail() {
     finally { setDisputeSubmitting(false); }
   };
 
-  // ── Derived values ────────────────────────────────────────────────────────
   const currentStep   = STATUS_INDEX[task?.status] ?? 0;
   const canReport     = task && ['PAYMENT_HELD','IN_PROGRESS','SUBMITTED'].includes(task.status);
   const canMessage    = task && ['PAYMENT_HELD','IN_PROGRESS','SUBMITTED','COMPLETED'].includes(task.status);
@@ -296,7 +281,6 @@ export default function ProjectDetail() {
     .map(cr => reports.find(r => r._id?.toString() === cr.reportId?.toString())?.completionPercent ?? 0));
   const hasActions = canComplete || canReport || canMessage || canDispute;
 
-  // ── Loading / error ───────────────────────────────────────────────────────
   if (loading) return <div className="pb-8"><LoadingSkeleton /></div>;
 
   if (error) return (
@@ -315,7 +299,6 @@ export default function ProjectDetail() {
   return (
     <div className="space-y-5 pb-10">
 
-      {/* ── Breadcrumb ───────────────────────────────────────────────────────── */}
       <nav className="flex items-center gap-1.5 text-sm" aria-label="Breadcrumb">
         <button onClick={() => navigate('/developer/dashboard')}
           className="text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors font-medium">
@@ -330,7 +313,6 @@ export default function ProjectDetail() {
         <span className="text-slate-800 dark:text-slate-200 font-semibold truncate max-w-xs">{task?.title ? task.title.charAt(0).toUpperCase() + task.title.slice(1) : ''}</span>
       </nav>
 
-      {/* ── Admin Resolution Banner ───────────────────────────────────────────── */}
       {adminResolution?.status === 'EXECUTED' && (
         <div className="flex flex-wrap items-center gap-4 px-5 py-4 bg-indigo-600 rounded-2xl text-white shadow-lg shadow-indigo-500/20">
           <CheckCircle2 className="w-5 h-5 shrink-0" />
@@ -345,7 +327,6 @@ export default function ProjectDetail() {
         </div>
       )}
 
-      {/* ── Project Header Card ───────────────────────────────────────────────── */}
       <div className="bg-white dark:bg-[#0B1120] rounded-2xl border border-slate-200 dark:border-[#1F2937] shadow-sm overflow-hidden">
         <div className="h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-violet-400" />
         <div className="p-6">
@@ -387,7 +368,6 @@ export default function ProjectDetail() {
         </div>
       </div>
 
-      {/* ── Tab Bar ───────────────────────────────────────────────────────────── */}
       <div className="bg-white dark:bg-[#0B1120] rounded-2xl border border-slate-200 dark:border-[#1F2937] shadow-sm">
         <div className="flex border-b border-slate-100 dark:border-[#1F2937] px-2 overflow-x-auto">
           {[
@@ -408,16 +388,12 @@ export default function ProjectDetail() {
           ))}
         </div>
 
-        {/* ── Two-Column Layout inside the card ───────────────────────────── */}
         <div className="grid grid-cols-1 xl:grid-cols-[1fr_280px] divide-y xl:divide-y-0 xl:divide-x divide-slate-100 dark:divide-[#1F2937]">
 
-          {/* ════════════ LEFT: Tab Content ════════════ */}
           <div className="min-w-0 p-6 flex flex-col gap-5">
 
-            {/* ─ OVERVIEW ─ */}
             {tab === 'overview' && (
               <>
-                {/* Submit CTA banner */}
                 {canComplete && (
                   <div className="flex items-center justify-between gap-4 px-5 py-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl">
                     <div className="flex items-center gap-3">
@@ -436,7 +412,6 @@ export default function ProjectDetail() {
                   </div>
                 )}
 
-                {/* Progress strip */}
                 <div>
                   <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Project Progress</p>
                   <div className="flex items-center justify-between gap-4 mb-2">
@@ -470,7 +445,6 @@ export default function ProjectDetail() {
                   </p>
                 </div>
 
-                {/* Description */}
                 <div>
                   <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Project Description</p>
                   <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed whitespace-pre-line">
@@ -480,7 +454,6 @@ export default function ProjectDetail() {
                   </p>
                 </div>
 
-                {/* Skills */}
                 {task?.techSkills?.length > 0 && (
                   <div>
                     <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Required Skills</p>
@@ -494,7 +467,6 @@ export default function ProjectDetail() {
                   </div>
                 )}
 
-                {/* Status banners */}
                 {task?.status === 'DISPUTED' && (
                   <div className="flex items-start gap-3 px-4 py-3.5 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-xl">
                     <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
@@ -516,7 +488,6 @@ export default function ProjectDetail() {
               </>
             )}
 
-            {/* ─ MESSAGES ─ */}
             {tab === 'messages' && (
               <div className="flex flex-col overflow-hidden h-[520px] -m-6">
                 <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-100 dark:border-white/[0.07] shrink-0 bg-white dark:bg-white/[0.03]">
@@ -589,11 +560,9 @@ export default function ProjectDetail() {
               </div>
             )}
 
-            {/* ─ REPORTS ─ */}
             {tab === 'reports' && (
               <div className="flex flex-col gap-5">
 
-                {/* Submit form */}
                 {!canReport ? (
                   <div className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-[#1E293B]/60 border border-slate-200 dark:border-[#1F2937] rounded-xl text-sm text-slate-500 dark:text-slate-400">
                     <Info className="w-4 h-4 shrink-0 text-slate-400" />
@@ -661,7 +630,6 @@ export default function ProjectDetail() {
                   </div>
                 )}
 
-                {/* Report history */}
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
@@ -686,7 +654,6 @@ export default function ProjectDetail() {
                         const cr = responseMap[rep._id?.toString()];
                         return (
                           <div key={rep._id} className="bg-white dark:bg-[#0B1120] border border-slate-200 dark:border-[#1F2937] rounded-xl overflow-hidden">
-                            {/* Card header */}
                             <div className="flex items-center justify-between gap-3 px-4 py-3 bg-slate-50/60 dark:bg-[#1E293B]/60 border-b border-slate-100 dark:border-[#1F2937] flex-wrap">
                               <div className="flex items-center gap-2.5">
                                 <div className="w-7 h-7 rounded-full bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center text-[10px] font-extrabold text-indigo-700 dark:text-indigo-400 shrink-0">
@@ -698,7 +665,6 @@ export default function ProjectDetail() {
                                 </div>
                               </div>
                               <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                                {/* Client verdict badge */}
                                 {!cr ? (
                                   <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/50">
                                     <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
@@ -715,7 +681,6 @@ export default function ProjectDetail() {
                                     Client Declined
                                   </span>
                                 )}
-                                {/* Admin action badge — only show when admin acted */}
                                 {['REVIEWED', 'FLAGGED'].includes(rep.status) && (
                                   <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${s.cls}`}>
                                     <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
@@ -726,7 +691,6 @@ export default function ProjectDetail() {
                             </div>
 
                             <div className="p-4 space-y-3">
-                              {/* Progress bar */}
                               <div className="flex items-center gap-3">
                                 <div className="flex-1 h-1.5 bg-slate-100 dark:bg-[#1F2937] rounded-full overflow-hidden">
                                   <div className={`h-1.5 rounded-full transition-all duration-300 ${pColor(rep.completionPercent)}`} style={{ width:`${rep.completionPercent}%` }} />
@@ -734,10 +698,8 @@ export default function ProjectDetail() {
                                 <span className="text-xs font-bold text-slate-600 dark:text-slate-400 tabular-nums shrink-0">{rep.completionPercent}%</span>
                               </div>
 
-                              {/* Description */}
                               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{rep.description}</p>
 
-                              {/* Evidence links */}
                               {rep.evidenceUrls?.length > 0 && (
                                 <div className="flex flex-wrap gap-2">
                                   {rep.evidenceUrls.map((url, ei) => (
@@ -749,7 +711,6 @@ export default function ProjectDetail() {
                                 </div>
                               )}
 
-                              {/* Decline reason */}
                               {cr?.decision === 'DECLINED' && cr.declineReason && (
                                 <div className="px-3 py-2.5 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-lg">
                                   <p className="text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wide mb-1">Client Decline Reason</p>
@@ -757,7 +718,6 @@ export default function ProjectDetail() {
                                 </div>
                               )}
 
-                              {/* Admin note */}
                               {rep.adminNote && (
                                 <div className="flex items-start gap-2 px-3 py-2.5 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
                                   <ShieldAlert className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
@@ -777,11 +737,9 @@ export default function ProjectDetail() {
               </div>
             )}
 
-            {/* ─ SUPPORT (admin chat) ─ */}
             {tab === 'support' && (
               <div className="flex flex-col overflow-hidden h-[520px] -m-6">
 
-                {/* Header */}
                 <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-100 dark:border-white/[0.07] shrink-0 bg-white dark:bg-white/[0.03]">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center shrink-0">
@@ -800,7 +758,6 @@ export default function ProjectDetail() {
                   )}
                 </div>
 
-                {/* Chat body */}
                 <div className="flex-1 overflow-y-auto p-4 bg-white dark:bg-[#070f1f] space-y-2">
                   {supportLoading ? (
                     <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-slate-300" /></div>
@@ -847,7 +804,6 @@ export default function ProjectDetail() {
                   <div ref={supportBottomRef} />
                 </div>
 
-                {/* Input */}
                 <form onSubmit={handleSendSupport} className="flex items-center gap-2.5 p-3.5 border-t border-slate-100 dark:border-white/[0.07] bg-white dark:bg-[#0e1c35] shrink-0">
                   <input value={supportText} onChange={e => setSupportText(e.target.value)} disabled={supportSending}
                     placeholder="Describe your issue to the admin team…"
@@ -862,10 +818,8 @@ export default function ProjectDetail() {
             )}
           </div>
 
-          {/* ════════════ RIGHT: Contract Details ════════════ */}
           <div className="p-5 flex flex-col gap-5">
 
-            {/* Contract Details */}
             <div>
               <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Contract Details</p>
               <dl className="space-y-3">
@@ -904,7 +858,6 @@ export default function ProjectDetail() {
 
             <div className="border-t border-slate-100 dark:border-[#1F2937]" />
 
-            {/* Timeline */}
             <div>
               <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4">Project Timeline</p>
               {PROGRESS_STEPS.map((step, idx) => {
@@ -942,9 +895,7 @@ export default function ProjectDetail() {
           </div>
         </div>
       </div>
-      {/* ═══════════════════ MODALS ═══════════════════ */}
 
-      {/* Mark Complete */}
       <ConfirmModal
         open={markCompleteModal}
         title="Mark Work as Complete?"
@@ -956,7 +907,6 @@ export default function ProjectDetail() {
         loading={markCompleteBusy}
       />
 
-      {/* Report Confirm */}
       <ConfirmModal
         open={reportConfirm}
         title="Submit Progress Report?"
@@ -992,7 +942,6 @@ export default function ProjectDetail() {
         </div>
       </ConfirmModal>
 
-      {/* Dispute Modal */}
       {disputeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
           <div className="bg-white dark:bg-[#0B1120] rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 dark:border-[#1F2937]">

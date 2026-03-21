@@ -20,34 +20,6 @@ const resolveDashboardPath = (role) => {
   return '/auth';
 };
 
-// --- password strength helpers (UI commented out below) ---
-// const getPasswordStrength = (pw) => {
-//   if (!pw) return { score: 0, label: '', color: '' };
-//   let score = 0;
-//   if (pw.length >= 8)           score++;
-//   if (/[a-z]/.test(pw))         score++;
-//   if (/[A-Z]/.test(pw))         score++;
-//   if (/[0-9]/.test(pw))         score++;
-//   if (/[^a-zA-Z0-9]/.test(pw))  score++;
-//   const map = [
-//     { label: '',           color: '' },
-//     { label: 'Very Weak',  color: 'bg-red-500' },
-//     { label: 'Weak',       color: 'bg-orange-500' },
-//     { label: 'Fair',       color: 'bg-yellow-500' },
-//     { label: 'Strong',     color: 'bg-lime-500' },
-//     { label: 'Very Strong',color: 'bg-green-500' },
-//   ];
-//   return { score, ...map[score] };
-// };
-//
-// const validatePasswordClient = (pw) => {
-//   if (!pw || pw.length < 8)        return 'At least 8 characters required';
-//   if (!/[a-z]/.test(pw))           return 'Add a lowercase letter';
-//   if (!/[A-Z]/.test(pw))           return 'Add an uppercase letter';
-//   if (!/[0-9]/.test(pw))           return 'Add a number';
-//   if (!/[^a-zA-Z0-9]/.test(pw))    return 'Add a special character (!@#$%...)';
-//   return null;
-// };
 
 const SignupForm = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -60,7 +32,6 @@ const SignupForm = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  // const pwStrength = getPasswordStrength(password);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -122,11 +93,9 @@ const SignupForm = () => {
         <input type="text" name="prevent_autofill_username" autoComplete="off" className="hidden" tabIndex={-1} />
         <input type="password" name="prevent_autofill_password" autoComplete="new-password" className="hidden" tabIndex={-1} />
         
-        {/* Account Type Selector - Pro Cards */}
         <div className="space-y-3">
             <Label className="text-slate-600 text-xs uppercase tracking-wider font-semibold">I want to...</Label>
             <div className="grid grid-cols-2 gap-4">
-              {/* Freelancer Card */}
               <div 
                 className={`group cursor-pointer relative flex flex-col items-start gap-3 rounded-xl border p-4 transition-all duration-200 
                   ${userType === 'freelancer' 
@@ -146,7 +115,6 @@ const SignupForm = () => {
                 )}
               </div>
               
-              {/* Client Card */}
               <div 
                 className={`group cursor-pointer relative flex flex-col items-start gap-3 rounded-xl border p-4 transition-all duration-200
                   ${userType === 'client' 
@@ -283,7 +251,6 @@ const SignupForm = () => {
       <GoogleLogin
         onSuccess={handleGoogleSignup}
         onError={() => {
-          console.log("Google Signup Failed");
           swal.error('Google signup failed', 'Could not sign up with Google');
         }}
         theme="outline"

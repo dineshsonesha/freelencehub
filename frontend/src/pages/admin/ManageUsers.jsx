@@ -15,19 +15,16 @@ const ROLE_META_L = {
   DEVELOPER: { bg: 'bg-violet-50  text-violet-700  border-violet-200',  avatar: 'bg-violet-500',  dot: 'bg-violet-500'  },
   ADMIN:     { bg: 'bg-amber-50   text-amber-700   border-amber-200',   avatar: 'bg-amber-500',   dot: 'bg-amber-500'   },
 };
-// roleMeta used by ProfileModal (always dark)
 const roleMeta  = r => ROLE_META_D[r] ?? { bg: 'bg-slate-500/15 text-slate-400 border-slate-500/25', avatar: 'bg-slate-500', dot: 'bg-slate-400' };
 const initials  = n => (n || '').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?';
 const fmtDate   = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : '—';
 
-// ── Filter bar META (single, theme-aware via textL/textD/badgeL/badgeD) ────
 const FILTER_META = {
   ALL:       { label: 'All',       textL: 'text-amber-600',   textD: 'text-amber-400',   badgeL: 'bg-amber-100 text-amber-600',     badgeD: 'bg-amber-500/20 text-amber-300'    },
   CLIENT:    { label: 'Client',    textL: 'text-emerald-600', textD: 'text-emerald-400', badgeL: 'bg-emerald-100 text-emerald-600', badgeD: 'bg-emerald-500/20 text-emerald-300' },
   DEVELOPER: { label: 'Developer', textL: 'text-violet-600',  textD: 'text-violet-400',  badgeL: 'bg-violet-100 text-violet-600',   badgeD: 'bg-violet-500/20 text-violet-300'  },
 };
 
-// ── Profile Modal ──────────────────────────────────────────────────────────
 function ProfileModal({ user, onClose }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -48,7 +45,6 @@ function ProfileModal({ user, onClose }) {
         className="relative w-full max-w-lg rounded-2xl border border-white/[0.08] bg-[#0f172a] shadow-2xl overflow-hidden"
         onClick={e => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="relative h-20 bg-gradient-to-r from-slate-800 to-slate-700">
           <button
             onClick={onClose}
@@ -58,7 +54,6 @@ function ProfileModal({ user, onClose }) {
           </button>
         </div>
 
-        {/* Avatar */}
         <div className="px-6 pb-5">
           <div className={`w-16 h-16 rounded-2xl border-4 border-[#0f172a] -mt-8 flex items-center justify-center text-white text-xl font-bold ${rm.avatar}`}>
             {initials(user.name)}
@@ -77,7 +72,6 @@ function ProfileModal({ user, onClose }) {
             </span>
           </div>
 
-          {/* Details */}
           <div className="mt-4 space-y-2">
             <div className="flex items-center gap-2 text-slate-400 text-sm">
               <Mail className="w-4 h-4 text-slate-600 shrink-0" />
@@ -95,7 +89,6 @@ function ProfileModal({ user, onClose }) {
             </div>
           </div>
 
-          {/* Profile-specific stats */}
           {loading ? (
             <div className="mt-5 grid grid-cols-3 gap-3 animate-pulse">
               {[...Array(3)].map((_, i) => <div key={i} className="h-14 rounded-xl bg-white/5" />)}
@@ -156,7 +149,6 @@ function ProfileModal({ user, onClose }) {
   );
 }
 
-// ── Main Component ─────────────────────────────────────────────────────────
 export default function ManageUsers() {
   const [users,   setUsers]   = useState([]);
   const [loading, setLoading] = useState(true);
@@ -222,9 +214,7 @@ export default function ManageUsers() {
       {viewUser && <ProfileModal user={viewUser} onClose={() => setViewUser(null)} />}
 
       <div className="space-y-4">
-        {/* Toolbar */}
         <div className="flex flex-col sm:flex-row gap-3">
-          {/* Search */}
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
             <input
@@ -244,7 +234,6 @@ export default function ManageUsers() {
             )}
           </div>
 
-          {/* Role filter bar */}
           <div className={`flex items-center gap-1 p-1 rounded-xl border shrink-0 ${
             isDark ? 'bg-slate-800/60 border-slate-700/50' : 'bg-slate-100 border-slate-200'
           }`}>
@@ -275,7 +264,6 @@ export default function ManageUsers() {
           </div>
         </div>
 
-        {/* Table / empty */}
         {filtered.length === 0 ? (
           <div className={`flex flex-col items-center py-20 gap-3 rounded-2xl border ${isDark ? 'border-white/[0.07] bg-[#0a1628]' : 'border-slate-200 bg-white shadow-sm'}`}>
             <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
@@ -304,10 +292,8 @@ export default function ManageUsers() {
                     return (
                       <tr key={u._id} className={`transition-colors ${idx < filtered.length - 1 ? (isDark ? 'border-b border-white/[0.05]' : 'border-b border-slate-100') : ''} ${isDark ? 'hover:bg-white/[0.025]' : 'hover:bg-slate-50'}`}>
 
-                        {/* # */}
                         <td className={`px-5 py-4 text-xs font-mono w-10 ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>{idx + 1}</td>
 
-                        {/* User */}
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
                             <div className={`w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${rm.avatar}`}>
@@ -317,10 +303,8 @@ export default function ManageUsers() {
                           </div>
                         </td>
 
-                        {/* Email */}
                         <td className={`px-5 py-4 text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>{u.email}</td>
 
-                        {/* Role */}
                         <td className="px-5 py-4">
                           <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border ${rm.bg}`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${rm.dot}`} />
@@ -328,7 +312,6 @@ export default function ManageUsers() {
                           </span>
                         </td>
 
-                        {/* Status */}
                         <td className="px-5 py-4">
                           <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${
                             isBlocked
@@ -339,10 +322,8 @@ export default function ManageUsers() {
                           </span>
                         </td>
 
-                        {/* Joined */}
                         <td className={`px-5 py-4 text-xs whitespace-nowrap ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>{fmtDate(u.createdAt)}</td>
 
-                        {/* Actions */}
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-2">
                             {(u.role === 'CLIENT' || u.role === 'DEVELOPER') && (
@@ -359,7 +340,6 @@ export default function ManageUsers() {
                               </button>
                             )}
 
-                            {/* Block / Unblock — not for ADMIN */}
                             {u.role !== 'ADMIN' && (
                               <button
                                 onClick={() => handleToggleBlock(u)}
@@ -391,7 +371,6 @@ export default function ManageUsers() {
               </table>
             </div>
 
-            {/* Footer */}
             <div className={`px-5 py-3 border-t flex items-center justify-between ${isDark ? 'border-white/[0.05] bg-white/[0.02]' : 'border-slate-100 bg-slate-50'}`}>
               <p className={`text-xs ${isDark ? 'text-slate-600' : 'text-slate-500'}`}>
                 Showing <span className={`font-semibold ${isDark ? 'text-amber-400' : 'text-amber-600'}`}>{filtered.length}</span> of <span className={`font-semibold ${isDark ? 'text-slate-400' : 'text-slate-700'}`}>{users.length}</span> users

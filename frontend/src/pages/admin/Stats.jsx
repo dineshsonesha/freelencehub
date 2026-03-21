@@ -65,7 +65,6 @@ export default function AdminStats() {
         <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Real-time analytics overview.</p>
       </div>
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         {stats.map(({label,value,sub,icon:Icon,color,bg})=>(
           <div key={label} className="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-[#2A3446] p-5 shadow-soft hover:shadow-md hover:-translate-y-1 transition-all duration-200">
@@ -78,7 +77,6 @@ export default function AdminStats() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Task Breakdown */}
         <div className="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-[#2A3446] p-6 shadow-soft">
           <h2 className="font-semibold text-slate-800 dark:text-slate-100 mb-4">Task Status Breakdown</h2>
           <div className="space-y-3">
@@ -101,7 +99,6 @@ export default function AdminStats() {
           </div>
         </div>
 
-        {/* User Distribution */}
         <div className="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-[#2A3446] p-6 shadow-soft">
           <h2 className="font-semibold text-slate-800 dark:text-slate-100 mb-4">User Distribution</h2>
           <div className="space-y-4">

@@ -16,17 +16,13 @@ const CATEGORIES = [
 ];
 
 const MAX_BYTES_BY_KIND = {
-  thumbnail: 4 * 1024 * 1024,
-  video: 8 * 1024 * 1024,
-  zip: 8 * 1024 * 1024,
+  thumbnail: 10 * 1024 * 1024,
+  video: 100 * 1024 * 1024,
+  zip: 100 * 1024 * 1024,
 };
 
-const readAsDataUrl = (file) => new Promise((resolve, reject) => {
-  const reader = new FileReader();
-  reader.onload = () => resolve(String(reader.result || ''));
-  reader.onerror = () => reject(new Error('Unable to read file'));
-  reader.readAsDataURL(file);
-});
+import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
+import { storage } from "../../lib/firebase";
 
 export default function SellProject() {
   const navigate = useNavigate();
@@ -40,6 +36,7 @@ export default function SellProject() {
 
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [uploadingFile, setUploadingFile] = useState(false);
   const [techToAdd, setTechToAdd] = useState('');
   const [uploadMeta, setUploadMeta] = useState({
     zipName: '',
@@ -142,25 +139,36 @@ export default function SellProject() {
     }
 
     try {
-      const dataUrl = await readAsDataUrl(file);
+      setUploadingFile(true);
+
+      const fileExt = file.name.split('.').pop() || 'bin';
+      const fileName = `${kind}_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const storageRef = ref(storage, `market_uploads/${fileName}`);
+      
+      const snapshot = await uploadBytesResumable(storageRef, file);
+      const downloadUrl = await getDownloadURL(snapshot.ref);
 
       if (kind === 'thumbnail') {
-        setForm((prev) => ({ ...prev, thumbnailUrl: dataUrl }));
+        setForm((prev) => ({ ...prev, thumbnailUrl: downloadUrl }));
         setUploadMeta((prev) => ({ ...prev, thumbnailName: file.name }));
       }
 
       if (kind === 'video') {
-        setForm((prev) => ({ ...prev, demoVideoUrl: dataUrl }));
+        setForm((prev) => ({ ...prev, demoVideoUrl: downloadUrl }));
         setUploadMeta((prev) => ({ ...prev, demoVideoName: file.name }));
       }
 
       if (kind === 'zip') {
-        setForm((prev) => ({ ...prev, filesBundleUrl: dataUrl }));
+        setForm((prev) => ({ ...prev, filesBundleUrl: downloadUrl }));
         setUploadMeta((prev) => ({ ...prev, zipName: file.name }));
       }
 
-    } catch {
-      swal.error('Upload failed', 'Unable to process selected file. Please try another file.');
+      swal.successToast('File uploaded successfully!');
+    } catch (err) {
+      console.error(err);
+      swal.error('Upload failed', 'Unable to upload file to cloud storage. Please try again.');
+    } finally {
+      setUploadingFile(false);
     }
   };
 
@@ -354,11 +362,16 @@ export default function SellProject() {
             </div>
 
             <div className="pt-6 border-t border-slate-100 dark:border-[#2A3446] flex items-center justify-end gap-3">
-              <button type="button" onClick={() => navigate('/marketplace/projects')} className="px-6 py-2.5 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200 dark:border-[#2A3446] hover:border-slate-300 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-[#1E293B] rounded-xl transition-all">
+              {uploadingFile && (
+                <span className="text-xs text-indigo-500 animate-pulse font-medium mr-auto">
+                  Uploading files to cloud... Please wait.
+                </span>
+              )}
+              <button type="button" onClick={() => navigate('/marketplace/projects')} disabled={uploadingFile} className="px-6 py-2.5 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200 dark:border-[#2A3446] hover:border-slate-300 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-[#1E293B] rounded-xl transition-all disabled:opacity-50">
                 Cancel
               </button>
-              <button type="submit" disabled={saving} className="flex items-center gap-2 px-8 py-2.5 bg-indigo-500 hover:bg-indigo-600 active:scale-95 text-white font-semibold rounded-xl transition-all shadow-md shadow-indigo-200/60 disabled:opacity-60 disabled:cursor-not-allowed">
-                {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
+              <button type="submit" disabled={saving || uploadingFile} className="flex items-center gap-2 px-8 py-2.5 bg-indigo-500 hover:bg-indigo-600 active:scale-95 text-white font-semibold rounded-xl transition-all shadow-md shadow-indigo-200/60 disabled:opacity-60 disabled:cursor-not-allowed">
+                {(saving || uploadingFile) ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
                 {saving ? (isEdit ? 'Saving...' : 'Submitting...') : (isEdit ? 'Update Project' : 'Submit for Approval')}
               </button>
             </div>

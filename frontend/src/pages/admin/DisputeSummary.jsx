@@ -6,7 +6,6 @@ import {
   Clock, FileText, ChevronRight, TrendingUp, MessageCircle, XCircle, UserCheck,
 } from 'lucide-react';
 
-// helpers
 const fmt = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : '—';
 const avatarBg = n => {
   const p = ['bg-violet-500','bg-sky-500','bg-teal-500','bg-rose-500','bg-amber-500','bg-indigo-500'];
@@ -28,7 +27,6 @@ export default function DisputeSummary() {
         const r = await disputesApi.getAll();
         const list = r.data || [];
         setDisputes(list);
-        // fetch monitoring detail for each dispute in parallel
         const results = await Promise.allSettled(list.map(t => monitoringApi.getDetail(t._id)));
         const map = {};
         list.forEach((t, i) => {
@@ -70,7 +68,6 @@ export default function DisputeSummary() {
   return (
     <div className="space-y-4">
 
-      {/* Empty state */}
       {disputes.length === 0 && (
         <div className="flex flex-col items-center py-20 gap-4">
           <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-100 dark:bg-emerald-500/10 dark:border-emerald-500/20 flex items-center justify-center">
@@ -83,7 +80,6 @@ export default function DisputeSummary() {
         </div>
       )}
 
-      {/* Dispute cards grid */}
       {disputes.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {disputes.map(t => {
@@ -108,12 +104,10 @@ export default function DisputeSummary() {
                 onClick={() => navigate(`/admin/tasks/${t._id}/arbitration`)}
                 className="group rounded-2xl overflow-hidden cursor-pointer shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col bg-white border border-slate-200 dark:bg-[#0f172a] dark:border-white/[0.07]"
               >
-                {/* Top bar */}
                 <div className="h-[3px] w-full bg-rose-500" />
 
                 <div className="p-5 flex flex-col gap-4 flex-1">
 
-                  {/* Row 1 — Title + disputed badge */}
                   <div className="flex items-start justify-between gap-3">
                     <h3 className="font-bold text-slate-900 dark:text-white text-[15px] leading-snug capitalize line-clamp-2 flex-1">
                       {t.title}
@@ -124,7 +118,6 @@ export default function DisputeSummary() {
                     </span>
                   </div>
 
-                  {/* Row 2 — Progress */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-500 font-medium">Progress</span>
@@ -143,7 +136,6 @@ export default function DisputeSummary() {
                     )}
                   </div>
 
-                  {/* Row 3 — Parties (two chips) */}
                   <div className="grid grid-cols-2 gap-2">
                     <div className="flex items-center gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200 dark:bg-white/5 dark:border-white/[0.06]">
                       <div className={`w-7 h-7 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0 ${avatarBg(t.clientId?.name)}`}>
@@ -165,7 +157,6 @@ export default function DisputeSummary() {
                     </div>
                   </div>
 
-                  {/* Row 4 — Meta */}
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-4 text-slate-500">
                       <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
@@ -190,7 +181,6 @@ export default function DisputeSummary() {
                     <span className="text-slate-400">{fmt(t.updatedAt || t.createdAt)}</span>
                   </div>
 
-                  {/* Row 5 — CTA */}
                   <button
                     onClick={e => { e.stopPropagation(); navigate(`/admin/tasks/${t._id}/arbitration`); }}
                     className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-600 border border-slate-200 hover:border-rose-600 text-slate-700 hover:text-white dark:bg-white/10 dark:hover:bg-rose-600 dark:border-white/10 dark:hover:border-rose-600 dark:text-white text-xs font-bold transition-all duration-200 active:scale-95 mt-auto"

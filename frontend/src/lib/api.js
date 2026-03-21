@@ -31,7 +31,6 @@ export const api = {
   postPublic: (path, body) => request('POST', path, body, false),
 };
 
-// ── Auth ───────────────────────────────────────────────────────────────────
 export const authApi = {
   register: (data)  => api.postPublic('/users/register', data),
   login:    (data)  => api.postPublic('/users/login',    data),
@@ -44,7 +43,6 @@ export const authApi = {
   verifyEmail: (token)      => api.postPublic('/users/verify-email', { token }),
 };
 
-// ── Users ──────────────────────────────────────────────────────────────────
 export const usersApi = {
   getAll:                    ()    => api.get('/users'),
   getById:                   (id)  => api.get(`/users/${id}`),
@@ -59,12 +57,10 @@ export const usersApi = {
   deletePortfolioItem:       (id)  => api.delete(`/users/portfolio/${id}`),
 };
 
-// ── Tasks ──────────────────────────────────────────────────────────────────
 export const tasksApi = {
   create:       (data)   => api.post('/tasks', data),
   update:       (id, data) => api.put(`/tasks/${id}`, data),
   getAll:       (params) => {
-    // Strip undefined/null so URLSearchParams doesn't produce "key=undefined"
     const clean = Object.fromEntries(Object.entries(params || {}).filter(([, v]) => v != null));
     const q = new URLSearchParams(clean).toString();
     return request('GET', `/tasks${q ? '?' + q : ''}`);
@@ -76,14 +72,12 @@ export const tasksApi = {
   submit:       (id)     => api.put(`/tasks/${id}/submit`, {}),
   assign:       (id, developerId) => api.put(`/tasks/${id}/assign`, { developerId }),
   delete:       (id)     => api.delete(`/tasks/${id}`),
-  // Monitoring
   getReports:   (id)     => api.get(`/tasks/${id}/reports`),
   submitReport: (id, data) => api.post(`/tasks/${id}/reports`, data),
   updateReport: (taskId, reportId, data) => api.patch(`/tasks/${taskId}/reports/${reportId}`, data),
   getDetail:    (id)     => api.get(`/tasks/${id}/detail`),
 };
 
-// ── Proposals ─────────────────────────────────────────────────────────────
 export const proposalsApi = {
   create:        (data)   => api.post('/proposals', data),
   getByTask:     (taskId) => api.get(`/proposals/task/${taskId}`),
@@ -95,7 +89,6 @@ export const proposalsApi = {
   withdraw:      (id)     => api.delete(`/proposals/${id}`),
 };
 
-// ── Wallet ───────────────────────────────────────────────────────────────
 export const walletApi = {
   get:                ()           => api.get('/wallet'),
   addFunds:           (amount)     => api.post('/wallet/add-funds', { amount }),
@@ -107,12 +100,10 @@ export const walletApi = {
   getTransactions:    ()           => api.get('/wallet/transactions'),
   getAllTransactions:  ()           => api.get('/wallet/all-transactions'),
   getAdminStats:      ()           => api.get('/wallet/admin-stats'),
-  // Razorpay
   createOrder:        (amount)     => api.post('/wallet/razorpay-order', { amount }),
   verifyPayment:      (data)       => api.post('/wallet/razorpay-verify', data),
 };
 
-// ── Marketplace ───────────────────────────────────────────────────────────
 export const marketplaceApi = {
   listProjects:       (params) => {
     const clean = Object.fromEntries(Object.entries(params || {}).filter(([, value]) => value != null && value !== ''));
@@ -128,11 +119,9 @@ export const marketplaceApi = {
   myPurchases:        () => api.get('/projects/my-purchases'),
   mySales:            () => api.get('/projects/my-sales'),
 
-  // Razorpay purchase
   createPurchaseOrder: (projectId) => api.post(`/projects/${projectId}/purchase-order`, {}),
   confirmPurchase:     (projectId, paymentData) => api.post(`/projects/${projectId}/purchase-confirm`, paymentData),
 
-  // Admin
   adminGetAll:        () => api.get('/projects/admin/all'),
   adminSetApproval:   (projectId, status, reason) => api.patch(`/projects/admin/${projectId}/approval`, { status, reason }),
 
@@ -154,12 +143,10 @@ export const marketplaceApi = {
   likeComment:        (commentId) => api.post(`/projects/comments/${commentId}/like`, {}),
   reportComment:      (commentId) => api.post(`/projects/comments/${commentId}/report`, {}),
 
-  // Admin helpers (thin wrappers for AdminMarketplaceDetail)
   updateProjectStatus: (projectId, { status, reason }) => api.patch(`/projects/admin/${projectId}/approval`, { status, reason }),
   getProjectPurchases: (projectId) => api.get(`/projects/${projectId}/purchases`),
 };
 
-// ── Notifications ─────────────────────────────────────────────────────────
 export const notificationsApi = {
   list:        (params) => {
     const clean = Object.fromEntries(Object.entries(params || {}).filter(([, value]) => value != null && value !== ''));
@@ -171,7 +158,6 @@ export const notificationsApi = {
   markAllRead: () => api.patch('/notifications/read-all', {}),
 };
 
-// ── Messages ──────────────────────────────────────────────────────────────
 export const messagesApi = {
   getByTask: (taskId)       => api.get(`/messages/task/${taskId}`),
   send:      (taskId, receiverId, message) => api.post('/messages', { taskId, receiverId, message }),
@@ -179,47 +165,35 @@ export const messagesApi = {
   getConversationsByUser:()  => api.get('/messages/conversations/by-user'),
   getUnreadCount:        ()  => api.get('/messages/unread-count'),
   markAsRead: (id)          => api.patch(`/messages/${id}/read`, {}),
-  // Support: direct admin communication scoped to a task
   sendSupport:        (taskId, message)              => api.post(`/messages/support/${taskId}`, { message }),
   getSupportMessages: (taskId)                       => api.get(`/messages/support/${taskId}`),
-  // Admin replies: send as regular message (allows admin sender after backend fix)
   sendAdminReply:     (taskId, receiverId, message)  => api.post('/messages', { taskId, receiverId, message }),
 };
 
-// ── Disputes ─────────────────────────────────────────────────────────────────
 export const disputesApi = {
   getAll:        ()                     => api.get('/disputes'),
   raise:         (taskId, body = {})    => api.post(`/disputes/${taskId}/raise`, body),
   resolve:       (taskId, data)         => api.post(`/disputes/${taskId}/resolve`, data),
 };
 
-// ── Monitoring (Production Monitoring Task System) ────────────────────────────
 export const monitoringApi = {
-  // All roles: full detail (task + reports + client responses + admin resolution)
   getDetail:         (taskId)            => api.get(`/monitoring/${taskId}/detail`),
 
-  // Client: respond to a specific report
   respondToReport:   (taskId, reportId, data) =>
     api.post(`/monitoring/${taskId}/reports/${reportId}/respond`, data),
 
-  // All roles: list all client responses for a task
   getResponses:      (taskId)            => api.get(`/monitoring/${taskId}/responses`),
 
-  // Admin: flag or review a specific report
   reviewReport:      (taskId, reportId, data) =>
     api.patch(`/monitoring/${taskId}/reports/${reportId}/review`, data),
 
-  // Admin: live calc preview (pure GET, no DB write)
   calcPreview:       (taskId, pct)       => api.get(`/monitoring/${taskId}/calc?approvedPercent=${pct}`),
 
-  // Admin: save resolution preview (CALCULATED, not yet EXECUTED)
   previewResolution: (taskId, data)      => api.post(`/monitoring/${taskId}/resolution/preview`, data),
 
-  // Admin: irreversibly execute resolution and settle escrow
   executeResolution: (taskId, data)      => api.post(`/monitoring/${taskId}/resolution/execute`, data),
 };
 
-// ── Admin ─────────────────────────────────────────────────────────────────────
 export const adminApi = {
   getDashboard:   () => api.get('/admin/dashboard'),
   getCommissions: () => api.get('/admin/commissions'),

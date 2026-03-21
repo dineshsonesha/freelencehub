@@ -28,7 +28,6 @@ export default function VerifyEmail() {
         login(user, jwt);
         setStatus('success');
 
-        // Redirect after short delay
         setTimeout(() => {
           if (missingFields.includes('phone') || missingFields.includes('phoneVerification')) {
             navigate('/complete-profile', { replace: true });
@@ -50,7 +49,6 @@ export default function VerifyEmail() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
       <div className="w-full max-w-sm space-y-6">
-        {/* Logo */}
         <div className="flex justify-center">
           <div className="flex items-center space-x-2">
             <div className="bg-indigo-600 p-2 rounded-lg">

@@ -7,7 +7,6 @@ import AIFloatChat from '../shared/components/AIFloatChat';
 import { useLayout } from '../context/LayoutContext';
 import { SIDEBAR_WIDTH, SIDEBAR_COLLAPSED_WIDTH, TOPBAR_HEIGHT } from '../config/theme.config';
 
-// Supports both flat-routing (children) and nested routing (Outlet)
 const SidebarLayout = ({ navItems, role, user, title, children }) => {
   const { sidebarCollapsed, mobileOpen, toggleSidebar, toggleMobile, closeMobile } = useLayout();
 

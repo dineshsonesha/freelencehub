@@ -70,14 +70,10 @@ export default function FindJobs() {
   return (
     <div className="space-y-5">
 
-      {/* â”€â”€ Search + Filter Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      {/* ── Search + Filter Bar ─────────────────────────────────────────────── */}
       <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm overflow-hidden">
 
-        {/* Single row on laptop, stacked on mobile */}
         <div className="flex flex-col sm:flex-row gap-2.5 p-3 sm:p-4">
 
-          {/* Search — grows to fill available space */}
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"/>
             <input
@@ -88,9 +84,7 @@ export default function FindJobs() {
             />
           </div>
 
-          {/* Filters + Sort — share second row on mobile, inline on laptop */}
           <div className="flex gap-2.5 shrink-0">
-            {/* Filters button */}
             <button
               onClick={() => setShowFilters(v => !v)}
               className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-all ${
@@ -112,7 +106,6 @@ export default function FindJobs() {
               )}
             </button>
 
-            {/* Sort */}
             <div className="relative flex-1 sm:flex-none">
               <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none"/>
               <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none"/>
@@ -128,7 +121,6 @@ export default function FindJobs() {
 
         </div>
 
-        {/* ── Active chips (panel closed) ───────────────────────────────────── */}
         {!showFilters && hasActiveFilters && (
           <div className="flex items-center gap-2 px-3 pb-3 sm:px-4 sm:pb-4 flex-wrap border-t border-slate-100 dark:border-slate-700/60 pt-3">
             <span className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Filtered by:</span>
@@ -166,12 +158,10 @@ export default function FindJobs() {
           </div>
         )}
 
-        {/* ── Expanded filter panel ─────────────────────────────────────────── */}
         {showFilters && (
           <div className="border-t border-slate-100 dark:border-slate-700/60">
             <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-700/60">
 
-              {/* Tech Skill column */}
               <div className="px-5 py-4">
                 <p className="flex items-center gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-3">
                   <Code2 className="w-3.5 h-3.5 text-indigo-400"/>
@@ -200,7 +190,6 @@ export default function FindJobs() {
                 )}
               </div>
 
-              {/* Budget column */}
               <div className="px-5 py-4">
                 <p className="flex items-center gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-3">
                   <Wallet className="w-3.5 h-3.5 text-indigo-400"/>
@@ -221,7 +210,6 @@ export default function FindJobs() {
               </div>
             </div>
 
-            {/* Panel footer */}
             <div className="flex items-center justify-between px-5 py-3 border-t border-slate-100 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-800/30">
               <span className="text-xs text-slate-400">
                 {activeFilterCount === 0 ? 'No filters applied' : `${activeFilterCount} filter${activeFilterCount > 1 ? 's' : ''} active`}
@@ -243,14 +231,12 @@ export default function FindJobs() {
         )}
       </div>
 
-      {/* â”€â”€ Results count â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {!loading && (
         <p className="text-xs text-slate-400 font-medium px-1">
           {filtered.length} job{filtered.length !== 1 ? 's' : ''} found
         </p>
       )}
 
-      {/* â”€â”€ Results â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[1,2,3,4].map(i => (
@@ -289,7 +275,6 @@ export default function FindJobs() {
               className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm hover:shadow-md dark:hover:shadow-slate-900/50 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col border-t-4 border-t-emerald-500 dark:border-t-emerald-500">
               <div className="p-4 sm:p-5 flex flex-col flex-1 gap-3">
 
-                {/* Title + meta inline on mobile */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <h3 className="font-extrabold text-slate-900 dark:text-slate-100 text-sm leading-snug capitalize line-clamp-2">
@@ -299,18 +284,15 @@ export default function FindJobs() {
                       <p className="text-[11px] text-slate-400 mt-0.5 truncate">by {task.clientId.name}</p>
                     )}
                   </div>
-                  {/* Budget badge — visible on all screens */}
                   <span className="flex items-center gap-0.5 font-bold text-emerald-600 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-100 dark:border-emerald-800/50 px-2.5 py-1 rounded-lg text-xs shrink-0">
                     <IndianRupee className="w-3 h-3"/>{task.budget?.toLocaleString('en-IN')}
                   </span>
                 </div>
 
-                {/* Description */}
                 <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
                   {task.description || 'No description provided.'}
                 </p>
 
-                {/* Skills */}
                 <div className="flex gap-1.5 flex-wrap">
                   {(task.techSkills || []).slice(0, 3).map(s => (
                     <span key={s} className="bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-full text-[10px] font-semibold whitespace-nowrap">
@@ -324,7 +306,6 @@ export default function FindJobs() {
                   )}
                 </div>
 
-                {/* Meta row */}
                 <div className="flex items-center gap-x-3 gap-y-1 text-xs text-slate-400 flex-wrap">
                   {task.duration && (
                     <span className="flex items-center gap-1"><Clock className="w-3 h-3 shrink-0"/>{task.duration}</span>
@@ -335,7 +316,6 @@ export default function FindJobs() {
                   <span className="flex items-center gap-1 ml-auto"><Calendar className="w-3 h-3 shrink-0"/>{timeAgo(task.createdAt)}</span>
                 </div>
 
-                {/* CTA */}
                 <Link
                   to={`/developer/find-jobs/${task._id}`}
                   className="mt-auto w-full flex items-center justify-center py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-colors shadow-sm shadow-emerald-900/20"

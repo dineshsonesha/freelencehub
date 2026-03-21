@@ -61,16 +61,13 @@ export default function PostJob() {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm overflow-hidden">
-        {/* Top gradient bar */}
         <div className="h-1 bg-gradient-to-r from-indigo-500 to-violet-500" />
         <form onSubmit={handleSubmit} className="space-y-6 p-8">
           <div className="space-y-5">
 
-            {/* Job Title */}
             <F label="Job Title" value={form.title} onChange={set('title')}
               placeholder="e.g. Build a React e-commerce website" required />
 
-            {/* Description */}
             <div>
               <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Project Description</label>
               <textarea
@@ -83,7 +80,6 @@ export default function PostJob() {
               />
             </div>
 
-            {/* Budget + Duration */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
                 <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Budget (Rs.)</label>
@@ -105,7 +101,6 @@ export default function PostJob() {
                 placeholder="e.g. 2 weeks, 1 month" required />
             </div>
 
-            {/* Skills */}
             <div>
               <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Required Skills</label>
               <div className="flex gap-2">
@@ -149,7 +144,6 @@ export default function PostJob() {
             </div>
           </div>
 
-          {/* Footer */}
           <div className="pt-6 border-t border-slate-100 dark:border-[#2A3446] flex items-center justify-end gap-3">
             <button
               type="button"

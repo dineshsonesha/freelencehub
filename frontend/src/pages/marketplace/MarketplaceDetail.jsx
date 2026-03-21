@@ -20,7 +20,6 @@ const getUserName = (u) => { if (!u) return 'User'; if (typeof u === 'string') r
 const getAvatarValue = (u) => (u && typeof u !== 'string') ? (u?.profilePicture || u?.avatar || u?.profileImage || u?.photoUrl || u?.image || u?.picture || '') : '';
 const isVideoMedia = (v) => { const u = String(v || '').toLowerCase(); if (!u) return false; if (u.startsWith('data:video/')) return true; return /\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(u); };
 
-/* ── Utility Components ───────────────────────────────────────────── */
 
 function RatingStars({ rating = 0, size = 'w-3.5 h-3.5', onRate }) {
   const [hover, setHover] = useState(0);
@@ -66,7 +65,6 @@ function openRazorpay({ orderId, amount, currency, keyId, projectTitle, userName
   rzp.open();
 }
 
-/* ── Media Preview ─────────────────────────────────────────────────── */
 function MediaPreview({ gallery, activeMediaIndex, setActiveMediaIndex }) {
   const activeMedia = gallery[activeMediaIndex] || '';
   const isVideo = isVideoMedia(activeMedia);
@@ -74,7 +72,6 @@ function MediaPreview({ gallery, activeMediaIndex, setActiveMediaIndex }) {
 
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-4 lg:p-6 flex flex-col h-full w-full min-h-0 overflow-hidden">
-      {/* Main viewer */}
       <div className="relative bg-[#000000] rounded-xl overflow-hidden w-full flex-1 flex items-center justify-center shadow-inner min-h-0">
         {activeMedia ? (
           isVideo ? (
@@ -100,7 +97,6 @@ function MediaPreview({ gallery, activeMediaIndex, setActiveMediaIndex }) {
 }
 
 
-/* ── Action Panel ──────────────────────────────────────────────────── */
 function ActionPanel({ project, purchased, isOwner, buying, onBuyNow }) {
   const zipUrl = normalizeMediaUrl(project?.filesBundleUrl);
   return (
@@ -109,7 +105,6 @@ function ActionPanel({ project, purchased, isOwner, buying, onBuyNow }) {
         <p className="text-[2.25rem] leading-none font-black text-[#10B981] tabular-nums tracking-tight">{formatPrice(project?.price)}</p>
       </div>
 
-      {/* Actions */}
       {isOwner && (
         <div className="flex items-center gap-2 text-emerald-500 font-medium text-[13px] mb-2">
           <CheckCircle className="w-4 h-4 text-emerald-500" /> Owner access
@@ -134,7 +129,6 @@ function ActionPanel({ project, purchased, isOwner, buying, onBuyNow }) {
         </a>
       )}
 
-      {/* Links divider */}
       {(project?.repoUrl || project?.liveDemoUrl) && (
         <div className="flex flex-col gap-3 mt-1">
           {project?.repoUrl && (
@@ -155,7 +149,6 @@ function ActionPanel({ project, purchased, isOwner, buying, onBuyNow }) {
   );
 }
 
-/* ── Comment List ──────────────────────────────────────────────────── */
 function CommentList({ comments, commentText, setCommentText, onAddComment, onReplyToComment, commentReplyDrafts, setCommentReplyDrafts, replyingCommentId, activeReplyCommentId, setActiveReplyCommentId, canReply }) {
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5 lg:p-6 flex flex-col h-full w-full min-h-0 overflow-hidden">
@@ -190,7 +183,6 @@ function CommentList({ comments, commentText, setCommentText, onAddComment, onRe
                 </div>
               </div>
 
-              {/* Replies */}
               {Array.isArray(comment?.replies) && comment.replies.length > 0 && (
                 <div className="mt-3 ml-11 pl-3 border-l-2 border-slate-200 dark:border-[#2A3446] space-y-4">
                   {comment.replies.map((reply) => (
@@ -235,7 +227,6 @@ function CommentList({ comments, commentText, setCommentText, onAddComment, onRe
   );
 }
 
-/* ── Review Section ────────────────────────────────────────────────── */
 function ReviewSection({ project, reviews, filteredReviews, reviewStats, reviewFilter, setReviewFilter, reviewForm, setReviewForm, submittingReview, submitReview, isOwner, purchased, replyDrafts, setReplyDrafts, replyingReviewId, submitReply }) {
   const [showReviewForm, setShowReviewForm] = useState(false);
 
@@ -246,7 +237,6 @@ function ReviewSection({ project, reviews, filteredReviews, reviewStats, reviewF
 
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-[#1F2F4D] bg-white dark:bg-[#0B1120] p-6 lg:p-7">
-      {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
         <div>
           <h2 className="text-xl font-extrabold text-slate-900 dark:text-white mb-1">Reviews</h2>
@@ -271,16 +261,12 @@ function ReviewSection({ project, reviews, filteredReviews, reviewStats, reviewF
         </div>
       </div>
 
-      {/* Grid layout: review list left, rating summary right */}
       <div className="grid grid-cols-1 xl:grid-cols-[2fr_0.85fr] gap-6 items-start">
-        {/* ── Reviews List (scrollable) ── */}
         <div className="overflow-y-auto pr-2" style={{ maxHeight: '600px', scrollbarWidth: 'thin', scrollbarColor: '#334155 transparent' }}>
 
-          {/* Write review form (buyer only) */}
           {!isOwner && purchased && showReviewForm && (
             <div className="rounded-xl border border-slate-200 dark:border-[#1F2F4D] bg-transparent p-4 mb-4 shrink-0">
               {reviewForm?.rating > 0 && reviewForm?.reviewText ? (
-                // UPDATE MODE
                 <>
                   <p className="text-[14px] font-bold text-slate-900 dark:text-slate-100 mb-3">Update your review</p>
                   <div className="flex items-center gap-3 mb-3">
@@ -302,7 +288,6 @@ function ReviewSection({ project, reviews, filteredReviews, reviewStats, reviewF
                     className="w-full px-4 py-2.5 rounded-lg border border-indigo-500 bg-transparent text-[13.5px] text-slate-800 dark:text-slate-200 placeholder-slate-500 resize-none focus:outline-none" />
                 </>
               ) : (
-                // WRITE MODE
                 <>
                   <p className="text-[11px] font-bold text-indigo-500 uppercase tracking-wider mb-4">Your Review</p>
                   <div className="flex items-center gap-3 mb-4">
@@ -326,49 +311,49 @@ function ReviewSection({ project, reviews, filteredReviews, reviewStats, reviewF
           )}
 
           {filteredReviews.length === 0 ? (
-            <div className="text-center py-10 text-slate-400 dark:text-slate-500 text-sm font-medium border border-dashed border-slate-200 dark:border-[#2A3446] rounded-2xl">No reviews match this filter.</div>
+            <div className="text-center py-8 text-slate-400 dark:text-slate-500 text-sm">No reviews match this filter.</div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {filteredReviews.map((review) => (
-                <div key={review._id} className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-slate-50/50 dark:bg-[#111827] p-5">
+                <div key={review._id} className="rounded-xl border border-slate-100 dark:border-[#1F2F4D] bg-slate-50 dark:bg-[#0F172A] p-4">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3 min-w-0 flex-1 border-b border-transparent dark:border-[#1F2F4D]/0">
-                      <ProfileAvatar userInfo={review?.buyerId} size="w-10 h-10" />
+                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                      <ProfileAvatar userInfo={review.buyerId} size="w-9 h-9" />
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-4 mb-2">
+                        <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <p className="text-[14px] font-bold text-slate-900 dark:text-slate-100 truncate">{getUserName(review?.buyerId) || 'Verified Buyer'}</p>
-                            <span className="text-[11.5px] font-[450] text-slate-500">{fmtDateShort(review?.createdAt)}</span>
+                            <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{getUserName(review.buyerId) || 'Verified Buyer'}</p>
+                            <span className="text-[11px] text-slate-500">{fmtDateShort(review.createdAt)}</span>
                           </div>
-                          <div className="flex shrink-0">
-                            <RatingStars rating={review.rating} size="w-3.5 h-3.5" />
-                          </div>
+                          <RatingStars rating={review.rating} size="w-3.5 h-3.5" />
                         </div>
-                        <p className="text-[13.5px] text-slate-700 dark:text-slate-300 font-[450] leading-relaxed mb-4">{review.reviewText || 'Great project.'}</p>
+                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{review.reviewText || 'Great project.'}</p>
                       </div>
                     </div>
                   </div>
-
+                  
                   {review?.developerReply?.text && (
-                    <div className="ml-[52px] flex items-start gap-2.5 pl-3 border-l-[3px] border-indigo-200 dark:border-[#5B45F2]">
+                    <div className="mt-2 ml-11 flex items-start gap-2 pl-3 border-l-[2.5px] border-indigo-200 dark:border-indigo-500/40">
                       <ProfileAvatar userInfo={review?.developerReply?.repliedBy || project?.ownerId} size="w-6 h-6" textSize="text-[10px]" />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[12px] text-slate-600 dark:text-slate-300 font-[450] mt-0.5">{review.developerReply.text}</p>
+                      <div>
+                        <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                          {review?.developerReply?.repliedBy ? getUserName(review.developerReply.repliedBy) : (getUserName(project?.ownerId) || 'Owner')}
+                        </p>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{review.developerReply.text}</p>
                       </div>
                     </div>
                   )}
 
-                  {/* Reply input for owner (shows always to allow updating/creating) */}
                   {isOwner && (
-                    <div className="mt-4 pt-4 border-t border-slate-200 dark:border-[#1F2F4D]">
+                    <div className="mt-3 ml-11">
                       <div className="flex items-center gap-2">
                         <input
                           value={replyDrafts[review._id] !== undefined ? replyDrafts[review._id] : (review?.developerReply?.text || '')}
                           placeholder={review?.developerReply?.text ? "Update your reply…" : "Reply to this review as owner…"}
                           onChange={(e) => setReplyDrafts(p => ({ ...p, [review._id]: e.target.value }))}
-                          className="flex-1 h-8 px-3 rounded-lg border border-slate-200 dark:border-[#2A3446] bg-transparent text-[12px] text-slate-800 dark:text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#5B45F2]" />
+                          className="flex-1 h-8 px-3 rounded-md border border-emerald-500/40 bg-transparent text-[12px] text-slate-800 dark:text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#10B981]" />
                         <button onClick={() => submitReply(review._id)} disabled={replyingReviewId === review._id || !(replyDrafts[review._id] !== undefined ? replyDrafts[review._id] : (review?.developerReply?.text || '')).trim()}
-                          className="h-8 px-4 rounded-lg bg-[#5B45F2] hover:bg-indigo-500 disabled:opacity-60 text-white text-[12px] font-bold transition-colors shrink-0">
+                          className="h-8 px-4 rounded-md bg-[#10B981] hover:bg-emerald-500 disabled:opacity-60 text-white text-[12px] font-bold transition-colors shrink-0">
                           {replyingReviewId === review._id ? '…' : (review?.developerReply?.text ? 'Update' : 'Reply')}
                         </button>
                       </div>
@@ -380,14 +365,12 @@ function ReviewSection({ project, reviews, filteredReviews, reviewStats, reviewF
           )}
         </div>
 
-        {/* ── Rating Summary (sticky right panel) ── */}
         <div className="rounded-2xl border border-slate-200 dark:border-[#1F2F4D] bg-white dark:bg-[#111827] p-6 lg:p-7 sticky top-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">Rating Summary</h3>
             <span className="text-xs text-slate-400 dark:text-slate-500">{reviewStats.total} reviews</span>
           </div>
 
-          {/* Average big score */}
           <div className="flex items-center gap-3 mb-5">
             <p className="text-[2.5rem] leading-none font-black text-slate-900 dark:text-white tabular-nums">
               {Number(project.ratingAverage || 0).toFixed(1)}
@@ -398,7 +381,6 @@ function ReviewSection({ project, reviews, filteredReviews, reviewStats, reviewF
             </div>
           </div>
 
-          {/* Bar chart */}
           <div className="space-y-2.5">
             {[5, 4, 3, 2, 1].map((score) => {
               const count = reviewStats.counts[score] || 0;
@@ -422,7 +404,6 @@ function ReviewSection({ project, reviews, filteredReviews, reviewStats, reviewF
   );
 }
 
-/* ── Main Component ────────────────────────────────────────────────── */
 export default function MarketplaceDetail() {
   const { projectId } = useParams();
   const { user } = useAuth();
@@ -544,19 +525,26 @@ export default function MarketplaceDetail() {
 
   return (
     <div className="space-y-5">
-      {/* ── Header Info Card ──────────────────────────────────────────── */}
-      <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-8">
-        <div className="flex flex-col lg:flex-row items-start justify-between gap-10 lg:gap-16">
-          <div className="min-w-0 flex-1 flex flex-col pt-3">
-            <h1 className="text-sm lg:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight mb-2.5 tracking-tight">
+      <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-6 lg:p-7">
+        <div className="flex flex-col lg:flex-row items-start justify-between gap-8 lg:gap-12">
+          <div className="min-w-0 flex-1 flex flex-col pt-2">
+            <h1 className="text-sm lg:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight mb-2 tracking-tight">
               <span>{capitalizeFirst(project.title || 'Project')}</span>
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl mb-8">
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl mb-3">
               {project.description || project.shortDescription}
             </p>
+            {project.techStack?.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {project.techStack.map((tag) => (
+                  <span key={tag} className="text-[11px] px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-200 dark:border-indigo-700/60 text-indigo-700 dark:text-indigo-200 font-medium shadow-sm">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
 
-            <div className="flex flex-col items-start gap-4 mt-auto">
-              {/* Badges Row */}
+            <div className="flex flex-col items-start gap-3 mt-auto pt-6">
               <div className="flex flex-wrap items-center gap-3">
                 {project.category && (
                   <span className="px-3.5 py-[5px] rounded-full border border-slate-200 dark:border-[#1F2F4D] text-slate-700 dark:text-slate-400 text-sm font-semibold bg-transparent">
@@ -571,8 +559,7 @@ export default function MarketplaceDetail() {
                 </div>
               </div>
 
-              {/* Commission Row */}
-              <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-emerald-400/80 dark:border-[#064E3B] bg-emerald-200/70 dark:bg-[#064E3B]/40 text-emerald-800 dark:text-[#10b981] text-[13px] font-extrabold mt-1.5">
+              <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-emerald-400/80 dark:border-[#064E3B] bg-emerald-200/70 dark:bg-[#064E3B]/40 text-emerald-800 dark:text-[#10b981] text-[13px] font-extrabold">
                 <span>{COMMISSION_RATE}% Platform Commission</span>
               </div>
             </div>
@@ -582,7 +569,6 @@ export default function MarketplaceDetail() {
         </div>
       </div>
 
-      {/* ── Media + Comments ──────────────────────────────────────────── */}
       <div className="grid grid-cols-1 xl:grid-cols-[1.9fr_1fr] gap-5 items-stretch min-h-[500px] xl:h-[580px]">
         <MediaPreview gallery={gallery} activeMediaIndex={activeMediaIndex} setActiveMediaIndex={setActiveMediaIndex} />
         <CommentList
@@ -594,7 +580,6 @@ export default function MarketplaceDetail() {
         />
       </div>
 
-      {/* ── Reviews ───────────────────────────────────────────────────── */}
       <ReviewSection
         project={project} reviews={reviews} filteredReviews={filteredReviews}
         reviewStats={reviewStats} reviewFilter={reviewFilter} setReviewFilter={setReviewFilter}

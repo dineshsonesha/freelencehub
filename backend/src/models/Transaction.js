@@ -52,7 +52,6 @@ const transactionSchema = new mongoose.Schema({
   }
 });
 
-// Indexes for better query performance
 transactionSchema.index({ fromUserId: 1 });
 transactionSchema.index({ toUserId: 1 });
 transactionSchema.index({ referenceType: 1, referenceId: 1 });

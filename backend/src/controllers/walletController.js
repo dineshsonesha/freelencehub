@@ -30,7 +30,6 @@ class WalletController {
     try {
       const { taskId } = req.body;
       const result = await walletService.holdEscrow(taskId, req.user.userId);
-      // Notify developer and admin via socket
       const io = req.app.get('io');
       if (io) {
         io.to(`task:${taskId}`).emit('escrow_held', {
@@ -133,7 +132,6 @@ class WalletController {
     }
   }
 
-  // ── Razorpay ────────────────────────────────────────────────────────────
   async createRazorpayOrder(req, res) {
     try {
       const { amount } = req.body;

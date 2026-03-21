@@ -8,7 +8,6 @@ const clientProfileSchema = new mongoose.Schema({
     unique: true
   },
   
-  // ═══════════ COMPANY INFO ═══════════
   companyName: {
     type: String,
     trim: true
@@ -35,7 +34,6 @@ const clientProfileSchema = new mongoose.Schema({
     max: new Date().getFullYear()
   },
   
-  // ═══════════ LOCATION & CONTACT ═══════════
   location: {
     type: String,
     trim: true
@@ -55,7 +53,6 @@ const clientProfileSchema = new mongoose.Schema({
     trim: true
   },
   
-  // ═══════════ VISUAL ═══════════
   coverPhoto: {
     type: String,
     trim: true
@@ -65,7 +62,6 @@ const clientProfileSchema = new mongoose.Schema({
     trim: true
   },
   
-  // ═══════════ STATISTICS ═══════════
   totalSpent: {
     type: Number,
     default: 0
@@ -89,7 +85,6 @@ const clientProfileSchema = new mongoose.Schema({
     default: 0
   },
   
-  // ═══════════ PAYMENT & VERIFICATION ═══════════
   paymentVerified: {
     type: Boolean,
     default: false
@@ -102,7 +97,6 @@ const clientProfileSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Index for better query performance
 clientProfileSchema.index({ userId: 1 });
 clientProfileSchema.index({ industry: 1 });
 clientProfileSchema.index({ companySize: 1 });

@@ -1,18 +1,6 @@
 import { useState } from 'react';
 import { Star } from 'lucide-react';
 
-/**
- * ReviewStars — reusable star rating component.
- *
- * Props:
- *   rating       {number}   current value (0–5, supports decimals in display mode)
- *   interactive  {boolean}  if true renders clickable stars
- *   onRate       {fn}       callback(n) called when user picks a rating
- *   total        {number}   if provided, shows "(N reviews)" label
- *   size         {string}   'sm' | 'md' | 'lg'  — controls icon size
- *   showLabel    {boolean}  show numeric label next to stars (default true)
- *   className    {string}   extra classes for outer wrapper
- */
 export function ReviewStars({
   rating = 0,
   interactive = false,

@@ -58,7 +58,6 @@ const AIFloatChat = ({ role = 'client' }) => {
       <Box sx={{ position: 'fixed', bottom: 24, right: 24, zIndex: 1400, display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
       <Grow in={open} unmountOnExit>
         <Card elevation={12} sx={{ width: 340, mb: 1.5, borderRadius: 3, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-          {/* Header */}
           <Box sx={{ px: 2, py: 1.5, bgcolor: accent, color: '#fff', display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Box sx={{ width: 36, height: 36, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <SmartToyIcon fontSize="small" />
@@ -75,7 +74,6 @@ const AIFloatChat = ({ role = 'client' }) => {
             </IconButton>
           </Box>
 
-          {/* Messages */}
           <Box
             sx={{
               height: 300, overflowY: 'auto', overflowX: 'hidden', p: 2,
@@ -123,7 +121,6 @@ const AIFloatChat = ({ role = 'client' }) => {
             <div ref={endRef} />
           </Box>
 
-          {/* Quick prompts */}
           {msgs.length <= 2 && (
             <Box sx={{ px: 2, py: 1, bgcolor: 'background.paper', borderTop: '1px solid', borderColor: 'divider' }}>
               <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
@@ -139,7 +136,6 @@ const AIFloatChat = ({ role = 'client' }) => {
 
           <Divider />
 
-          {/* Input */}
           <Box sx={{ px: 1.5, py: 1.25, bgcolor: 'background.paper', display: 'flex', gap: 1, alignItems: 'center' }}>
             <TextField
               fullWidth size="small" placeholder="Ask anything…"

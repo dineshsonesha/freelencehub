@@ -79,7 +79,6 @@ class ProposalController {
   async acceptProposal(req, res) {
     try {
       const proposal = await proposalService.acceptProposal(req.params.id, req.user.userId);
-      // Notify developer via socket
       const io = req.app.get('io');
       if (io && proposal.taskId) {
         const taskId = proposal.taskId._id || proposal.taskId;

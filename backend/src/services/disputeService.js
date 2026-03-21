@@ -7,22 +7,12 @@ const PlatformCommission = require('../models/PlatformCommission');
 const PLATFORM_FEE_RATE = 0.10;
 
 class DisputeService {
-  // ── Internal ledger helpers (mirrors walletService pattern) ──────────────
   async _getOrCreate(userId) {
     let w = await Wallet.findOne({ userId });
     if (!w) w = await Wallet.create({ userId, balance: 0 });
     return w;
   }
 
-  /**
-   * Resolve a dispute for a task.
-   *
-   * @param {string} taskId
-   * @param {string} adminId
-   * @param {'REFUND_CLIENT'|'RELEASE_DEVELOPER'|'SPLIT'} resolutionType
-   * @param {string} reason – min 5 chars
-   * @param {number} splitPercent – developer's share (0-100), used only for SPLIT
-   */
   async resolveDispute(taskId, adminId, resolutionType, reason, splitPercent = 50) {
     const ALLOWED = ['REFUND_CLIENT', 'RELEASE_DEVELOPER', 'SPLIT'];
     if (!ALLOWED.includes(resolutionType)) {
@@ -75,7 +65,6 @@ class DisputeService {
     let newTaskStatus;
 
     if (resolutionType === 'REFUND_CLIENT') {
-      // Full refund to client — no platform cut on refund
       const clientWallet = await this._getOrCreate(task.clientId._id);
       clientWallet.balance += escrowAmount;
       await clientWallet.save();
@@ -93,7 +82,6 @@ class DisputeService {
 
       newTaskStatus = 'REFUNDED';
     } else if (resolutionType === 'RELEASE_DEVELOPER') {
-      // 3-entry settlement: DEBIT_ESCROW + CREDIT_DEVELOPER + CREDIT_PLATFORM
       await Transaction.create({
         fromUserId:    task.clientId._id,
         toUserId:      null,
@@ -137,7 +125,6 @@ class DisputeService {
 
       newTaskStatus = 'COMPLETED';
     } else {
-      // SPLIT — developer gets pct% of afterFee, client gets remainder
       const devShare    = +(afterFee * (pct / 100)).toFixed(2);
       const clientShare = +(escrowAmount - devShare - platformFee).toFixed(2);
 
@@ -202,15 +189,12 @@ class DisputeService {
       newTaskStatus = 'COMPLETED';
     }
 
-    // Close the escrow transaction
     escrowTx.status = 'CLOSED';
     await escrowTx.save();
 
-    // Update task status
     task.status = newTaskStatus;
     await task.save();
 
-    // Append-only audit log
     await AdminActionLog.create({
       adminId,
       actionType: 'RESOLVE_DISPUTE',

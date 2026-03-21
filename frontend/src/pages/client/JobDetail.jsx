@@ -9,7 +9,6 @@ import {
   Briefcase, ShieldAlert, HelpCircle,
 } from 'lucide-react';
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
 const avatarBg = n => { const p=['bg-violet-500','bg-purple-500','bg-sky-500','bg-teal-500','bg-amber-500','bg-rose-500']; return p[(n?.charCodeAt(0)||0)%p.length]; };
 const initials  = n => (n||'').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'?';
 const fmt       = d => d ? new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—';
@@ -56,7 +55,6 @@ export default function JobDetail() {
   })();
   const [tab,         setTab]         = useState(initialTab);
 
-  // Messages
   const [messages,   setMessages]   = useState([]);
   const [msgLoading, setMsgLoading] = useState(false);
   const [msgText,    setMsgText]    = useState('');
@@ -64,19 +62,16 @@ export default function JobDetail() {
   const bottomRef = useRef(null);
   const pollRef   = useRef(null);
 
-  // Report review modal state
   const [reviewing,    setReviewing]    = useState(null);   // { reportId, decision }
   const [declineReason,setDeclineReason]= useState('');
   const [reviewLoading,setReviewLoading]= useState(false);
   const [reviewErr,    setReviewErr]    = useState('');
 
-  // Dispute / cancel modal state
   const [disputing,      setDisputing]      = useState(false);
   const [disputeReason,  setDisputeReason]  = useState('');
   const [disputeErr,     setDisputeErr]     = useState('');
   const [disputeLoading, setDisputeLoading] = useState(false);
 
-  // Support (admin) chat state
   const [supportMsgs,    setSupportMsgs]    = useState([]);
   const [supportLoading, setSupportLoading] = useState(false);
   const [supportText,    setSupportText]    = useState('');
@@ -84,7 +79,6 @@ export default function JobDetail() {
   const supportBottomRef = useRef(null);
   const supportPollRef   = useRef(null);
 
-  // ── Load data ─────────────────────────────────────────────────────────────
   const load = useCallback(() => {
     setLoading(true);
     Promise.all([
@@ -106,7 +100,6 @@ export default function JobDetail() {
       .finally(() => setLoading(false));
   }, [taskId]);
 
-  // Silent background refresh — no loading skeleton, used after user actions
   const silentRefresh = useCallback(() => {
     Promise.all([tasksApi.getById(taskId), monitoringApi.getDetail(taskId)])
       .then(([taskRes, monRes]) => {
@@ -130,7 +123,6 @@ export default function JobDetail() {
     if (queryTab?.toLowerCase() === 'messages') setTab('Messages');
   }, [location.search]);
 
-  // ── Messages polling ──────────────────────────────────────────────────────
   const fetchMessages = useCallback(() =>
     messagesApi.getByTask(taskId).then(r => setMessages(r.data || [])).catch(() => {}),
   [taskId]);
@@ -145,7 +137,6 @@ export default function JobDetail() {
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
 
-  // ── Support chat polling ──────────────────────────────────────────────────
   const fetchSupport = useCallback(() =>
     messagesApi.getSupportMessages(taskId).then(r => setSupportMsgs(r.data || [])).catch(() => {}),
   [taskId]);
@@ -162,7 +153,6 @@ export default function JobDetail() {
     if (tab === 'Support') supportBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [supportMsgs, tab]);
 
-  // ── Send message ──────────────────────────────────────────────────────────
   const handleSend = async e => {
     e.preventDefault();
     const content = msgText.trim();
@@ -186,14 +176,12 @@ export default function JobDetail() {
     } finally { setSending(false); }
   };
 
-  // ── Open review modal ─────────────────────────────────────────────────────
   const openReview = (reportId, decision) => {
     setReviewing({ reportId, decision });
     setDeclineReason('');
     setReviewErr('');
   };
 
-  // ── Submit accept/decline ─────────────────────────────────────────────────
   const submitReview = async () => {
     if (!reviewing) return;
     if (reviewing.decision === 'DECLINED' && declineReason.trim().length < 20)
@@ -212,7 +200,6 @@ export default function JobDetail() {
     } finally { setReviewLoading(false); }
   };
 
-  // ── Raise dispute ─────────────────────────────────────────────────────────
   const handleDispute = async () => {
     if (disputeReason.trim().length < 5)
       return setDisputeErr('Please provide a reason (min 5 characters).');
@@ -227,7 +214,6 @@ export default function JobDetail() {
     } finally { setDisputeLoading(false); }
   };
 
-  // ── Send support message ──────────────────────────────────────────────────
   const handleSendSupport = async e => {
     e.preventDefault();
     const content = supportText.trim();
@@ -245,13 +231,11 @@ export default function JobDetail() {
     } finally { setSupportSending(false); }
   };
 
-  // ── Derived values ────────────────────────────────────────────────────────
   const st       = SC[task?.status] || SC.OPEN;
   const devName  = task?.developerId?.name || 'Developer';
   const devEmail = task?.developerId?.email || '';
   const canMsg   = task && ['PAYMENT_HELD','IN_PROGRESS','SUBMITTED','COMPLETED','DISPUTED'].includes(task.status);
 
-  // Highest accepted % across all accepted client responses
   const acceptedPct = reports.reduce((max, r) => {
     const cr = responseMap[String(r._id)];
     if (cr?.decision === 'ACCEPTED') return Math.max(max, r.completionPercent || 0);
@@ -260,7 +244,6 @@ export default function JobDetail() {
 
   const pendingCount = reports.filter(r => !responseMap[String(r._id)]).length;
 
-  // ── Loading skeleton ──────────────────────────────────────────────────────
   if (loading) return (
     <div className="max-w-5xl mx-auto space-y-4">
       <Sk className="h-8 w-32"/>
@@ -284,7 +267,6 @@ export default function JobDetail() {
   return (
     <div className="max-w-5xl mx-auto space-y-5">
 
-      {/* ── Header card ──────────────────────────────────────────────── */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className={`h-1 w-full ${st.dot}`} />
         <div className="px-6 py-4">
@@ -309,7 +291,6 @@ export default function JobDetail() {
         </div>
       </div>
 
-      {/* ── Summary stat cards ───────────────────────────────────────────── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3 hover:border-emerald-300 transition-colors">
           <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0">
@@ -354,7 +335,6 @@ export default function JobDetail() {
         </div>
       </div>
 
-      {/* ── System banners ───────────────────────────────────────────────── */}
       {task?.status === 'DISPUTED' && (
         <div className="flex items-center gap-3 px-4 py-3 bg-rose-50 border border-rose-200 rounded-2xl">
           <AlertCircle className="w-5 h-5 text-rose-500 shrink-0"/>
@@ -376,10 +356,8 @@ export default function JobDetail() {
         </div>
       )}
 
-      {/* ── Tab container ────────────────────────────────────────────────── */}
       <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#1F2937] shadow-sm overflow-hidden">
 
-        {/* Tab bar */}
         <div className="flex border-b border-slate-100 dark:border-[#1F2937]">
           {TABS.map(t => (
             <button key={t} onClick={()=>setTab(t)}
@@ -406,7 +384,6 @@ export default function JobDetail() {
           <div className="p-6 space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-              {/* Left: Description + Skills + Progress + Dispute */}
               <div className="lg:col-span-2 space-y-5">
                 <div>
                   <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-1.5">Project Description</p>
@@ -423,7 +400,6 @@ export default function JobDetail() {
                   </div>
                 )}
 
-                {/* Progress */}
                 <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
                   <div className="flex items-center justify-between mb-2.5">
                     <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Work Progress (Client-Accepted)</p>
@@ -448,10 +424,8 @@ export default function JobDetail() {
                 )}
               </div>
 
-              {/* Right: Developer card + Client (Posted By) card */}
               <div className="space-y-4">
 
-                {/* Developer card */}
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                   <div className="px-4 pt-3.5 pb-2.5 bg-slate-50 border-b border-slate-100">
                     <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Assigned Developer</p>
@@ -478,7 +452,6 @@ export default function JobDetail() {
                   )}
                 </div>
 
-                {/* Client / Posted By card */}
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                   <div className="px-4 pt-3.5 pb-2.5 bg-slate-50 border-b border-slate-100">
                     <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Posted By (Client)</p>
@@ -711,7 +684,6 @@ export default function JobDetail() {
         {tab === 'Support' && (
           <div className="flex flex-col overflow-hidden" style={{height:500}}>
 
-            {/* Header */}
             <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-100 dark:border-white/[0.07] shrink-0 bg-white dark:bg-white/[0.03]">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-[#6366F1] flex items-center justify-center shrink-0">
@@ -730,7 +702,6 @@ export default function JobDetail() {
               )}
             </div>
 
-            {/* Chat body */}
             <div className="flex-1 overflow-y-auto p-4 bg-white dark:bg-[#070f1f] space-y-2">
               {supportLoading ? (
                 <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-slate-300" /></div>
@@ -776,7 +747,6 @@ export default function JobDetail() {
               <div ref={supportBottomRef} />
             </div>
 
-            {/* Input */}
             <form onSubmit={handleSendSupport} className="flex items-center gap-2.5 p-3.5 border-t border-slate-100 dark:border-[#1F2937] bg-white dark:bg-[#0e1c35] shrink-0">
               <input value={supportText} onChange={e => setSupportText(e.target.value)} disabled={supportSending}
                 placeholder="Describe your issue to the platform team…"
@@ -792,7 +762,6 @@ export default function JobDetail() {
         )}
       </div>
 
-      {/* ── Accept / Decline modal ──────────────────────────────────────────── */}
       {reviewing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
           <div className="bg-white dark:bg-[#111827] rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4 border border-slate-200 dark:border-[#1F2937]">
@@ -832,7 +801,6 @@ export default function JobDetail() {
         </div>
       )}
 
-      {/* ── Dispute / Cancel modal ──────────────────────────────────────────── */}
       {disputing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
           <div className="bg-white dark:bg-[#111827] rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 dark:border-[#1F2937]">

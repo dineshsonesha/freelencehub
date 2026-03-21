@@ -8,7 +8,6 @@ const developerProfileSchema = new mongoose.Schema({
     unique: true
   },
   
-  // ═══════════ BASIC INFO ═══════════
   professionalTitle: {
     type: String,
     trim: true,
@@ -23,7 +22,6 @@ const developerProfileSchema = new mongoose.Schema({
     trim: true
   },
   
-  // ═══════════ PRICING & AVAILABILITY ═══════════
   hourlyRate: {
     type: Number,
     min: 0,
@@ -35,13 +33,11 @@ const developerProfileSchema = new mongoose.Schema({
     default: 'Available'
   },
   
-  // ═══════════ SKILLS & EXPERTISE ═══════════
   skills: {
     type: [String],
     default: []
   },
   
-  // ═══════════ WORK EXPERIENCE ═══════════
   experience: {
     type: String,
     trim: true
@@ -56,7 +52,6 @@ const developerProfileSchema = new mongoose.Schema({
     current: { type: Boolean, default: false }
   }],
   
-  // ═══════════ EDUCATION ═══════════
   education: [{
     institution: { type: String, trim: true },
     degree: { type: String, trim: true },
@@ -65,7 +60,6 @@ const developerProfileSchema = new mongoose.Schema({
     description: { type: String, trim: true }
   }],
   
-  // ═══════════ CERTIFICATIONS ═══════════
   certifications: [{
     name: { type: String, trim: true },
     issuer: { type: String, trim: true },
@@ -74,7 +68,6 @@ const developerProfileSchema = new mongoose.Schema({
     credentialUrl: { type: String, trim: true }
   }],
   
-  // ═══════════ LANGUAGES ═══════════
   languages: [{
     language: { type: String, trim: true },
     proficiency: { 
@@ -84,7 +77,6 @@ const developerProfileSchema = new mongoose.Schema({
     }
   }],
   
-  // ═══════════ SOCIAL LINKS ═══════════
   githubId: {
     type: String,
     trim: true
@@ -98,7 +90,6 @@ const developerProfileSchema = new mongoose.Schema({
     trim: true
   },
 
-  // ═══════════ PORTFOLIO ITEMS ═══════════
   portfolio: [{
     title:       { type: String, trim: true },
     description: { type: String, trim: true },
@@ -108,7 +99,6 @@ const developerProfileSchema = new mongoose.Schema({
     createdAt:   { type: Date, default: Date.now },
   }],
   
-  // ═══════════ STATISTICS (Auto-calculated or manual) ═══════════
   totalEarnings: {
     type: Number,
     default: 0
@@ -136,7 +126,6 @@ const developerProfileSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Index for better query performance
 developerProfileSchema.index({ userId: 1 });
 developerProfileSchema.index({ sellerLevel: 1 });
 developerProfileSchema.index({ hourlyRate: 1 });

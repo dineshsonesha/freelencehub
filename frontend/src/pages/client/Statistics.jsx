@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { useAppTheme } from '../../context/ThemeContext';
 
-/* ─── helpers ─────────────────────────────────────────────────── */
 const fmtCur = n => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const MONTHS  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const getDeveloperRef = (task) => task?.developerId || task?.assignedTo || null;
@@ -46,7 +45,6 @@ function sumByMonth(items, amountField, dateField = 'createdAt') {
   return map;
 }
 
-/* ─── chart tooltip ───────────────────────────────────────────── */
 const ChartTooltip = ({ active, payload, label, currency = false, formatter, isDark = false }) => {
   if (!active || !payload?.length) return null;
   return (
@@ -65,7 +63,6 @@ const ChartTooltip = ({ active, payload, label, currency = false, formatter, isD
   );
 };
 
-/* ─── sub-components ──────────────────────────────────────────── */
 const Skeleton = ({ className }) => (
   <div className={`animate-pulse rounded-2xl border border-slate-200 bg-slate-100 dark:border-white/[0.08] dark:bg-slate-800/70 ${className}`} />
 );
@@ -139,7 +136,6 @@ const renderPieLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, f
   );
 };
 
-/* ─── main ────────────────────────────────────────────────────── */
 export default function ClientStatistics() {
   const { mode } = useAppTheme();
   const isDark = mode === 'dark';
@@ -170,7 +166,6 @@ export default function ClientStatistics() {
     </div>
   );
 
-  /* ── metrics ── */
   const total     = tasks.length;
   const open      = tasks.filter(t => t.status === 'OPEN').length;
   const active    = tasks.filter(t => ['PAYMENT_HELD','IN_PROGRESS','SUBMITTED','DISPUTED'].includes(t.status)).length;
@@ -184,7 +179,6 @@ export default function ClientStatistics() {
     tasks.map(getDeveloperRef).filter(Boolean).map(getEntityId)
   )].length;
 
-  /* ── monthly data ── */
   const months       = getLast6Months();
   const tasksByMonth = bucketByMonth(tasks);
   const spendByMonth = sumByMonth(
@@ -198,7 +192,6 @@ export default function ClientStatistics() {
     Spending: spendByMonth[m.key] || 0,
   }));
 
-  /* ── pie data ── */
   const statusPie = [
     { name: 'Open',        value: open,      fill: '#6366f1' },
     { name: 'Active',      value: active,    fill: '#3b82f6' },
@@ -206,7 +199,6 @@ export default function ClientStatistics() {
     { name: 'Cancelled',   value: cancelled, fill: '#f87171' },
   ].filter(d => d.value > 0);
 
-  /* ── top devs from completed tasks ── */
   const devMap = {};
   tasks.filter(t => t.status === 'COMPLETED').forEach(t => {
     const dev = getDeveloperRef(t);
@@ -226,7 +218,6 @@ export default function ClientStatistics() {
   return (
     <div className="space-y-6 pb-8">
 
-      {/* summary strip */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-gradient-to-r from-white via-slate-50 to-indigo-50 px-5 py-4 shadow-sm shadow-slate-200/70 dark:border-white/[0.08] dark:from-slate-900/70 dark:via-slate-900/60 dark:to-indigo-950/40 dark:shadow-black/20">
         <div>
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Your project and spending analytics</p>
@@ -242,7 +233,6 @@ export default function ClientStatistics() {
         </div>
       </div>
 
-      {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard icon={Briefcase}    label="Total Projects"     value={total}          sub={`${open} open · ${active} active`}    accent="indigo" />
         <KpiCard icon={CheckCircle2} label="Completed"          value={completed}      sub={`${completionRate}% completion rate`} accent="emerald" />
@@ -250,7 +240,6 @@ export default function ClientStatistics() {
         <KpiCard icon={Users}        label="Active Developers"  value={activeDevelopers} sub="currently working with"            accent="violet" />
       </div>
 
-      {/* Projects Posted Over Time + Spending Overview */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
         <ChartCard title="Projects Posted" sub="Monthly project creation (last 6 months)" icon={BarChart3}>
@@ -304,7 +293,6 @@ export default function ClientStatistics() {
 
       </div>
 
-      {/* Project Status Distribution + Top Developers */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
         <ChartCard title="Project Status Distribution" sub="All-time breakdown by status" icon={PieIcon} className="lg:col-span-5">
@@ -323,7 +311,6 @@ export default function ClientStatistics() {
                     <Tooltip content={<ChartTooltip isDark={isDark} />} />
                   </PieChart>
                 </ResponsiveContainer>
-                {/* legend */}
                 <div className="flex flex-wrap justify-center gap-3 mt-2">
                   {statusPie.map(d => (
                     <div key={d.name} className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
@@ -362,7 +349,6 @@ export default function ClientStatistics() {
 
       </div>
 
-      {/* Activity overview - combined area */}
       <ChartCard title="Activity Overview" sub="Projects created vs spending trend (last 6 months)" icon={Activity}>
         {monthlyData.every(d => d.Projects === 0 && d.Spending === 0)
           ? <EmptyState icon={Activity} text="No activity yet" />

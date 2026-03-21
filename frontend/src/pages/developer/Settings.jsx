@@ -39,7 +39,6 @@ export default function DeveloperSettings() {
         </div>
       </div>
 
-      {/* Account Info */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft">
         <div className="flex items-center gap-2 mb-5">
           <User className="w-4 h-4 text-slate-500"/><h2 className="font-semibold text-slate-800">Account Info</h2>
@@ -56,7 +55,6 @@ export default function DeveloperSettings() {
         </div>
       </div>
 
-      {/* Change Password */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft">
         <div className="flex items-center gap-2 mb-5">
           <Key className="w-4 h-4 text-slate-500"/><h2 className="font-semibold text-slate-800">Change Password</h2>
@@ -81,7 +79,6 @@ export default function DeveloperSettings() {
         </form>
       </div>
 
-      {/* Notification Preferences */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft">
         <div className="flex items-center gap-2 mb-5">
           <Bell className="w-4 h-4 text-slate-500"/><h2 className="font-semibold text-slate-800">Notification Preferences</h2>
@@ -108,7 +105,6 @@ export default function DeveloperSettings() {
         </div>
       </div>
 
-      {/* Security */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft">
         <div className="flex items-center gap-2 mb-5">
           <Shield className="w-4 h-4 text-slate-500"/><h2 className="font-semibold text-slate-800">Security</h2>

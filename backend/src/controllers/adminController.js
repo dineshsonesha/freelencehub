@@ -4,7 +4,6 @@ const Transaction = require('../models/Transaction');
 const PlatformCommission = require('../models/PlatformCommission');
 const User        = require('../models/User');
 
-// ─── Month helpers ────────────────────────────────────────────────────────────
 const MONTH_LABELS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 function getLast6() {
@@ -21,19 +20,13 @@ function buildMonthMap(rows, field = 'total') {
   return map;
 }
 
-// ─── Controller ───────────────────────────────────────────────────────────────
 class AdminController {
-  /**
-   * GET /api/admin/dashboard
-   * Returns all dashboard data in a single efficient call.
-   */
   async getDashboard(req, res) {
     try {
       const now          = new Date();
       const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
       const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
 
-      // ── All aggregations in parallel ──────────────────────────────────
       const [
         revTotal,          // 0  – all-time commission revenue
         revMTD,            // 1  – commission revenue this month
@@ -56,7 +49,6 @@ class AdminController {
         activeDisputesRaw, // 18 – disputed tasks
       ] = await Promise.all([
 
-        // Revenue ─────────────────────────────────────────────────────────
         PlatformCommission.aggregate([
           { $group: { _id: null, total: { $sum: '$amount' } } },
         ]),
@@ -73,7 +65,6 @@ class AdminController {
           { $sort: { '_id.year': 1, '_id.month': 1 } },
         ]),
 
-        // Escrow ──────────────────────────────────────────────────────────
         Transaction.aggregate([
           { $match: { type: 'ESCROW_HOLD' } },
           { $group: { _id: null, total: { $sum: '$amount' } } },
@@ -91,13 +82,11 @@ class AdminController {
           { $sort: { '_id.year': 1, '_id.month': 1 } },
         ]),
 
-        // Task counts ─────────────────────────────────────────────────────
         Task.countDocuments(),
         Task.countDocuments({ status: 'COMPLETED' }),
         Task.countDocuments({ status: { $in: ['OPEN','PAYMENT_HELD','IN_PROGRESS','SUBMITTED'] } }),
         Task.countDocuments({ status: 'DISPUTED' }),
 
-        // Project activity by month ───────────────────────────────────────
         Task.aggregate([
           { $match: { createdAt: { $gte: sixMonthsAgo } } },
           { $group: {
@@ -107,7 +96,6 @@ class AdminController {
           { $sort: { '_id.year': 1, '_id.month': 1 } },
         ]),
 
-        // User counts & growth ────────────────────────────────────────────
         User.countDocuments({ role: { $in: ['CLIENT','DEVELOPER','ADMIN'] } }),
         User.countDocuments({ role: 'CLIENT' }),
         User.countDocuments({ role: 'DEVELOPER' }),
@@ -121,7 +109,6 @@ class AdminController {
           { $sort: { '_id.year': 1, '_id.month': 1 } },
         ]),
 
-        // Top developers by completed projects ───────────────────────────
         Task.aggregate([
           { $match: { status: 'COMPLETED', developerId: { $ne: null } } },
           { $group: {
@@ -143,20 +130,17 @@ class AdminController {
           }},
         ]),
 
-        // Latest commissions ──────────────────────────────────────────────
         PlatformCommission.find()
           .sort({ createdAt: -1 })
           .limit(8)
           .lean(),
 
-        // Recent users ────────────────────────────────────────────────────
         User.find({ role: { $in: ['CLIENT','DEVELOPER'] } })
           .sort({ createdAt: -1 })
           .limit(6)
           .select('name email role isActive createdAt')
           .lean(),
 
-        // Active disputes ─────────────────────────────────────────────────
         Task.find({ status: 'DISPUTED' })
           .sort({ updatedAt: -1 })
           .limit(5)
@@ -165,7 +149,6 @@ class AdminController {
           .lean(),
       ]);
 
-      // ── Enrich commissions with task + user info ───────────────────────
       const round2  = n => Math.round((n || 0) * 100) / 100;
       const capitalize = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 
@@ -179,7 +162,6 @@ class AdminController {
       const taskMap = {};
       taskDocs.forEach(t => { taskMap[t._id.toString()] = t; });
 
-      // For commissions whose sourceId didn't match a Task, try Transaction as fallback
       const orphanIds = latestCommsRaw
         .filter(c => c.sourceId && !taskMap[c.sourceId.toString()])
         .map(c => c.sourceId);
@@ -211,7 +193,6 @@ class AdminController {
         };
       });
 
-      // ── Build chart series ─────────────────────────────────────────────
       const last6       = getLast6();
       const commMap     = buildMonthMap(commByMonth);
       const escrowMap   = buildMonthMap(escrowByMonth);
@@ -235,7 +216,6 @@ class AdminController {
         return { month: m.label, clients: u.clients || 0, developers: u.developers || 0 };
       });
 
-      // ── Active disputes helper ─────────────────────────────────────────
       const activeDisputes = activeDisputesRaw.map(d => {
         const amount   = d.acceptedBidAmount || d.budget || 0;
         const daysOpen = Math.max(1, Math.floor((Date.now() - new Date(d.updatedAt || d.createdAt)) / 86400000));
@@ -250,7 +230,6 @@ class AdminController {
         };
       });
 
-      // ── Response ───────────────────────────────────────────────────────
       res.json({
         success: true,
         data: {
@@ -283,10 +262,6 @@ class AdminController {
     }
   }
 
-  /**
-   * GET /api/admin/commissions
-   * Returns all PlatformCommission records enriched with task + user details.
-   */
   async getCommissions(req, res) {
     try {
       const round2     = n => Math.round((n || 0) * 100) / 100;
@@ -294,13 +269,10 @@ class AdminController {
       const now          = new Date();
       const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-      // Fetch all commission records, newest first
       const allComms = await PlatformCommission.find({}).sort({ createdAt: -1 }).lean();
 
-      // Unique task IDs referenced by commissions
       const taskIds = [...new Set(allComms.map(c => c.sourceId?.toString()).filter(Boolean))];
 
-      // Fetch tasks with client + developer populated
       const tasks = taskIds.length
         ? await Task.find({ _id: { $in: taskIds } })
             .populate('clientId',    'name email')
@@ -311,7 +283,6 @@ class AdminController {
       const taskMap = {};
       tasks.forEach(t => { taskMap[t._id.toString()] = t; });
 
-      // For any commission whose task isn't found, try Transaction fallback
       const orphanIds = allComms
         .filter(c => c.sourceId && !taskMap[c.sourceId.toString()])
         .map(c => c.sourceId);
@@ -329,7 +300,6 @@ class AdminController {
         });
       }
 
-      // Aggregate totals
       const [totalAgg, mtdAgg] = await Promise.all([
         PlatformCommission.aggregate([{ $group: { _id: null, total: { $sum: '$amount' } } }]),
         PlatformCommission.aggregate([

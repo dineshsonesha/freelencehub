@@ -7,11 +7,6 @@ import { LayoutProvider } from './context/LayoutContext';
 import ProtectedRoute from './utils/ProtectedRoute';
 import RoleBasedLayout from './layouts/RoleBasedLayout';
 
-/**
- * Wraps auth pages so they always render in light mode.
- * Uses ThemeContext's forceLightCount so that ThemeContext itself
- * applies light-mode CSS variables — no class-toggle race condition.
- */
 function ForceLight({ children }) {
   const { pushForceLight, popForceLight } = useAppTheme();
   useEffect(() => {
@@ -26,19 +21,16 @@ function RedirectLegacyDeveloperMessages() {
   return <Navigate to={`/developer/active-projects/${taskId}?tab=messages`} replace />;
 }
 
-// Auth
 import AuthPage           from './pages/auth/AuthPage';
 import AdminLogin         from './pages/auth/AdminLogin';
 import CompleteProfile    from './pages/auth/CompleteProfile';
 import VerifyEmailPending from './pages/auth/VerifyEmailPending';
 import VerifyEmail        from './pages/auth/VerifyEmail';
 
-// Layouts
 import ClientLayout    from './layouts/ClientLayout';
 import DeveloperLayout from './layouts/DeveloperLayout';
 import AdminLayout     from './layouts/AdminLayout';
 
-// Client pages
 import ClientDashboard   from './pages/client/Dashboard';
 import PostJob           from './pages/client/PostJob';
 import UpdateJob         from './pages/client/UpdateJob';
@@ -51,7 +43,6 @@ import ClientSettings    from './pages/client/Settings';
 import TaskMonitor       from './pages/client/TaskMonitor';
 import ClientWallet      from './pages/client/Wallet';
 
-// Developer pages
 import DeveloperDashboard from './pages/developer/Dashboard';
 import FindJobs           from './pages/developer/FindJobs';
 import JobDetails         from './pages/developer/JobDetails';
@@ -64,7 +55,6 @@ import DevSettings        from './pages/developer/Settings';
 import DevStats           from './pages/developer/Statistics';
 import DeveloperWallet    from './pages/developer/Wallet';
 
-// Admin pages
 import AdminDashboard   from './pages/admin/Dashboard';
 import ManageUsers      from './pages/admin/ManageUsers';
 import MonitorTasks     from './pages/admin/MonitorTasks';
@@ -77,10 +67,8 @@ import ClientStats     from './pages/client/Statistics';
 import DisputeSummary   from './pages/admin/DisputeSummary';
 import TaskArbitration  from './pages/admin/TaskArbitration';
 
-// Landing
 import Landing                 from './pages/Landing';
 
-// Shared
 import NotFound                from './pages/NotFound';
 import MarketplaceHome         from './pages/marketplace/MarketplaceHome';
 import MarketplaceDetail       from './pages/marketplace/MarketplaceDetail';
@@ -95,7 +83,6 @@ export default function App() {
           <AuthProvider>
             <NotificationProvider>
             <Routes>
-              {/* ── Public (always light mode) ──────────────── */}
               <Route path="/auth"        element={<ForceLight><AuthPage /></ForceLight>} />
               <Route path="/admin/login" element={<ForceLight><AdminLogin /></ForceLight>} />
               <Route path="/verify-email" element={<ForceLight><VerifyEmail /></ForceLight>} />
@@ -116,13 +103,11 @@ export default function App() {
                 }
               />
 
-              {/* Landing page */}
               <Route path="/" element={<Landing />} />
               <Route path="/dashboard/client"     element={<Navigate to="/client/dashboard"    replace />} />
               <Route path="/dashboard/freelancer" element={<Navigate to="/developer/dashboard" replace />} />
               <Route path="/dashboard/admin"      element={<Navigate to="/admin/dashboard"     replace />} />
 
-              {/* ── Client ─────────────────────────────────────── */}
               <Route
                 path="/client"
                 element={
@@ -147,7 +132,6 @@ export default function App() {
                 <Route path="tasks/:taskId/monitor"  element={<TaskMonitor />} />
               </Route>
 
-              {/* ── Developer ──────────────────────────────────── */}
               <Route
                 path="/developer"
                 element={
@@ -175,7 +159,6 @@ export default function App() {
                 <Route path="stats"                   element={<DevStats />} />
               </Route>
 
-              {/* ── Admin ──────────────────────────────────────── */}
               <Route
                 path="/admin"
                 element={
@@ -200,7 +183,6 @@ export default function App() {
                 <Route path="marketplace/:projectId"    element={<AdminMarketplaceDetail />} />
               </Route>
 
-              {/* ── Marketplace (client + developer) ─────────────── */}
               <Route
                 path="/marketplace"
                 element={
@@ -216,7 +198,6 @@ export default function App() {
                 <Route path="my-purchases" element={<MyPurchases />} />
               </Route>
 
-              {/* 404 */}
               <Route path="*" element={<NotFound />} />
             </Routes>
             </NotificationProvider>

@@ -110,7 +110,6 @@ export default function DeveloperDashboard() {
   return (
     <div className="space-y-5">
 
-      {/* -- Welcome Banner ------------------------------------------- */}
       <div className="relative overflow-hidden bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 rounded-2xl p-6 text-white shadow-lg shadow-violet-500/20">
         <div className="absolute -top-10 right-0 w-72 h-72 bg-white/5 rounded-full translate-x-1/4 pointer-events-none" />
         <div className="absolute bottom-0 left-1/3 w-40 h-40 bg-purple-700/30 rounded-full translate-y-1/2 pointer-events-none" />
@@ -127,7 +126,6 @@ export default function DeveloperDashboard() {
         </div>
       </div>
 
-      {/* -- Stat Cards ----------------------------------------------- */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard title="My Proposals"    value={totalProposals} icon={FileText}    color="indigo"  trend="up" trendValue="submitted"  />
         <StatCard title="Active Projects" value={activeJobs}     icon={Briefcase}   color="purple"  trend="up" trendValue="in progress" />
@@ -135,10 +133,8 @@ export default function DeveloperDashboard() {
         <StatCard title="Wallet Balance"  value={fmtCur(wallet?.balance)} icon={Wallet} color="amber" subtitle="available"             />
       </div>
 
-      {/* -- Main 8 + 4 Grid ------------------------------------------ */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-        {/* +- LEFT: Active Projects (8 cols) -------------------------- */}
         <div className="lg:col-span-8 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm dark:shadow-slate-900/40 overflow-hidden">
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-[#2A3446]">
             <div className="flex items-center gap-2">
@@ -181,7 +177,6 @@ export default function DeveloperDashboard() {
                       onClick={() => navigate(`/developer/active-projects/${task._id}`)}
                       className="px-5 py-4 hover:bg-slate-50/80 dark:hover:bg-[#1A2332] transition-colors duration-150 cursor-pointer group border-l-2 border-l-transparent hover:border-l-emerald-500 dark:hover:border-l-emerald-600">
 
-                      {/* Top row: title + budget + status + arrow */}
                       <div className="flex items-start gap-3">
                         <div className="flex-1 min-w-0">
                           <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 truncate capitalize leading-snug">{task.title}</p>
@@ -202,7 +197,6 @@ export default function DeveloperDashboard() {
                         </div>
                       </div>
 
-                      {/* Progress bar */}
                       <div className="mt-3">
                         <div className="flex items-center justify-between mb-1.5">
                           <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wide">Progress</span>
@@ -229,10 +223,8 @@ export default function DeveloperDashboard() {
           )}
         </div>
 
-        {/* +- RIGHT SIDEBAR (4 cols) ---------------------------------- */}
         <div className="lg:col-span-4 flex flex-col gap-4">
 
-          {/* Wallet --------------------------------------------------- */}
           <div
             onClick={() => navigate('/developer/wallet')}
             className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-violet-900 dark:from-slate-900 dark:via-[#1a1f3a] dark:to-violet-950 rounded-2xl p-5 text-white cursor-pointer hover:shadow-xl hover:shadow-violet-900/40 hover:-translate-y-0.5 transition-all duration-200 group">
@@ -255,7 +247,6 @@ export default function DeveloperDashboard() {
             </div>
           </div>
 
-          {/* Recent Proposals ─────────────────────────────────────── */}
           <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm dark:shadow-slate-900/40 overflow-hidden flex-1 flex flex-col">
             <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-[#2A3446]">
               <div className="flex items-center gap-2">

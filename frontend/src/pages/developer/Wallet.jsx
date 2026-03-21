@@ -190,10 +190,8 @@ export default function DeveloperWallet() {
         </div>
       </div>
 
-      {/* Actions Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-        {/* Add Funds via Razorpay */}
         <div className="bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-indigo-500/20 p-6 shadow-sm hover:shadow-md dark:hover:shadow-indigo-500/10 transition-shadow">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
@@ -240,7 +238,6 @@ export default function DeveloperWallet() {
           </div>
         </div>
 
-        {/* Withdraw Funds */}
         <div className="bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-violet-500/20 p-6 shadow-sm hover:shadow-md dark:hover:shadow-violet-500/10 transition-shadow">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 bg-slate-100 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 rounded-lg"><CreditCard className="w-5 h-5" /></div>
@@ -272,7 +269,6 @@ export default function DeveloperWallet() {
         </div>
       </div>
 
-      {/* Transaction History */}
       <div className="bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/50 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700/50 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/40">
           <div className="flex items-center gap-2">

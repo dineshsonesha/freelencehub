@@ -1,20 +1,3 @@
-/**
- * monitoringService.js — Production Monitoring Task System
- *
- * This service is the SINGLE source of truth for:
- *   1. Client acceptance / decline of developer progress reports
- *   2. Admin-issued partial-payment resolutions (progress-based escrow settlement)
- *   3. Full monitoring detail view (task + reports + client responses + admin resolution)
- *
- * Payment formula (non-negotiable):
- *   workValue    = escrow × (approvedPercent / 100)
- *   platformFee  = workValue × 0.10    ← ALWAYS deducted from work portion, NEVER refunded
- *   devPayout    = workValue − platformFee
- *   clientRefund = escrow − workValue
- *
- * AdminResolution is IRREVERSIBLE once status === 'EXECUTED'.
- * Every money-moving action creates an immutable AdminActionLog entry.
- */
 
 const Task            = require('../models/Task');
 const ProgressReport  = require('../models/ProgressReport');
@@ -28,7 +11,6 @@ const PlatformCommission = require('../models/PlatformCommission');
 const PLATFORM_FEE_RATE = 0.10;
 
 class MonitoringService {
-  // ── Wallet helpers ────────────────────────────────────────────────────────
 
   async _wallet(userId) {
     let w = await Wallet.findOne({ userId });
@@ -36,12 +18,7 @@ class MonitoringService {
     return w;
   }
 
-  // ── Payment calculator (pure function, no side effects) ───────────────────
 
-  /**
-   * Calculate all payout values from escrow amount and approved percent.
-   * Returns a frozen breakdown object.
-   */
   calcPayment(escrowAmount, approvedPercent) {
     const pct            = Math.min(100, Math.max(0, Number(approvedPercent) || 0));
     const workValue      = +((escrowAmount * pct) / 100).toFixed(2);
@@ -49,7 +26,6 @@ class MonitoringService {
     const devPayout      = +(workValue - platformFee).toFixed(2);
     const clientRefund   = +(escrowAmount - workValue).toFixed(2);
 
-    // Verify sum — must equal escrow (rounding guard)
     const sumCheck = +(platformFee + devPayout + clientRefund).toFixed(2);
     if (Math.abs(sumCheck - escrowAmount) > 0.01) {
       throw new Error(`Payment calculation mismatch: ${sumCheck} ≠ ${escrowAmount}`);
@@ -58,26 +34,7 @@ class MonitoringService {
     return Object.freeze({ approvedPercent: pct, escrowAmount, workValue, platformFee, devPayout, clientRefund });
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  //  CLIENT: respond to a progress report
-  // ══════════════════════════════════════════════════════════════════════════
 
-  /**
-   * Client ACCEPTs or DECLINEs a specific progress report.
-   *
-   * Rules:
-   *  - Only the task's clientId may respond
-   *  - Task must be IN_PROGRESS, PAYMENT_HELD, or SUBMITTED
-   *  - One response per report per client (unique index on reportId + clientId)
-   *  - DECLINED requires a mandatory written reason (≥ 20 chars)
-   *  - ACCEPTED transitions task to SUBMITTED (if not already)
-   *
-   * @param {string} taskId
-   * @param {string} reportId
-   * @param {string} clientId
-   * @param {'ACCEPTED'|'DECLINED'} decision
-   * @param {string} [declineReason]
-   */
   async respondToReport(taskId, reportId, clientId, decision, declineReason = '') {
     if (!['ACCEPTED', 'DECLINED'].includes(decision)) {
       const e = new Error('Decision must be ACCEPTED or DECLINED');
@@ -106,7 +63,6 @@ class MonitoringService {
     const report = await ProgressReport.findOne({ _id: reportId, taskId });
     if (!report) { const e = new Error('Report not found for this task'); e.statusCode = 404; throw e; }
 
-    // Check for duplicate response
     const existing = await ClientResponse.findOne({ reportId, clientId });
     if (existing) {
       const e = new Error('You have already responded to this report. Contact admin to override.');
@@ -122,24 +78,17 @@ class MonitoringService {
       respondedAt:   new Date(),
     });
 
-    // If ACCEPTED AND task is still active → move to SUBMITTED for admin review
     if (decision === 'ACCEPTED' && ['PAYMENT_HELD', 'IN_PROGRESS'].includes(task.status)) {
       task.status = 'SUBMITTED';
       await task.save();
     }
 
-    // Update report status to CLIENT_ACCEPTED or CLIENT_DECLINED
-    // REVIEWED / FLAGGED are reserved for admin actions only
     report.status = decision === 'ACCEPTED' ? 'CLIENT_ACCEPTED' : 'CLIENT_DECLINED';
     await report.save();
 
     return { response, task };
   }
 
-  /**
-   * Fetch all client responses for a task.
-   * Auth: clientId, developerId, or ADMIN.
-   */
   async getClientResponses(taskId, userId, role) {
     const task = await Task.findById(taskId);
     if (!task) { const e = new Error('Task not found'); e.statusCode = 404; throw e; }
@@ -157,21 +106,7 @@ class MonitoringService {
       .sort({ respondedAt: -1 });
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  //  ADMIN: issue a resolution (progress-based escrow settlement)
-  // ══════════════════════════════════════════════════════════════════════════
 
-  /**
-   * PREVIEW — admin calculates the payout breakdown without executing.
-   * Creates / updates an AdminResolution with status CALCULATED.
-   * Does NOT move any money.
-   *
-   * @param {string} taskId
-   * @param {string} adminId
-   * @param {object} opts
-   * @param {number} opts.approvedPercent  0-100
-   * @param {string} opts.reason           min 10 chars
-   */
   async previewResolution(taskId, adminId, { approvedPercent, reason }) {
     const task = await Task.findById(taskId)
       .populate('clientId',    'name email')
@@ -191,7 +126,6 @@ class MonitoringService {
     const escrowAmount = task.acceptedBidAmount || task.budget;
     const calc = this.calcPayment(escrowAmount, approvedPercent);
 
-    // Upsert — allow admin to adjust values before confirming
     const resolution = await AdminResolution.findOneAndUpdate(
       { taskId, status: 'CALCULATED' },
       {
@@ -213,29 +147,7 @@ class MonitoringService {
     return { resolution, calc };
   }
 
-  /**
-   * EXECUTE — settles escrow, credits wallets, finalises task.
-   * IRREVERSIBLE. Only callable by ADMIN.
-   *
-   * Execution steps (all-or-nothing intent — uses DB transaction if replica set):
-   *  1. Validate task state + escrow idempotency
-   *  2. Create DEBIT_ESCROW transaction
-   *  3. Credit developer wallet + CREDIT_DEVELOPER transaction (if devPayout > 0)
-   *  4. Credit client wallet + REFUND transaction (if clientRefund > 0)
-   *  5. Create CREDIT_PLATFORM transaction + PlatformCommission record (if platformFee > 0)
-   *  6. Close escrow transaction
-   *  7. Update task.status
-   *  8. Mark AdminResolution as EXECUTED + set resolvedAt
-   *  9. Append-only AdminActionLog
-   *
-   * @param {string} taskId
-   * @param {string} adminId
-   * @param {object} opts
-   * @param {number} opts.approvedPercent  0-100
-   * @param {string} opts.reason           min 10 chars
-   */
   async executeResolution(taskId, adminId, { approvedPercent, reason }) {
-    // ── Validate task ─────────────────────────────────────────────────────
     const task = await Task.findById(taskId)
       .populate('clientId',    'name email')
       .populate('developerId', 'name email');
@@ -257,7 +169,6 @@ class MonitoringService {
       e.statusCode = 400; throw e;
     }
 
-    // ── Idempotency: reject duplicate execution ──────────────────────────
     const existingExecuted = await AdminResolution.findOne({ taskId, status: 'EXECUTED' });
     if (existingExecuted) {
       const e = new Error('An AdminResolution has already been executed for this task. Cannot duplicate.');
@@ -274,15 +185,12 @@ class MonitoringService {
       const e = new Error('Reason must be at least 10 characters'); e.statusCode = 400; throw e;
     }
 
-    // ── Calculate payout ─────────────────────────────────────────────────
     const escrowAmount = task.acceptedBidAmount || task.budget;
     const calc = this.calcPayment(escrowAmount, approvedPercent);
     const { workValue, platformFee, devPayout, clientRefund } = calc;
     const approvedPct = calc.approvedPercent;
 
-    // ── Settle escrow (ledger entries) ────────────────────────────────────
 
-    // 1. Debit escrow — close out the held amount
     const debitTx = await Transaction.create({
       fromUserId:    task.clientId._id,
       toUserId:      null,
@@ -298,7 +206,6 @@ class MonitoringService {
     let clientCreditTxId = null;
     let platformCreditTxId = null;
 
-    // 2. Pay developer (only if they did some work)
     if (devPayout > 0) {
       const devWallet = await this._wallet(task.developerId._id);
       devWallet.balance += devPayout;
@@ -317,7 +224,6 @@ class MonitoringService {
       devCreditTxId = devTx._id;
     }
 
-    // 3. Refund client remainder (only if work < 100%)
     if (clientRefund > 0) {
       const clientWallet = await this._wallet(task.clientId._id);
       clientWallet.balance += clientRefund;
@@ -336,7 +242,6 @@ class MonitoringService {
       clientCreditTxId = clientTx._id;
     }
 
-    // 4. Platform commission (always kept, even for 0% — but 0% × fee = 0)
     if (platformFee > 0) {
       const platformTx = await Transaction.create({
         fromUserId:    task.clientId._id,
@@ -357,19 +262,15 @@ class MonitoringService {
       });
     }
 
-    // ── Close escrow transaction ─────────────────────────────────────────
     if (escrowTx) {
       escrowTx.status = 'CLOSED';
       await escrowTx.save();
     }
 
-    // ── Update task status ───────────────────────────────────────────────
-    // 0% + full refund → REFUNDED; any work done → COMPLETED
     const newTaskStatus = approvedPct === 0 ? 'REFUNDED' : 'COMPLETED';
     task.status = newTaskStatus;
     await task.save();
 
-    // ── Persist AdminResolution as EXECUTED ──────────────────────────────
     const resolution = await AdminResolution.findOneAndUpdate(
       { taskId },
       {
@@ -393,7 +294,6 @@ class MonitoringService {
       { upsert: true, new: true }
     );
 
-    // ── Immutable audit log ───────────────────────────────────────────────
     await AdminActionLog.create({
       adminId,
       actionType: 'ADMIN_RESOLUTION',
@@ -419,24 +319,13 @@ class MonitoringService {
     };
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  //  SHARED: full monitoring detail
-  // ══════════════════════════════════════════════════════════════════════════
 
-  /**
-   * Returns a complete monitoring view: task + reports + client responses
-   * + admin resolution. Used by all three portals; visibility is controlled
-   * by role.
-   *
-   * @returns {{ task, reports, clientResponses, adminResolution, transactions, declineCount }}
-   */
   async getMonitoringDetail(taskId, userId, role) {
     const task = await Task.findById(taskId)
       .populate('clientId',    'name email')
       .populate('developerId', 'name email');
     if (!task) { const e = new Error('Task not found'); e.statusCode = 404; throw e; }
 
-    // Auth check
     const isAdmin     = role === 'ADMIN';
     const isClient    = task.clientId?._id?.toString() === userId?.toString() ||
                         task.clientId?.toString()      === userId?.toString();
@@ -459,10 +348,8 @@ class MonitoringService {
         .sort({ createdAt: 1 }),
     ]);
 
-    // Count client declines — used to detect abuse
     const declineCount = clientResponses.filter(r => r.decision === 'DECLINED').length;
 
-    // For each report, attach the corresponding client response
     const reportMap = clientResponses.reduce((acc, cr) => {
       acc[cr.reportId.toString()] = cr;
       return acc;
@@ -483,17 +370,10 @@ class MonitoringService {
     };
   }
 
-  /**
-   * Admin-preview of the payment calculation (no DB writes).
-   * Used for the live slider preview in the UI.
-   */
   calcPreview(escrowAmount, approvedPercent) {
     return this.calcPayment(escrowAmount, approvedPercent);
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  //  ADMIN: flag / review individual report (keep existing capability)
-  // ══════════════════════════════════════════════════════════════════════════
 
   async updateReportStatus(taskId, reportId, adminId, { status, adminNote }) {
     const allowed = ['REVIEWED', 'FLAGGED'];

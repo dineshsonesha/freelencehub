@@ -13,7 +13,6 @@ export default function ProtectedRoute({ children, allowedRoles }) {
 
   const role = (user?.role || '').toString().toUpperCase();
 
-  // Phone verification gate
   const needsPhoneCompletion =
     (role === 'CLIENT' || role === 'DEVELOPER') &&
     (!user?.phone || !user?.phoneVerified);

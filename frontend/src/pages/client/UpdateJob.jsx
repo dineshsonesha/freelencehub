@@ -96,7 +96,6 @@ export default function UpdateJob() {
     <div className="max-w-3xl mx-auto">
       <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] border-t-4 border-t-indigo-500 p-8 shadow-sm">
 
-        {/* Header */}
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50 flex items-center justify-center shrink-0">
             <Pencil className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -110,11 +109,9 @@ export default function UpdateJob() {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-5">
 
-            {/* Job Title */}
             <F label="Job Title" value={form.title} onChange={set('title')}
               placeholder="e.g. Build a React e-commerce website" required />
 
-            {/* Description */}
             <div>
               <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                 Project Description
@@ -129,7 +126,6 @@ export default function UpdateJob() {
               />
             </div>
 
-            {/* Budget + Duration */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
                 <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Budget (₹)</label>
@@ -150,7 +146,6 @@ export default function UpdateJob() {
                 placeholder="e.g. 2 weeks, 1 month" required />
             </div>
 
-            {/* Skills */}
             <div>
               <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Required Skills</label>
               <div className="flex gap-2">
@@ -194,7 +189,6 @@ export default function UpdateJob() {
             </div>
           </div>
 
-          {/* Footer */}
           <div className="pt-6 border-t border-slate-100 dark:border-[#2A3446] flex items-center justify-end gap-3">
             <button
               type="button"

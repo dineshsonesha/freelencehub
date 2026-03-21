@@ -19,14 +19,12 @@ export const Landing = () => {
 
   return (
     <div className="landing-glossy min-h-screen overflow-x-hidden">
-      {/* Global glossy background layers */}
       <div className="landing-glossy-bg pointer-events-none" aria-hidden="true">
         <div className="landing-glossy-blob landing-glossy-blob-a" />
         <div className="landing-glossy-blob landing-glossy-blob-b" />
         <div className="landing-glossy-blob landing-glossy-blob-c" />
       </div>
 
-      {/* Navbar wrapper - must not create stacking context */}
       <div className="landing-nav-host">
         <Landnavbar />
       </div>

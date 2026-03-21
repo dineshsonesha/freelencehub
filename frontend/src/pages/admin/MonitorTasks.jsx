@@ -8,7 +8,6 @@ import { useAppTheme } from '../../context/ThemeContext';
 
 const STATUSES = ['ALL','OPEN','PAYMENT_HELD','IN_PROGRESS','SUBMITTED','DISPUTED','COMPLETED','CANCELLED','REFUNDED'];
 
-// ── Dark theme status/filter META ──────────────────────────────────────────
 const STATUS_META_D = {
   OPEN:         { label: 'Open',             dot: 'bg-sky-400',     pill: 'bg-sky-500/15 text-sky-300 border border-sky-500/30' },
   PAYMENT_HELD: { label: 'In Progress',      dot: 'bg-amber-400',   pill: 'bg-amber-500/15 text-amber-300 border border-amber-500/30' },
@@ -19,7 +18,6 @@ const STATUS_META_D = {
   DISPUTED:     { label: 'Disputed',         dot: 'bg-rose-400',    pill: 'bg-rose-500/15 text-rose-300 border border-rose-500/30', pulse: true },
   REFUNDED:     { label: 'Refunded',         dot: 'bg-slate-500',   pill: 'bg-slate-500/15 text-slate-400 border border-slate-500/30' },
 };
-// ── Filter bar META (single, theme-aware via textL/textD/badgeL/badgeD) ────
 const FILTER_META = {
   ALL:          { label: 'All',         textL: 'text-amber-600',   textD: 'text-amber-400',   badgeL: 'bg-amber-100 text-amber-600',     badgeD: 'bg-amber-500/20 text-amber-300'    },
   OPEN:         { label: 'Open',        textL: 'text-sky-600',     textD: 'text-sky-400',     badgeL: 'bg-sky-100 text-sky-600',         badgeD: 'bg-sky-500/20 text-sky-300'        },
@@ -32,7 +30,6 @@ const FILTER_META = {
   REFUNDED:     { label: 'Refunded',    textL: 'text-slate-600',   textD: 'text-slate-400',   badgeL: 'bg-slate-200 text-slate-600',     badgeD: 'bg-slate-500/20 text-slate-400'    },
 };
 
-// ── Light theme STATUS META ───────────────────────────────────────────────
 const STATUS_META_L = {
   OPEN:         { label: 'Open',             dot: 'bg-sky-500',     pill: 'bg-sky-50 text-sky-700 border border-sky-200' },
   PAYMENT_HELD: { label: 'In Progress',      dot: 'bg-amber-500',   pill: 'bg-amber-50 text-amber-700 border border-amber-200' },
@@ -176,10 +173,8 @@ export default function MonitorTasks() {
   return (
     <div className="space-y-4">
 
-      {/* Toolbar */}
       <div className="flex flex-col gap-3">
 
-        {/* Search */}
         <div className="relative">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
           <input
@@ -199,7 +194,6 @@ export default function MonitorTasks() {
           )}
         </div>
 
-        {/* Status filter bar */}
         <div className={`flex items-center gap-1 p-1 rounded-xl flex-wrap border ${
           isDark ? 'bg-slate-800/60 border-slate-700/50' : 'bg-slate-100 border-slate-200'
         }`}>
@@ -231,7 +225,6 @@ export default function MonitorTasks() {
         </div>
       </div>
 
-      {/* Table / empty */}
       {filtered.length === 0 ? (
         <div className={`flex flex-col items-center py-20 gap-3 rounded-2xl border ${isDark ? 'border-white/[0.07] bg-[#0a1628]' : 'border-slate-200 bg-white shadow-sm'}`}>
           <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
@@ -260,23 +253,18 @@ export default function MonitorTasks() {
                   return (
                     <tr key={t._id} className={`transition-colors ${idx < filtered.length - 1 ? (isDark ? 'border-b border-white/[0.05]' : 'border-b border-slate-100') : ''} ${isDark ? 'hover:bg-white/[0.025]' : 'hover:bg-slate-50'}`}>
 
-                      {/* Title */}
                       <td className="px-5 py-4 max-w-[180px]">
                         <p className={`font-semibold text-sm capitalize truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>{t.title}</p>
                       </td>
 
-                      {/* Client */}
                       <td className={`px-5 py-4 text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>{t.clientId?.name || '—'}</td>
 
-                      {/* Developer */}
                       <td className={`px-5 py-4 text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>{t.developerId?.name || '—'}</td>
 
-                      {/* Budget */}
                       <td className={`px-5 py-4 font-bold text-sm whitespace-nowrap ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
                         {fmtInr(t.acceptedBidAmount || t.budget)}
                       </td>
 
-                      {/* Status */}
                       <td className="px-5 py-4">
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border whitespace-nowrap ${sm.pill}`}>
                           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${sm.dot} ${sm.pulse ? 'animate-pulse' : ''}`} />
@@ -284,12 +272,10 @@ export default function MonitorTasks() {
                         </span>
                       </td>
 
-                      {/* Skills */}
                       <td className={`px-5 py-4 text-xs max-w-[180px] truncate ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
                         {t.techSkills?.join(', ') || '—'}
                       </td>
 
-                      {/* Actions */}
                       <td className="px-5 py-4">
                         <div className="flex flex-wrap gap-2">
                           <button
@@ -341,7 +327,6 @@ export default function MonitorTasks() {
             </table>
           </div>
 
-          {/* Footer */}
           <div className={`px-5 py-3 border-t flex items-center justify-between ${isDark ? 'border-white/[0.05] bg-white/[0.02]' : 'border-slate-100 bg-slate-50'}`}>
             <p className={`text-xs ${isDark ? 'text-slate-600' : 'text-slate-500'}`}>
               Showing <span className={`font-semibold ${isDark ? 'text-amber-400' : 'text-amber-600'}`}>{filtered.length}</span> of <span className={`font-semibold ${isDark ? 'text-slate-400' : 'text-slate-700'}`}>{tasks.length}</span> tasks

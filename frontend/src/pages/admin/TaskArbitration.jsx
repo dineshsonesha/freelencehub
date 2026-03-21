@@ -1,8 +1,3 @@
-﻿/**
- * TaskArbitration.jsx — ADMIN portal (Production)
- * Full dispute resolution panel with tabs, admin support messaging,
- * clear party labelling, commission breakdown, and settlement.
- */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { monitoringApi, messagesApi } from '../../lib/api';
@@ -13,7 +8,6 @@ import {
   Briefcase, Laptop
 } from 'lucide-react';
 
-// ── helpers ────────────────────────────────────────────────────────────────
 const fmtDate = d =>
   d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 const fmtDatetime = d =>
@@ -28,16 +22,6 @@ const avatarBg = n => {
 };
 const initials = n => (n || '?').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
 
-/**
- * Commission policy:
- *  10% fee is deducted ONLY from the developer's EARNED portion.
- *  Client gets the full UNEARNED portion refunded with zero deduction.
- *
- *  workValue    = escrow × (pct / 100)
- *  platformFee  = workValue × 0.10
- *  devPayout    = workValue − platformFee
- *  clientRefund = escrow − workValue
- */
 const calcPayment = (escrow, pct) => {
   const p           = Math.min(100, Math.max(0, Number(pct) || 0));
   const workValue   = +((escrow * p) / 100).toFixed(2);
@@ -90,7 +74,6 @@ const TABS = [
   { key: 'resolution', label: 'Resolution', badge: 'canResolve' },
 ];
 
-// ─────────────────────────────────────────────────────────────────────────────
 export default function TaskArbitration() {
   const { taskId } = useParams();
   const navigate   = useNavigate();
@@ -103,20 +86,17 @@ export default function TaskArbitration() {
   const [error,     setError]     = useState('');
   const [activeTab, setActiveTab] = useState('overview');
 
-  // Report review
   const [reviewing,    setReviewing]    = useState(null);
   const [reviewStatus, setReviewStatus] = useState('REVIEWED');
   const [reviewNote,   setReviewNote]   = useState('');
   const [reviewBusy,   setReviewBusy]   = useState(false);
 
-  // Resolution
   const [approvedPct, setApprovedPct] = useState(100);
   const [arbReason,   setArbReason]   = useState('');
   const [arbErr,      setArbErr]      = useState('');
   const [arbBusy,     setArbBusy]     = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  // Admin support messaging
   const [supportTarget, setSupportTarget] = useState('client');
   const [supportMsg,    setSupportMsg]    = useState('');
   const [supportBusy,   setSupportBusy]   = useState(false);
@@ -139,7 +119,6 @@ export default function TaskArbitration() {
     finally { setLoading(false); }
   }, [taskId]);
 
-  // Silent background refresh — no loading overlay, used after admin actions
   const silentRefresh = useCallback(async () => {
     try {
       const [detailRes, msgRes] = await Promise.all([
@@ -157,7 +136,6 @@ export default function TaskArbitration() {
     if (activeTab === 'support') supportBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, supportMsgs, activeTab]);
 
-  // Load + poll support messages when on support tab
   const fetchSupportMsgs = useCallback(() =>
     messagesApi.getSupportMessages(taskId).then(r => setSupportMsgs(r.data || [])).catch(() => {}),
   [taskId]);
@@ -215,7 +193,6 @@ export default function TaskArbitration() {
     finally { setSupportBusy(false); }
   };
 
-  // ── Loading / error states ────────────────────────────────────────────────
   if (loading) return (
     <div className="max-w-7xl mx-auto space-y-4 animate-pulse">
       <div className={`h-36 rounded-2xl ${isDark ? 'bg-white/[0.04]' : 'bg-slate-100'}`} />
@@ -262,19 +239,15 @@ export default function TaskArbitration() {
   return (
     <div className="max-w-7xl mx-auto space-y-4">
 
-      {/* Breadcrumb - Moved outside, clean text only */}
       <div className="flex items-center gap-2 text-sm font-medium px-1">
         <button onClick={() => navigate('/admin/disputes')} className={`transition-colors ${isDark ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-800'}`}>Disputes</button>
         <span className={isDark ? 'text-slate-600' : 'text-slate-300'}>/</span>
         <span className={`capitalize font-bold ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>{task.title}</span>
       </div>
 
-      {/* ── HEADER CARD ─────────────────────────────────────────────────── */}
       <div className={`rounded-2xl border shadow-sm overflow-hidden ${isDark ? 'bg-[#0e1c35] border-white/[0.07]' : 'bg-white border-slate-200'}`}>
-        {/* Full-width accent top border */}
         <div className={`h-[3px] w-full ${sm.accent}`} />
         <div className="p-5">
-          {/* Top row: Title + Status badge */}
           <div className="flex items-start justify-between gap-4 mb-4 flex-wrap">
             <h1 className={`text-2xl font-extrabold capitalize leading-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>{task.title}</h1>
             <div className="flex items-center gap-2 shrink-0">
@@ -290,7 +263,6 @@ export default function TaskArbitration() {
             </div>
           </div>
 
-          {/* Dispute reason */}
           {task.disputeReason && (
             <div className={`flex items-start gap-2.5 px-4 py-3 rounded-xl max-w-2xl mb-5 border ${isDark ? 'bg-rose-500/10 border-rose-500/20' : 'bg-rose-50/50 border-rose-100'}`}>
               <AlertTriangle className="w-5 h-5 text-rose-500 mt-0.5 shrink-0" />
@@ -301,10 +273,8 @@ export default function TaskArbitration() {
             </div>
           )}
 
-          {/* Party comparison row */}
           <div className={`grid grid-cols-2 rounded-2xl border overflow-hidden ${isDark ? 'border-white/[0.08]' : 'border-slate-200'}`}>
 
-            {/* CLIENT */}
             <div className={`relative p-4 border-r ${isDark ? 'bg-sky-500/[0.06] border-white/[0.07]' : 'bg-sky-50/60 border-slate-200'}`}>
               <div className="absolute top-0 left-0 w-[3px] h-full bg-sky-400 rounded-l-2xl" />
               <div className="flex items-center gap-1.5 mb-3 pl-3">
@@ -326,7 +296,6 @@ export default function TaskArbitration() {
               </div>
             </div>
 
-            {/* DEVELOPER */}
             <div className={`relative p-4 ${isDark ? 'bg-violet-500/[0.06]' : 'bg-violet-50/60'}`}>
               <div className="absolute top-0 left-0 w-[3px] h-full bg-violet-400" />
               <div className="flex items-center gap-1.5 mb-3 pl-3">
@@ -350,7 +319,6 @@ export default function TaskArbitration() {
 
           </div>
 
-          {/* KPI strip */}
           <div className="mt-5 grid grid-cols-2 sm:grid-cols-5 gap-3">
             {[
               { label: 'Escrow Amount',   val: fmtCur(escrow),       cls: isDark ? 'text-sky-400'     : 'text-sky-700'     },
@@ -368,7 +336,6 @@ export default function TaskArbitration() {
         </div>
       </div>
 
-      {/* ── RESOLVED BANNER ─────────────────────────────────────────────── */}
       {resolutionDone && (
         <div className={`border-2 rounded-2xl p-5 ${isDark ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-emerald-50 border-emerald-300'}`}>
           <div className="flex items-center gap-3 mb-4">
@@ -404,10 +371,8 @@ export default function TaskArbitration() {
         </div>
       )}
 
-      {/* ── MAIN TAB PANEL ──────────────────────────────────────────────── */}
       <div className={`rounded-2xl border shadow-sm overflow-hidden ${isDark ? 'bg-[#0e1c35] border-white/[0.07]' : 'bg-white border-slate-200'}`}>
 
-        {/* Tab bar */}
         <div className={`flex border-b overflow-x-auto ${isDark ? 'border-white/[0.07]' : 'border-slate-100'}`}>
           {TABS.map(t => {
             const badgeVal = t.badge === 'pending'
@@ -432,7 +397,6 @@ export default function TaskArbitration() {
           })}
         </div>
 
-        {/* ══ TAB: Overview ══════════════════════════════════════════════ */}
         {activeTab === 'overview' && (
           <div className="p-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -485,7 +449,6 @@ export default function TaskArbitration() {
                   </dl>
                 </div>
 
-                {/* Commission policy explanation */}
                 <div className={`rounded-2xl p-4 border ${isDark ? 'bg-amber-500/[0.07] border-amber-500/20' : 'bg-amber-50 border-amber-200'}`}>
                   <div className="flex items-center gap-2 mb-3">
                     <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm ${isDark ? 'bg-amber-500/20' : 'bg-amber-200'}`}>💰</div>
@@ -518,7 +481,6 @@ export default function TaskArbitration() {
           </div>
         )}
 
-        {/* ══ TAB: Reports ════════════════════════════════════════════════ */}
         {activeTab === 'reports' && (
           <div className="p-6">
             {reports.length === 0 ? (
@@ -651,7 +613,6 @@ export default function TaskArbitration() {
           </div>
         )}
 
-        {/* ══ TAB: Chat Log ═══════════════════════════════════════════════ */}
         {activeTab === 'chat' && (
           <div className="flex flex-col" style={{ height: 520 }}>
             <div className={`px-5 py-3 border-b flex items-center justify-between shrink-0 ${isDark ? 'bg-white/[0.03] border-white/[0.07]' : 'bg-slate-50 border-slate-100'}`}>
@@ -703,14 +664,11 @@ export default function TaskArbitration() {
             </div>
           </div>
         )}
-        {/* ══ TAB: Support ════════════════════════════════════════════════ */}
         {activeTab === 'support' && (
           <div className="flex flex-col overflow-hidden" style={{ height: 560 }}>
 
-            {/* ── Two-pane layout: chat left, compose right ── */}
             <div className={`flex flex-col lg:flex-row flex-1 divide-y lg:divide-y-0 lg:divide-x overflow-hidden min-h-0 ${isDark ? 'divide-white/[0.06]' : 'divide-slate-100'}`}>
 
-              {/* LEFT: Filtered chat thread */}
               {(() => {
                 const clientId = String(task.clientId?._id || task.clientId || '');
                 const devId    = String(task.developerId?._id || task.developerId || '');
@@ -718,7 +676,6 @@ export default function TaskArbitration() {
                 const threadName = supportTarget === 'client' ? clientName : devName;
                 const isClientThread = supportTarget === 'client';
 
-                // Filter: keep only messages involving this party
                 const threadMsgs = supportMsgs.filter(msg => {
                   const sid = String(msg.senderId?._id ?? msg.senderId ?? '');
                   const rid = String(msg.receiverId?._id ?? msg.receiverId ?? '');
@@ -737,7 +694,6 @@ export default function TaskArbitration() {
 
                 return (
                   <div className="flex-1 flex flex-col overflow-hidden">
-                    {/* Thread header */}
                     <div className={`flex items-center justify-between px-5 py-3 border-b shrink-0 ${isDark ? 'bg-white/[0.03] border-white/[0.07]' : 'bg-slate-50/60 border-slate-100'}`}>
                       <div className="flex items-center gap-2.5">
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${avatarBg(threadName)}`}>
@@ -755,7 +711,6 @@ export default function TaskArbitration() {
                           </p>
                         </div>
                       </div>
-                      {/* Thread switcher tabs */}
                       <div className={`flex rounded-lg border overflow-hidden ${isDark ? 'border-white/[0.08]' : 'border-slate-200'}`}>
                         {[
                           { key: 'client',    label: 'Client',    short: clientName },
@@ -775,7 +730,6 @@ export default function TaskArbitration() {
                       </div>
                     </div>
 
-                    {/* Messages */}
                     <div className={`flex-1 overflow-y-auto p-4 space-y-3 ${isDark ? 'bg-[#070f1f]' : 'bg-white'}`}>
                       {threadMsgs.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-full gap-3 py-16">
@@ -793,7 +747,6 @@ export default function TaskArbitration() {
                         const sn         = msg.senderId?.name || (isAdminMsg ? 'Admin' : threadName);
                         const time       = fmtTime(msg.createdAt);
 
-                        // Admin messages: right-aligned indigo; party messages: left-aligned thread color
                         const bubbleCls = isAdminMsg
                           ? 'bg-indigo-600 text-white rounded-br-[4px]'
                           : isClientThread
@@ -802,7 +755,6 @@ export default function TaskArbitration() {
 
                         return (
                           <div key={msg._id} className={`flex items-end gap-2 ${isAdminMsg ? 'flex-row-reverse' : 'flex-row'}`}>
-                            {/* Avatar */}
                             <div className={`w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-white text-[10px] font-bold mb-0.5 ${isAdminMsg ? 'bg-indigo-600' : avatarBg(sn)}`}>
                               {isAdminMsg ? <Shield className="w-3.5 h-3.5" /> : initials(sn)}
                             </div>
@@ -825,10 +777,8 @@ export default function TaskArbitration() {
               })()}
 
 
-              {/* RIGHT: Compose */}
               <div className={`w-full lg:w-[22rem] shrink-0 flex flex-col p-5 gap-4 overflow-y-auto ${isDark ? 'bg-white/[0.02]' : 'bg-slate-50/60'}`}>
 
-                {/* Recipient indicator */}
                 <div className={`flex items-center gap-3 px-4 py-3.5 rounded-xl border-2 ${
                   supportTarget === 'client'
                     ? isDark ? 'border-sky-500/40 bg-sky-500/10' : 'border-sky-300 bg-sky-50'
@@ -848,7 +798,6 @@ export default function TaskArbitration() {
                   <div className={`w-2 h-2 rounded-full ${supportTarget === 'client' ? 'bg-sky-500' : 'bg-violet-500'}`} />
                 </div>
 
-                {/* Quick templates */}
                 <div>
                   <p className={`text-[10px] font-bold uppercase tracking-widest mb-2 ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>Quick Templates</p>
                   <div className="flex flex-col gap-1.5">
@@ -867,7 +816,6 @@ export default function TaskArbitration() {
                   </div>
                 </div>
 
-                {/* Message form */}
                 <form onSubmit={sendSupport} className="flex flex-col gap-2 mt-auto">
                   <textarea rows={3} value={supportMsg} onChange={e => setSupportMsg(e.target.value)}
                     placeholder={`Message to ${supportTarget === 'client' ? clientName : devName}…`}
@@ -884,7 +832,6 @@ export default function TaskArbitration() {
             </div>
           </div>
         )}
-        {/* ══ TAB: Resolution ═════════════════════════════════════════════ */}
         {activeTab === 'resolution' && (
           <div className="p-6">
             {!canResolve && !resolutionDone && (
@@ -897,10 +844,8 @@ export default function TaskArbitration() {
             {canResolve && (
               <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
 
-                {/* LEFT: Resolution controls */}
                 <div className="lg:col-span-3 space-y-5">
 
-                  {/* Step 1 — Slider */}
                   <div className={`border rounded-2xl p-5 ${isDark ? 'bg-white/[0.03] border-white/[0.07]' : 'bg-white border-slate-200'}`}>
                     <p className={`text-xs font-bold uppercase tracking-widest mb-4 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Step 1 — Approved Work %</p>
                     <div className="flex justify-between items-end mb-3">
@@ -928,7 +873,6 @@ export default function TaskArbitration() {
                     </div>
                   </div>
 
-                  {/* Step 2 — Live calculation */}
                   <div className={`rounded-2xl p-5 border ${isDark ? 'bg-[#070f1f] border-white/[0.07]' : 'bg-white border-slate-200'}`}>
                     <p className={`text-[10px] font-bold uppercase tracking-widest mb-4 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Step 2 — Live Payout Calculation</p>
                     <div className="space-y-3">
@@ -965,7 +909,6 @@ export default function TaskArbitration() {
                     </div>
                   </div>
 
-                  {/* Step 3 — Reason */}
                   <div className={`border rounded-2xl p-5 ${isDark ? 'bg-white/[0.03] border-white/[0.07]' : 'bg-white border-slate-200'}`}>
                     <p className={`text-xs font-bold uppercase tracking-widest mb-3 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Step 3 — Admin Decision Reason</p>
                     <textarea rows={4} value={arbReason} onChange={e => { setArbReason(e.target.value); setConfirmOpen(false); }}
@@ -1023,7 +966,6 @@ export default function TaskArbitration() {
                   <p className={`text-[10px] text-center ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>Logged, auditable, and irreversible. Both parties notified via email.</p>
                 </div>
 
-                {/* RIGHT: Financial ledger */}
                 <div className="lg:col-span-2">
                   <div className={`rounded-2xl overflow-hidden sticky top-4 border ${isDark ? 'bg-[#0e1c35] border-white/[0.07]' : 'bg-white border-slate-200'}`}>
                     <div className={`px-4 py-3 border-b ${isDark ? 'bg-white/[0.03] border-white/[0.07]' : 'bg-slate-50 border-slate-100'}`}>

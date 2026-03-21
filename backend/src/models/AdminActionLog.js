@@ -1,7 +1,5 @@
 const mongoose = require('mongoose');
 
-// Append-only audit log for every admin action that changes money, status, or content.
-// Never deleted. Required for production compliance.
 const adminActionLogSchema = new mongoose.Schema({
   adminId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -45,7 +43,6 @@ const adminActionLogSchema = new mongoose.Schema({
     maxlength: [500, 'Reason cannot exceed 500 characters'],
   },
   metadata: {
-    // Flexible extra info — amounts, resolution type, file hash, urls, etc.
     type: mongoose.Schema.Types.Mixed,
     default: {},
   },

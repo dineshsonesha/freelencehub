@@ -18,7 +18,6 @@ const fmtCur = n => n ? `₹${Number(n).toLocaleString('en-IN')}` : '—';
 const fmt    = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 const fmtMon = d => d ? new Date(d).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : '—';
 
-// ─── StarRow ──────────────────────────────────────────────────────────────────
 function StarRow({ rating }) {
   if (!rating) return null;
   const full  = Math.floor(rating);
@@ -38,7 +37,6 @@ function StarRow({ rating }) {
   );
 }
 
-// ─── ClientCard ───────────────────────────────────────────────────────────────
 function ClientCard({ client, profile }) {
   const isVerified = profile?.paymentVerified || profile?.identityVerified;
   const rating     = profile?.averageRating;
@@ -48,13 +46,11 @@ function ClientCard({ client, profile }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
 
-      {/* ── Cover banner ── */}
       <div className="h-16 bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 relative">
         <div className="absolute inset-0 opacity-20"
           style={{ backgroundImage: 'radial-gradient(circle at 20% 60%, #fff 1px, transparent 1px), radial-gradient(circle at 80% 30%, #fff 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
       </div>
 
-      {/* ── Avatar row ── */}
       <div className="px-5 pb-4 -mt-7 flex items-end justify-between">
         <div className="relative">
           {client.profilePicture
@@ -71,7 +67,6 @@ function ClientCard({ client, profile }) {
           )}
         </div>
 
-        {/* Rating pill */}
         {rating && (
           <div className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 border border-amber-200 rounded-full mt-8">
             <StarRow rating={rating} />
@@ -80,7 +75,6 @@ function ClientCard({ client, profile }) {
         )}
       </div>
 
-      {/* ── Identity ── */}
       <div className="px-5 pb-4">
         <div className="flex items-center gap-2 flex-wrap">
           <h3 className="font-extrabold text-slate-900 text-base capitalize leading-tight">{client.name}</h3>
@@ -104,7 +98,6 @@ function ClientCard({ client, profile }) {
           </p>
         )}
 
-        {/* Bio */}
         {profile?.companyDescription && (
           <p className="mt-3 text-[11.5px] text-slate-500 leading-relaxed line-clamp-3 border-t border-dashed border-slate-100 pt-3">
             {profile.companyDescription}
@@ -112,7 +105,6 @@ function ClientCard({ client, profile }) {
         )}
       </div>
 
-      {/* ── Stats grid ── */}
       <div className="grid grid-cols-4 border-t border-slate-100 bg-slate-50/50">
         {[
           { val: profile?.jobsPosted  ?? 0,     label: 'Jobs',   cls: 'text-slate-900'  },
@@ -131,7 +123,6 @@ function ClientCard({ client, profile }) {
         ))}
       </div>
 
-      {/* ── Details list ── */}
       <div className="border-t border-slate-100 divide-y divide-slate-50/80">
         {profile?.location && (
           <DetailRow icon={<MapPin className="w-3.5 h-3.5" />} label="Location" value={profile.location} />
@@ -150,7 +141,6 @@ function ClientCard({ client, profile }) {
         />
       </div>
 
-      {/* ── Links ── */}
       {(profile?.website || profile?.linkedinUrl) && (
         <div className="border-t border-slate-100 px-5 py-3 flex items-center gap-4">
           {profile.website && (
@@ -174,7 +164,6 @@ function ClientCard({ client, profile }) {
   );
 }
 
-// tiny detail row helper
 function DetailRow({ icon, label, value }) {
   return (
     <div className="flex items-center justify-between px-5 py-2.5 text-xs gap-3">
@@ -235,7 +224,6 @@ export default function JobDetails() {
     }
   };
 
-  // ── Loading ─────────────────────────────────────────────────────────────
   if (loading) return (
     <div className="space-y-5">
       <div className="h-9 w-36 bg-slate-100 animate-pulse rounded-xl" />
@@ -269,7 +257,6 @@ export default function JobDetails() {
     </div>
   );
 
-  // ── Not found ────────────────────────────────────────────────────────────
   if (!task) return (
     <div className="flex flex-col items-center py-24 gap-4">
       <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center">
@@ -299,7 +286,6 @@ export default function JobDetails() {
 
   return (
     <div className="space-y-5">
-      {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 text-sm">
         <Link to="/developer/find-jobs"
           className="text-slate-400 hover:text-emerald-600 font-medium transition-colors">
@@ -311,16 +297,12 @@ export default function JobDetails() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
-        {/* ── Left col (2/3) ──────────────────────────────────────── */}
         <div className="lg:col-span-2 flex flex-col gap-5">
 
-          {/* Job card */}
           <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm dark:shadow-slate-900/50 overflow-hidden flex-1 flex flex-col">
 
-            {/* Accent bar */}
             <div className={`h-1 bg-gradient-to-r ${sm.accent} opacity-90`} style={{ backgroundImage: undefined }} />
 
-            {/* Header: title + status badge inline */}
             <div className="px-7 pt-6 pb-2">
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <h1 className="text-[1.65rem] font-extrabold text-slate-900 dark:text-slate-50 leading-snug capitalize tracking-tight">
@@ -335,17 +317,14 @@ export default function JobDetails() {
               </span>
             </div>
 
-            {/* Section divider */}
             <div className="mx-7 my-4 h-px bg-slate-100 dark:bg-slate-700/60" />
 
-            {/* Description */}
             <div className="px-7 pb-6 flex-1">
               <p className="text-slate-500 dark:text-slate-400 leading-relaxed whitespace-pre-wrap text-[0.9rem]">
                 {task.description}
               </p>
             </div>
 
-            {/* Skills footer */}
             {task.techSkills?.length > 0 && (
               <div className="px-7 py-4 border-t border-slate-100 dark:border-slate-700/60 dark:bg-slate-800/20 flex items-center gap-2 flex-wrap">
                 <Tag className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
@@ -358,7 +337,6 @@ export default function JobDetails() {
             )}
           </div>
 
-          {/* Proposal form — only when OPEN */}
           {isOpen ? (
           <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm dark:shadow-slate-900/50 overflow-hidden">
             <div className="h-0.5 bg-gradient-to-r from-emerald-500 to-teal-400" />
@@ -371,7 +349,6 @@ export default function JobDetails() {
             <div className="p-6">
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {/* Bid */}
                   <div>
                     <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Your Bid (₹) <span className="text-rose-400">*</span></label>
                     <div className="relative">
@@ -390,7 +367,6 @@ export default function JobDetails() {
                     )}
                   </div>
 
-                  {/* Duration */}
                   <div>
                     <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Estimated Duration <span className="text-rose-400">*</span></label>
                     <select
@@ -402,7 +378,6 @@ export default function JobDetails() {
                   </div>
                 </div>
 
-                {/* Cover letter */}
                 <div>
                   <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Cover Letter <span className="text-rose-400">*</span></label>
                   <textarea
@@ -413,7 +388,6 @@ export default function JobDetails() {
                   <p className="text-xs text-slate-400 mt-1">{form.coverLetter.length} / 1000 characters</p>
                 </div>
 
-                {/* Submit */}
                 <div className="flex justify-end pt-2">
                   <button type="submit" disabled={submitting}
                     className="flex items-center gap-2 px-7 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm rounded-xl transition-all shadow-md shadow-emerald-900/30 hover:shadow-lg hover:shadow-emerald-900/40 hover:-translate-y-px disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none">
@@ -425,11 +399,9 @@ export default function JobDetails() {
             </div>
           </div>
           ) : (
-          /* ── Non-open: project status card ── */
           <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm dark:shadow-slate-900/50 overflow-hidden">
             <div className={`h-0.5 bg-gradient-to-r ${progressGradient}`} />
 
-            {/* Card header */}
             <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
               <h2 className="text-base font-extrabold text-slate-800 dark:text-slate-100">Project Progress</h2>
               <span className={`flex items-center gap-1.5 px-3 py-1 border rounded-full text-xs font-bold ${sm.cls}`}>
@@ -437,7 +409,6 @@ export default function JobDetails() {
               </span>
             </div>
 
-            {/* Progress bar */}
             <div className="px-6 pt-5 pb-4">
               <div className="flex items-center justify-between mb-2.5">
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Overall completion</span>
@@ -448,7 +419,6 @@ export default function JobDetails() {
               </div>
             </div>
 
-            {/* Stage steps */}
             <div className="px-6 pb-5">
               <div className="grid grid-cols-4 gap-1">
                 {[
@@ -482,7 +452,6 @@ export default function JobDetails() {
               </div>
             </div>
 
-            {/* Footer action */}
             <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-700/60">
               <button onClick={() => navigate('/developer/find-jobs')}
                 className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-bold rounded-xl transition-all shadow-md shadow-emerald-900/30 hover:shadow-lg hover:shadow-emerald-900/40 hover:-translate-y-px w-full justify-center">
@@ -493,9 +462,7 @@ export default function JobDetails() {
           )}
         </div>
 
-        {/* ── Right sidebar (1/3) ─────────────────────────────────── */}
         <div className="flex flex-col gap-4">
-          {/* Project snapshot */}
           <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm dark:shadow-slate-900/50 overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700/60">
               <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">Project Details</h3>
@@ -526,7 +493,6 @@ export default function JobDetails() {
 
           {!isOpen && (
           <div className="flex flex-col flex-1 gap-4">
-          {/* Project progress card */}
           <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm dark:shadow-slate-900/50 overflow-hidden flex-1 flex flex-col">
             <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700/60">
               <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Project Status</h3>
@@ -577,7 +543,6 @@ export default function JobDetails() {
             </div>
           </div>
 
-          {/* Earnings breakdown */}
           {agreedBid && (
           <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm dark:shadow-slate-900/50 overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700/60">

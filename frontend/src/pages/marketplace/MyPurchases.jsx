@@ -114,13 +114,11 @@ export default function MyPurchases() {
     ] : []),
   ];
 
-  /* ── Shared centered table header helper ──────────────────── */
   const Th = ({ children }) => <th className="text-center px-4 py-3"><div className="w-full flex justify-center">{children}</div></th>;
   const Td = ({ children, className = '' }) => <td className={`text-center px-4 py-3.5 ${className}`}>{children}</td>;
 
   return (
     <div className="space-y-5">
-      {/* ── Stat Cards ─────────────────────────────────────────── */}
       <div className={`grid gap-4 ${isDev ? 'grid-cols-2 xl:grid-cols-4' : 'grid-cols-2'}`}>
         {statCards.map(({ label, value, icon: Icon, accent, valueClass, iconBg, iconColor }) => (
           <div key={label} className={`stat-card ${accent} flex flex-col gap-3`}>
@@ -135,7 +133,6 @@ export default function MyPurchases() {
         ))}
       </div>
 
-      {/* ── Tab Switcher ─────────────────────────────────────────── */}
       {isDev && (
         <div className="flex items-center gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-[#2A3446] w-fit">
           {[
@@ -153,9 +150,7 @@ export default function MyPurchases() {
         </div>
       )}
 
-      {/* ── Main Table Card ───────────────────────────────────────── */}
       <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] overflow-hidden">
-        {/* Toolbar */}
         <div className="p-4 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between border-b border-slate-200 dark:border-[#2A3446] bg-slate-50/50 dark:bg-[#0F172A]/60">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -181,7 +176,6 @@ export default function MyPurchases() {
           )}
         </div>
 
-        {/* ── Purchases Tab ────────────────────────────────────────── */}
         {tab === 'purchases' && (
           loading.purchases ? renderLoading('Loading purchases...') :
           filteredPurchases.length === 0 ? renderEmpty('No purchases found.') : (
@@ -246,7 +240,6 @@ export default function MyPurchases() {
           )
         )}
 
-        {/* ── Sales Tab ──────────────────────────────────────────────── */}
         {tab === 'sales' && isDev && (
           loading.sales ? renderLoading('Loading sales...') :
           filteredSales.length === 0 ? renderEmpty('No sales yet. List a project to start selling.') : (
@@ -295,7 +288,6 @@ export default function MyPurchases() {
           )
         )}
 
-        {/* ── Listings Tab ────────────────────────────────────────────── */}
         {tab === 'listings' && isDev && (
           loading.listings ? renderLoading('Loading listings...') :
           filteredListings.length === 0 ? renderEmpty('No listings found. Click "+ New" to list a project.') : (

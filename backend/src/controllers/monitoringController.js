@@ -1,10 +1,6 @@
 const monitoringService = require('../services/monitoringService');
 
 class MonitoringController {
-  /**
-   * GET /api/monitoring/:taskId/detail
-   * All roles (client, developer, admin) — auth enforced in service
-   */
   async getDetail(req, res) {
     try {
       const data = await monitoringService.getMonitoringDetail(
@@ -18,11 +14,6 @@ class MonitoringController {
     }
   }
 
-  /**
-   * POST /api/monitoring/:taskId/reports/:reportId/respond
-   * CLIENT only — ACCEPT or DECLINE a progress report
-   * Body: { decision: 'ACCEPTED'|'DECLINED', declineReason?: string }
-   */
   async respondToReport(req, res) {
     try {
       const { decision, declineReason } = req.body;
@@ -36,7 +27,6 @@ class MonitoringController {
         declineReason
       );
 
-      // Real-time notification to developer
       const io = req.app.get('io');
       if (io && result.task) {
         const devId = result.task.developerId?._id || result.task.developerId;
@@ -56,10 +46,6 @@ class MonitoringController {
     }
   }
 
-  /**
-   * GET /api/monitoring/:taskId/responses
-   * Auth: clientId, developerId, or ADMIN
-   */
   async getResponses(req, res) {
     try {
       const responses = await monitoringService.getClientResponses(
@@ -73,11 +59,6 @@ class MonitoringController {
     }
   }
 
-  /**
-   * POST /api/monitoring/:taskId/resolution/preview
-   * ADMIN only — calculate payout breakdown without executing
-   * Body: { approvedPercent: number, reason: string }
-   */
   async previewResolution(req, res) {
     try {
       const { approvedPercent, reason } = req.body;
@@ -92,11 +73,6 @@ class MonitoringController {
     }
   }
 
-  /**
-   * POST /api/monitoring/:taskId/resolution/execute
-   * ADMIN only — irreversibly settle escrow
-   * Body: { approvedPercent: number, reason: string }
-   */
   async executeResolution(req, res) {
     try {
       const { approvedPercent, reason } = req.body;
@@ -106,7 +82,6 @@ class MonitoringController {
         { approvedPercent, reason }
       );
 
-      // Real-time notifications to client and developer
       const io = req.app.get('io');
       if (io && result.task) {
         const { task } = result;
@@ -129,11 +104,6 @@ class MonitoringController {
     }
   }
 
-  /**
-   * PATCH /api/monitoring/:taskId/reports/:reportId/review
-   * ADMIN only — flag or review a specific report
-   * Body: { status: 'REVIEWED'|'FLAGGED', adminNote?: string }
-   */
   async reviewReport(req, res) {
     try {
       const { status, adminNote } = req.body;
@@ -149,10 +119,6 @@ class MonitoringController {
     }
   }
 
-  /**
-   * GET /api/monitoring/:taskId/calc?approvedPercent=50
-   * ADMIN only — pure payment preview (no DB writes)
-   */
   async calcPreview(req, res) {
     try {
       const task = require('../models/Task');

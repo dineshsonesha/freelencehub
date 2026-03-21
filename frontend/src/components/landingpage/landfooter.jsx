@@ -52,7 +52,6 @@ const Landfooter = () => {
 
   return (
     <div ref={rootRef}>
-      {/* ── CTA Section ─────────────────────────────── */}
       <section className="relative overflow-hidden py-24 sm:py-32">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-blue-500/6 blur-[160px] rounded-full" />
@@ -60,7 +59,6 @@ const Landfooter = () => {
         </div>
 
         <div className="relative max-w-4xl mx-auto px-6 sm:px-8 lg:px-12 text-center">
-          {/* Stats strip */}
           <div className="footer-cta-copy mb-12 flex flex-wrap justify-center gap-8 sm:gap-14">
             {STATS.map(({ icon: Icon, value, label }) => (
               <div key={label} className="flex flex-col items-center gap-2">
@@ -86,7 +84,6 @@ const Landfooter = () => {
           </motion.div>
 
           <motion.div className="footer-cta-buttons flex flex-col sm:flex-row items-center justify-center gap-4">
-            {/* Primary */}
             <Link to="/auth"
               className="group relative inline-flex items-center gap-2.5 px-8 py-4 rounded-xl text-[15px] font-bold text-white overflow-hidden transition-all duration-300 hover:scale-105 active:scale-95">
               <span className="absolute -inset-1 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 blur-lg opacity-50 group-hover:opacity-80 transition-opacity" />
@@ -98,7 +95,6 @@ const Landfooter = () => {
               </span>
             </Link>
 
-            {/* Secondary */}
             <Link to="/auth"
               className="group inline-flex items-center gap-2.5 px-8 py-4 rounded-xl text-[15px] font-bold text-white/80 border border-white/[0.1] hover:border-white/[0.22] hover:text-white hover:bg-white/[0.06] backdrop-blur-sm transition-all duration-300 active:scale-95">
               Join as Developer
@@ -108,14 +104,12 @@ const Landfooter = () => {
         </div>
       </section>
 
-      {/* ── Footer ──────────────────────────────────── */}
       <footer className="relative border-t border-white/[0.07] bg-gradient-to-b from-white/[0.025] to-transparent backdrop-blur-xl">
         <div className="absolute inset-0 pointer-events-none opacity-40">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(79,70,229,0.05),transparent_50%)]" />
         </div>
 
         <div className="relative max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-16 sm:py-20">
-          {/* Brand + tagline row */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-14">
             <Link to="/" className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
@@ -130,7 +124,6 @@ const Landfooter = () => {
             </p>
           </div>
 
-          {/* Links grid */}
           <div className="footer-grid grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-10 mb-14">
             {Object.entries(FOOTER_LINKS).map(([heading, links]) => (
               <motion.div key={heading} className="footer-col">
@@ -148,10 +141,8 @@ const Landfooter = () => {
             ))}
           </div>
 
-          {/* Divider */}
           <div className="h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent mb-10" />
 
-          {/* Bottom bar */}
           <motion.div className="footer-bottom flex flex-col sm:flex-row items-center justify-between gap-6">
             <p className="text-xs text-white/25 font-inter font-light">
               © 2026 Freelance Hub. All rights reserved.

@@ -60,7 +60,6 @@ class TaskService {
       throw new Error('Task not found');
     }
 
-    // Attach client profile for richer sidebar display
     const taskObj = task.toObject();
     if (taskObj.clientId?._id) {
       const [clientProfile, realJobsPosted] = await Promise.all([
@@ -71,7 +70,6 @@ class TaskService {
       if (clientProfile) {
         const cp = clientProfile.toObject();
         cp.jobsPosted = realJobsPosted;          // live count overrides stored counter
-        // Derive a 0-5 star rating from hireRate (no Review model in this codebase)
         cp.averageRating = cp.hireRate > 0
           ? Math.min(5, parseFloat((cp.hireRate / 20).toFixed(1)))
           : null;
@@ -106,7 +104,6 @@ class TaskService {
       throw new Error('Task not found');
     }
 
-    // Validate status transition
     const validTransitions = {
       'OPEN':         ['PAYMENT_HELD', 'CANCELLED'],
       'PAYMENT_HELD': ['IN_PROGRESS', 'SUBMITTED', 'CANCELLED'],
@@ -135,7 +132,6 @@ class TaskService {
       throw new Error('Only the task owner can assign a developer');
     }
 
-    // Strict status enforcement — only PAYMENT_HELD is accepted
     if (task.status !== 'PAYMENT_HELD') {
       const err = new Error(`assign-developer requires task status PAYMENT_HELD (current: ${task.status})`);
       err.statusCode = 400;
@@ -161,8 +157,6 @@ class TaskService {
       throw new Error('Only the assigned developer can submit this task');
     }
 
-    // Accept submission from PAYMENT_HELD (work started but not formally transitioned)
-    // or IN_PROGRESS (explicitly started). Both mean the developer is working on it.
     if (!['PAYMENT_HELD', 'IN_PROGRESS'].includes(task.status)) {
       const err = new Error(`submit-task requires task status PAYMENT_HELD or IN_PROGRESS (current: ${task.status})`);
       err.statusCode = 400;
@@ -178,7 +172,6 @@ class TaskService {
     const task = await Task.findById(taskId);
     if (!task) throw new Error('Task not found');
 
-    // Only the client or assigned developer can raise a dispute
     const isClient    = task.clientId.toString() === userId.toString();
     const isDeveloper = task.developerId && task.developerId.toString() === userId.toString();
     if (!isClient && !isDeveloper) {
@@ -187,7 +180,6 @@ class TaskService {
       throw err;
     }
 
-    // Allow disputes for funded, active, or submitted tasks
     const disputeAllowed = ['PAYMENT_HELD', 'IN_PROGRESS', 'SUBMITTED'];
     if (!disputeAllowed.includes(task.status)) {
       const err = new Error(`Cannot raise a dispute for a task in "${task.status}" status`);
@@ -245,12 +237,7 @@ class TaskService {
     return { message: 'Task deleted successfully' };
   }
 
-  // ── Progress Report Methods ──────────────────────────────────────────────
 
-  /**
-   * Developer submits a progress report.
-   * Allowed statuses: PAYMENT_HELD | IN_PROGRESS | SUBMITTED (re-report after review)
-   */
   async submitProgressReport(taskId, developerId, { description, completionPercent, evidenceUrls = [] }) {
     const task = await Task.findById(taskId);
     if (!task) { const e = new Error('Task not found'); e.statusCode = 404; throw e; }
@@ -281,7 +268,6 @@ class TaskService {
       submittedAt:       new Date(),
     });
 
-    // Track last report time for inactivity detection
     task.lastReportAt     = new Date();
     task.inactivityFlagged = false;
     await task.save();
@@ -289,10 +275,6 @@ class TaskService {
     return report;
   }
 
-  /**
-   * Fetch all progress reports for a task.
-   * Authorization: must be clientId, developerId, or ADMIN.
-   */
   async getProgressReports(taskId, userId, role) {
     const task = await Task.findById(taskId);
     if (!task) { const e = new Error('Task not found'); e.statusCode = 404; throw e; }
@@ -312,11 +294,6 @@ class TaskService {
     return reports;
   }
 
-  /**
-   * Admin flags or reviews a specific report.
-   * status must be: REVIEWED | FLAGGED
-   * Optionally stores adminNote.
-   */
   async updateReportStatus(taskId, reportId, adminId, { status, adminNote }) {
     const allowed = ['REVIEWED', 'FLAGGED'];
     if (!allowed.includes(status)) {
@@ -330,7 +307,6 @@ class TaskService {
     report.adminNote = adminNote ? adminNote.trim() : report.adminNote;
     await report.save();
 
-    // If flagged, mark the task as inactivity-flagged
     if (status === 'FLAGGED') {
       await Task.findByIdAndUpdate(taskId, { inactivityFlagged: true });
     }
@@ -338,10 +314,6 @@ class TaskService {
     return report;
   }
 
-  /**
-   * Full task detail for admin arbitration view.
-   * Returns task + reports + financial transactions + admin action logs.
-   */
   async getTaskArbitrationDetail(taskId, userId, role) {
     if (role !== 'ADMIN') {
       const isClient    = (await Task.findById(taskId))?.clientId?.toString() === userId;

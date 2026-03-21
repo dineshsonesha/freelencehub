@@ -43,7 +43,6 @@ const AppSidebar = ({ navItems, role, collapsed, onToggle, mobileOpen, onClose, 
         overflow: 'hidden',
       }}
     >
-      {/* Brand header */}
       <Box
         sx={{
           minHeight: 64,
@@ -83,7 +82,6 @@ const AppSidebar = ({ navItems, role, collapsed, onToggle, mobileOpen, onClose, 
         </IconButton>
       </Box>
 
-      {/* Nav items */}
       <List
         sx={{
           flex: 1,
@@ -168,7 +166,6 @@ const AppSidebar = ({ navItems, role, collapsed, onToggle, mobileOpen, onClose, 
 
       <Divider />
 
-      {/* User footer */}
       {!isCollapsed && user && (
         <Box sx={{ px: 2, py: 1.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Avatar src={getUserAvatar(user)} sx={{ width: 36, height: 36, flexShrink: 0 }} />
@@ -215,7 +212,6 @@ const AppSidebar = ({ navItems, role, collapsed, onToggle, mobileOpen, onClose, 
 
   return (
     <>
-      {/* Desktop sidebar */}
       <Box
         component="nav"
         sx={{
@@ -240,7 +236,6 @@ const AppSidebar = ({ navItems, role, collapsed, onToggle, mobileOpen, onClose, 
         </Box>
       </Box>
 
-      {/* Mobile drawer */}
       <Drawer
         variant="temporary"
         open={mobileOpen}

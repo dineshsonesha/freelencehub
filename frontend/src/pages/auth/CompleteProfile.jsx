@@ -16,18 +16,15 @@ const resolveDashboardPath = (role) => {
   return '/auth';
 };
 
-/* ── Reusable left branding panel (same as AuthLayout) ─────────────────── */
 function BrandPanel() {
   return (
     <div className="relative hidden h-full flex-col justify-between bg-slate-900 p-12 text-white lg:flex dark:border-r overflow-hidden">
-      {/* Background effects */}
       <div className="absolute inset-0 bg-slate-900">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#818cf81a_1px,transparent_1px),linear-gradient(to_bottom,#818cf81a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
         <div className="absolute top-0 right-0 -mr-20 -mt-20 h-[500px] w-[500px] rounded-full bg-indigo-500/10 blur-[100px]" />
         <div className="absolute bottom-0 left-0 -ml-20 -mb-20 h-[500px] w-[500px] rounded-full bg-blue-500/10 blur-[100px]" />
       </div>
 
-      {/* Logo */}
       <div className="relative z-10 flex items-center space-x-2">
         <div className="bg-indigo-600 p-2 rounded-lg">
           <Briefcase className="h-6 w-6 text-white" />
@@ -35,7 +32,6 @@ function BrandPanel() {
         <span className="text-2xl font-bold tracking-tight">FreelanceHub</span>
       </div>
 
-      {/* Main content */}
       <div className="relative z-10 max-w-lg space-y-8">
         <h1 className="text-5xl font-extrabold tracking-tight leading-tight">
           Almost there.<br />
@@ -67,7 +63,6 @@ function BrandPanel() {
         </div>
       </div>
 
-      {/* Footer */}
       <div className="relative z-10 flex items-center justify-between border-t border-slate-800 pt-8">
         <div className="flex -space-x-2">
           {[1, 2, 3, 4].map((i) => (
@@ -197,18 +192,14 @@ export default function CompleteProfile() {
   };
 
   return (
-    /* Same shell as AuthLayout — left brand panel + right form */
     <div className="min-h-screen w-full lg:grid lg:grid-cols-2 overflow-hidden bg-slate-50">
 
-      {/* LEFT — Persistent branding panel */}
       <BrandPanel />
 
-      {/* RIGHT — Form area */}
       <div className="flex h-screen flex-col overflow-y-auto" style={{ backgroundColor: '#ffffff' }}>
         <div className="flex flex-1 flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto flex w-full flex-col space-y-8 sm:w-[420px]">
 
-            {/* Header */}
             <div className="flex flex-col space-y-2 text-center">
               <h2 className="text-3xl font-bold tracking-tight text-slate-900">Verify your phone</h2>
               <p className="text-sm text-slate-500">
@@ -218,7 +209,6 @@ export default function CompleteProfile() {
               </p>
             </div>
 
-            {/* Step pills */}
             <div className="flex items-center justify-center gap-2">
               {STEPS.map((s, i) => {
                 const done = step > s.id;
@@ -238,7 +228,6 @@ export default function CompleteProfile() {
               })}
             </div>
 
-            {/* ── Step 1 ── */}
             {step === 1 && (
               <form onSubmit={handleSendOtp} className="space-y-5">
                 <div className="space-y-1.5">
@@ -268,7 +257,6 @@ export default function CompleteProfile() {
               </form>
             )}
 
-            {/* ── Step 2 ── */}
             {step === 2 && (
               <form onSubmit={handleVerify} className="space-y-5">
                 <div className="space-y-2">

@@ -106,7 +106,6 @@ export default function VerifyEmailPending() {
 
       <div className="flex min-h-screen flex-col items-center justify-center p-8" style={{ backgroundColor: '#ffffff' }}>
         <div className="w-full max-w-sm space-y-8">
-          {/* Icon */}
           <div className="flex justify-center">
             <div className="relative">
               <div className="flex h-20 w-20 items-center justify-center rounded-full bg-indigo-50 border-2 border-indigo-100">
@@ -118,7 +117,6 @@ export default function VerifyEmailPending() {
             </div>
           </div>
 
-          {/* Heading */}
           <div className="text-center space-y-2">
             <h1 className="text-2xl font-bold text-slate-900">Verify your email</h1>
             <p className="text-slate-500 text-sm leading-relaxed">
@@ -130,7 +128,6 @@ export default function VerifyEmailPending() {
             </p>
           </div>
 
-          {/* Steps */}
           <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 space-y-3">
             {[
               { step: '1', text: 'Open the email from WorkSphere' },
@@ -146,7 +143,6 @@ export default function VerifyEmailPending() {
             ))}
           </div>
 
-          {/* Resend */}
           <div className="space-y-3">
             <Button
               onClick={handleResend}

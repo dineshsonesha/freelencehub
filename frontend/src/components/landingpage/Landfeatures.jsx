@@ -111,7 +111,6 @@ const Landfeatures = () => {
 
   return (
     <section id="features" ref={sectionRef} className="relative overflow-hidden py-24 sm:py-32 scroll-mt-24 lg:scroll-mt-28">
-      {/* BG */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/3 left-1/4 w-[600px] h-[600px] bg-blue-500/5 blur-[130px] rounded-full" />
         <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-purple-500/5 blur-[130px] rounded-full" />
@@ -121,7 +120,6 @@ const Landfeatures = () => {
 
       <div className="relative max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-          {/* Left — feature list */}
           <div>
             <motion.div className="features-heading">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-[10px] font-bold uppercase tracking-widest text-blue-400 mb-6">
@@ -144,12 +142,10 @@ const Landfeatures = () => {
             </div>
           </div>
 
-          {/* Right — dashboard card */}
           <motion.div className="features-dashboard relative">
             <div className="absolute -inset-8 bg-gradient-to-br from-blue-500/12 via-purple-500/6 to-blue-500/10 blur-3xl opacity-60" />
 
             <div className="relative rounded-3xl border border-white/[0.09] bg-gradient-to-br from-white/[0.09] via-white/[0.04] to-transparent backdrop-blur-2xl p-8 shadow-[0_0_70px_rgba(59,130,246,0.12)]">
-              {/* Header */}
               <div className="flex items-center gap-3.5 mb-8">
                 <div className="p-3 rounded-xl bg-blue-500/15 border border-blue-500/20">
                   <Code2 size={22} className="text-blue-400" strokeWidth={1.5} />
@@ -164,22 +160,18 @@ const Landfeatures = () => {
                 </div>
               </div>
 
-              {/* Project cards */}
               <div className="project-cards space-y-3 mb-7">
                 <ProjectRow title="Frontend Development" status="In Progress" statusColor="blue"  />
                 <ProjectRow title="API Integration"      status="Review"      statusColor="yellow" />
                 <ProjectRow title="Database Setup"       status="Completed"   statusColor="green"  />
               </div>
 
-              {/* Stats */}
               <div className="stats-grid grid grid-cols-2 gap-4 pt-6 border-t border-white/[0.07]">
                 <StatTile value="32" label="Active Tasks" />
                 <StatTile value="92%" label="Progress" />
               </div>
 
-              {/* Decorative top sheen */}
               <div className="absolute top-0 inset-x-0 h-20 bg-gradient-to-b from-white/[0.07] to-transparent rounded-t-3xl pointer-events-none" />
-              {/* Bottom line */}
               <div className="absolute -bottom-px inset-x-0 h-px bg-gradient-to-r from-transparent via-blue-500/35 to-transparent pointer-events-none" />
             </div>
           </motion.div>

@@ -1,32 +1,5 @@
 const mongoose = require('mongoose');
 
-/**
- * AdminResolution — the FINAL, IMMUTABLE authority on every task settlement.
- *
- * This is the ONLY way money moves out of escrow for a task.
- * No direct developer/client payouts without this record.
- *
- * Payment formula:
- *   workValue    = escrowAmount × (approvedPercent / 100)
- *   platformFee  = workValue × PLATFORM_FEE_RATE   (10% — NEVER refunded)
- *   devPayout    = workValue − platformFee
- *   clientRefund = escrowAmount − workValue
- *
- * Example (₹10,000 escrow, 20% approved):
- *   workValue    = ₹2,000
- *   platformFee  = ₹200
- *   devPayout    = ₹1,800
- *   clientRefund = ₹8,000
- *   Sum check    = 200 + 1800 + 8000 = ₹10,000 ✓
- *
- * On status = EXECUTED:
- *   - Developer wallet credited: devPayout
- *   - Client wallet credited: clientRefund
- *   - Platform commission record created: platformFee
- *   - Original escrow transaction closed
- *   - Task status updated accordingly
- *   - Append-only AdminActionLog entry created
- */
 const adminResolutionSchema = new mongoose.Schema({
   taskId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -41,7 +14,6 @@ const adminResolutionSchema = new mongoose.Schema({
     required: true,
   },
 
-  // ── The decision ──────────────────────────────────────────────────────────
   approvedPercent: {
     type: Number,
     required: true,
@@ -49,7 +21,6 @@ const adminResolutionSchema = new mongoose.Schema({
     max: [100, 'Approved percent cannot exceed 100'],
   },
 
-  // ── Snapshot values at time of execution ──────────────────────────────────
   escrowAmount: {
     type:     Number,
     required: true,
@@ -80,7 +51,6 @@ const adminResolutionSchema = new mongoose.Schema({
     min:      0,
   },
 
-  // ── Reason (mandatory for every admin action) ─────────────────────────────
   reason: {
     type: String,
     required: [true, 'A reason is required for every AdminResolution'],
@@ -89,13 +59,6 @@ const adminResolutionSchema = new mongoose.Schema({
     maxlength: [1000, 'Reason cannot exceed 1000 characters'],
   },
 
-  // ── Status lifecycle ──────────────────────────────────────────────────────
-  /**
-   * CALCULATED — preview created but escrow not yet settled.
-   *              Allows admin to review numbers before confirming.
-   * EXECUTED   — escrow settled, wallets credited, task finalised.
-   *              IRREVERSIBLE once set to EXECUTED.
-   */
   status: {
     type: String,
     enum: ['CALCULATED', 'EXECUTED'],
@@ -107,7 +70,6 @@ const adminResolutionSchema = new mongoose.Schema({
     default: null,
   },
 
-  // Links to the settlement transactions (populated after EXECUTED)
   debitTxId:         { type: mongoose.Schema.Types.ObjectId, ref: 'Transaction', default: null },
   devCreditTxId:     { type: mongoose.Schema.Types.ObjectId, ref: 'Transaction', default: null },
   clientCreditTxId:  { type: mongoose.Schema.Types.ObjectId, ref: 'Transaction', default: null },

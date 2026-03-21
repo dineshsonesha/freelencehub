@@ -41,7 +41,6 @@ const Landherosection = ({ scrollY }) => {
 
   return (
     <section className="relative overflow-hidden px-6 pb-28 pt-12 sm:pt-14 lg:pt-16 sm:px-8 lg:px-12">
-      {/* Parallax BG */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{ transform: `translateY(${scrollY * 0.3}px)` }}
@@ -54,9 +53,7 @@ const Landherosection = ({ scrollY }) => {
       <ParticleField />
 
       <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-16 lg:grid-cols-2">
-        {/* Left — copy */}
         <div className="max-w-2xl">
-          {/* Badge */}
           <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-indigo-300">
             <span className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse" />
             Now in beta — join today
@@ -77,7 +74,6 @@ const Landherosection = ({ scrollY }) => {
             Connect with elite freelance developers and ship your next product faster with powerful collaboration tools and milestone-based payments.
           </p>
 
-          {/* Stats row */}
           <div className="mt-9 flex items-center gap-6 text-sm">
             {[['500+', 'Developers'], ['98%', 'Satisfaction'], ['$0', 'Setup fee']].map(([val, label]) => (
               <div key={label} className="text-center">
@@ -87,7 +83,6 @@ const Landherosection = ({ scrollY }) => {
             ))}
           </div>
 
-          {/* CTAs */}
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <Link to="/auth"
               className="group relative inline-flex items-center justify-center gap-2 rounded-xl px-8 py-4 text-[15px] font-bold text-white transition-all duration-300 hover:scale-105 active:scale-95">
@@ -109,7 +104,6 @@ const Landherosection = ({ scrollY }) => {
           </div>
         </div>
 
-        {/* Right — terminal card */}
         <div className="relative">
           <div className="absolute -inset-10 rounded-[2.5rem] bg-gradient-to-br from-indigo-500/20 via-blue-500/15 to-purple-500/20 blur-3xl opacity-80" />
           <div
@@ -121,12 +115,9 @@ const Landherosection = ({ scrollY }) => {
               transformStyle: 'preserve-3d',
             }}
           >
-            {/* Gloss shine */}
             <div className="pointer-events-none absolute inset-0 rounded-3xl bg-[linear-gradient(125deg,rgba(255,255,255,0.13),transparent_35%,transparent_65%,rgba(99,102,241,0.10))]" />
 
-            {/* Terminal window */}
             <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#050c1a]">
-              {/* Title bar */}
               <div className="flex items-center gap-2 border-b border-white/[0.07] bg-[#0a1628]/90 px-5 py-3.5">
                 <span className="h-3 w-3 rounded-full bg-red-500/80" />
                 <span className="h-3 w-3 rounded-full bg-yellow-500/80" />
@@ -134,7 +125,6 @@ const Landherosection = ({ scrollY }) => {
                 <span className="ml-4 text-xs text-slate-400 font-mono">~ terminal</span>
               </div>
 
-              {/* Video or fallback terminal */}
               <video
                 className="aspect-[16/10] w-full object-cover"
                 autoPlay loop muted playsInline preload="auto"
@@ -142,7 +132,6 @@ const Landherosection = ({ scrollY }) => {
                 <source src="/Dark_modern_developer_terminal_interface_cursor_bl_bea7a44c93.mp4" type="video/mp4" />
               </video>
 
-              {/* Overlay text */}
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050c1a] via-[#050c1a]/60 to-transparent px-5 py-5 font-mono text-sm">
                 <p className="text-slate-400">$ npm run freelancer-portal:start</p>
                 <p className="text-slate-400 mt-1">→ Auth · Projects · Proposals · Milestones</p>

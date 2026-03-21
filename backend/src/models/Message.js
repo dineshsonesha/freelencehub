@@ -31,7 +31,6 @@ const messageSchema = new mongoose.Schema({
   }
 });
 
-// Indexes for better query performance
 messageSchema.index({ taskId: 1 });
 messageSchema.index({ senderId: 1 });
 messageSchema.index({ receiverId: 1 });

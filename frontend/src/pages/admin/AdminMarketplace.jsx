@@ -208,7 +208,6 @@ export default function AdminMarketplace() {
 
   return (
     <div className="space-y-6">
-      {/* ── KPI Cards ────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: 'Total Listings',   value: projects.length,         icon: Store,       accent: 'accent-indigo',  valueClass: 'text-slate-900 dark:text-slate-100', iconBg: 'bg-indigo-50 dark:bg-indigo-500/10',  iconColor: 'text-indigo-500' },
@@ -228,7 +227,6 @@ export default function AdminMarketplace() {
         ))}
       </div>
 
-      {/* ── Toolbar ─────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
@@ -253,7 +251,6 @@ export default function AdminMarketplace() {
         </button>
       </div>
 
-      {/* ── Table ───────────────────────────────────────────────── */}
       <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] overflow-hidden">
         {error ? (
           <div className="p-10 flex flex-col items-center text-center gap-3">
@@ -334,7 +331,6 @@ export default function AdminMarketplace() {
         )}
       </div>
 
-      {/* Modals */}
       {updateTarget  && <UpdateModal  project={updateTarget}  onClose={() => setUpdateTarget(null)}  onConfirm={handleConfirm} />}
       {detailsTarget && <DetailsModal project={detailsTarget} onClose={() => setDetailsTarget(null)} />}
     </div>

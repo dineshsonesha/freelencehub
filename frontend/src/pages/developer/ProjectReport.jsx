@@ -108,7 +108,6 @@ export default function ProjectReport() {
   return (
     <div className="max-w-6xl mx-auto space-y-5 animate-fade-in">
 
-      {/* Banner */}
       <div className="bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700 rounded-2xl p-5 text-white shadow-lg">
         <div className="flex items-start justify-between gap-4 flex-wrap mb-4">
           <div className="flex items-center gap-3">
@@ -141,7 +140,6 @@ export default function ProjectReport() {
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
 
-        {/* LEFT — report history */}
         <div className="lg:col-span-2">
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm h-full overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -197,7 +195,6 @@ export default function ProjectReport() {
                           ))}
                         </div>
                       )}
-                      {/* Client response badge */}
                       {(() => {
                         const cr = responseMap[rep._id?.toString()];
                         if (!cr) return (
@@ -236,10 +233,8 @@ export default function ProjectReport() {
           </div>
         </div>
 
-        {/* RIGHT — submit + actions */}
         <div className="lg:col-span-3 space-y-4">
 
-          {/* Report form */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-4">
               <h2 className="text-sm font-bold text-white">Submit Progress Report</h2>
@@ -264,7 +259,6 @@ export default function ProjectReport() {
                   </div>
                 )}
 
-                {/* Completion % */}
                 <div>
                   <div className="flex justify-between items-end mb-2">
                     <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Completion %</label>
@@ -284,7 +278,6 @@ export default function ProjectReport() {
                   </div>
                 </div>
 
-                {/* Description */}
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
                     Description <span className="text-rose-400">*</span>
@@ -297,7 +290,6 @@ export default function ProjectReport() {
                   />
                 </div>
 
-                {/* Evidence */}
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
                     Evidence Links <span className="text-slate-400 normal-case font-normal">(optional, one per line, max 5)</span>
@@ -329,7 +321,6 @@ export default function ProjectReport() {
             )}
           </div>
 
-          {/* Task actions */}
           {isDev && task && (
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
               <h3 className="text-sm font-bold text-slate-800 mb-3">Task Actions</h3>
@@ -371,7 +362,6 @@ export default function ProjectReport() {
                 </div>
               )}
 
-              {/* Admin Resolution Summary */}
               {adminResolution?.status === 'EXECUTED' && (
                 <div className="mt-3 p-4 bg-indigo-50 border border-indigo-200 rounded-xl">
                   <div className="flex items-center gap-2 mb-2">

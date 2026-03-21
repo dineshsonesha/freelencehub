@@ -54,7 +54,6 @@ export default function MyProposals() {
   return (
     <div className="space-y-6">
 
-      {/* ── Stats cards ─────────────────────────────────────────── */}
       {total > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
@@ -79,7 +78,6 @@ export default function MyProposals() {
         </div>
       )}
 
-      {/* ── Filter tabs ───────────────────────────────────────── */}
       {total > 0 && (
         <div className="flex gap-1 bg-slate-100 dark:bg-slate-800/60 p-1 rounded-xl w-fit flex-wrap border border-slate-200 dark:border-slate-700/50">
           {TABS.map(t => {
@@ -107,7 +105,6 @@ export default function MyProposals() {
         </div>
       )}
 
-      {/* ── Proposal grid / empty state ───────────────────────── */}
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center py-20 gap-4">
           <div className="w-14 h-14 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-center">
@@ -141,12 +138,10 @@ export default function MyProposals() {
                 <div key={p._id}
                   className="group bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col">
 
-                  {/* Status accent gradient bar */}
                   <div className={`h-0.5 bg-gradient-to-r ${sm.gradient}`} />
 
                   <div className="p-5 flex flex-col flex-1">
 
-                    {/* ── Title + Status badge inline ── */}
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="font-extrabold text-slate-800 dark:text-slate-50 text-[0.95rem] leading-snug flex-1 capitalize">
                         {p.taskId?.title || 'Job Title Unavailable'}
@@ -157,14 +152,12 @@ export default function MyProposals() {
                       </span>
                     </div>
 
-                    {/* Cover letter preview */}
                     {(p.message || p.coverLetter) && (
                       <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 line-clamp-2 italic border-l-2 border-slate-200 dark:border-slate-700 pl-2.5">
                         {p.message || p.coverLetter}
                       </p>
                     )}
 
-                    {/* Tech tags */}
                     {p.taskId?.techSkills?.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 mt-3">
                         {p.taskId.techSkills.slice(0, 4).map(s => (
@@ -181,7 +174,6 @@ export default function MyProposals() {
                       </div>
                     )}
 
-                    {/* Meta row: bid + duration + date */}
                     <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 flex-wrap mt-auto pt-4 mb-4">
                       <span className="flex items-center gap-1 font-extrabold text-emerald-600 dark:text-emerald-400">
                         <IndianRupee className="w-3 h-3" />{p.bidAmount ? Number(p.bidAmount).toLocaleString('en-IN') : '—'}
@@ -194,7 +186,6 @@ export default function MyProposals() {
                       <span className="ml-auto tabular-nums text-slate-400 dark:text-slate-500">{fmt(p.createdAt)}</span>
                     </div>
 
-                    {/* View Job Posting button */}
                     {p.taskId?._id && (
                       <button
                         onClick={() => navigate(`/developer/find-jobs/${p.taskId._id}`)}

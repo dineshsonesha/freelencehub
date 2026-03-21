@@ -14,7 +14,6 @@ const walletSchema = new mongoose.Schema({
   }
 });
 
-// Index for better query performance
 walletSchema.index({ userId: 1 });
 
 const Wallet = mongoose.model('Wallet', walletSchema);

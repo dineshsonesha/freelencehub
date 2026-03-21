@@ -1,12 +1,3 @@
-﻿/**
- * TaskMonitor.jsx — CLIENT portal
- * Unified tabbed design matching ProjectDetail.jsx (developer side).
- *
- * Tabs: Overview | Reports | Messages | Support | Resolution
- * Right sidebar: Contract Details + Timeline snippet
- *
- * Route: /client/tasks/:taskId/monitor
- */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -18,7 +9,6 @@ import {
 import { monitoringApi, disputesApi, messagesApi } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 
-// ── helpers ───────────────────────────────────────────────────────────────────
 const fmt     = d => d ? new Date(d).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : '—';
 const fmtLong = d => d ? new Date(d).toLocaleString('en-IN', { day:'numeric', month:'short', year:'2-digit', hour:'2-digit', minute:'2-digit' }) : '—';
 
@@ -41,7 +31,6 @@ const TASK_STATUS_META = {
   CANCELLED:    { label:'Cancelled',       cls:'bg-slate-100 text-slate-500'                                               },
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
 export default function TaskMonitor() {
   const { taskId }  = useParams();
   const navigate    = useNavigate();
@@ -53,25 +42,21 @@ export default function TaskMonitor() {
   const [loading,   setLoading]   = useState(true);
   const [error,     setError]     = useState('');
 
-  // Per-report decline state
   const [declineOpen,   setDeclineOpen]   = useState(null);
   const [declineReason, setDeclineReason] = useState('');
   const [declineErr,    setDeclineErr]    = useState('');
   const [responding,    setResponding]    = useState(null);
 
-  // Dispute state
   const [disputeModal,  setDisputeModal]  = useState(false);
   const [dispReason,    setDispReason]    = useState('');
   const [dispErr,       setDispErr]       = useState('');
   const [disputing,     setDisputing]     = useState(false);
 
-  // Messages state
   const [messages,   setMessages]   = useState([]);
   const [msgLoading, setMsgLoading] = useState(false);
   const [msgText,    setMsgText]    = useState('');
   const [sending,    setSending]    = useState(false);
 
-  // Support (admin) chat state
   const [supportMsgs,    setSupportMsgs]    = useState([]);
   const [supportLoading, setSupportLoading] = useState(false);
   const [supportText,    setSupportText]    = useState('');
@@ -79,7 +64,6 @@ export default function TaskMonitor() {
   const supportBottomRef = useRef(null);
   const supportPollRef   = useRef(null);
 
-  // ── Load monitoring data ──────────────────────────────────────────────────
   const load = useCallback(async () => {
     setLoading(true); setError('');
     try {
@@ -89,7 +73,6 @@ export default function TaskMonitor() {
     finally     { setLoading(false);   }
   }, [taskId]);
 
-  // Silent background refresh — no spinner, used after user actions
   const silentRefresh = useCallback(async () => {
     try {
       const res = await monitoringApi.getDetail(taskId);
@@ -99,7 +82,6 @@ export default function TaskMonitor() {
 
   useEffect(() => { load(); }, [load]);
 
-  // ── Load messages when tab switches ──────────────────────────────────────
   useEffect(() => {
     if (tab !== 'messages') return;
     setMsgLoading(true);
@@ -109,12 +91,10 @@ export default function TaskMonitor() {
       .finally(() => setMsgLoading(false));
   }, [tab, taskId]);
 
-  // auto-scroll to latest message
   useEffect(() => {
     if (tab === 'messages') bottomRef.current?.scrollIntoView({ behavior:'smooth' });
   }, [messages, tab]);
 
-  // ── Support chat polling ──────────────────────────────────────────────────
   const fetchSupport = useCallback(() =>
     messagesApi.getSupportMessages(taskId).then(r => setSupportMsgs(r.data || [])).catch(() => {}),
   [taskId]);
@@ -131,7 +111,6 @@ export default function TaskMonitor() {
     if (tab === 'support') supportBottomRef.current?.scrollIntoView({ behavior:'smooth' });
   }, [supportMsgs, tab]);
 
-  // ── Accept report ─────────────────────────────────────────────────────────
   const handleAccept = async (rep) => {
     if (!window.confirm('Accept this progress report? This will mark the task as "Submitted for Admin Review".')) return;
     setResponding(rep._id);
@@ -142,7 +121,6 @@ export default function TaskMonitor() {
     finally     { setResponding(null); }
   };
 
-  // ── Decline report ────────────────────────────────────────────────────────
   const handleDeclineSubmit = async (e, reportId) => {
     e.preventDefault(); setDeclineErr('');
     if (!declineReason.trim() || declineReason.trim().length < 20)
@@ -156,7 +134,6 @@ export default function TaskMonitor() {
     finally     { setResponding(null); }
   };
 
-  // ── Raise dispute ─────────────────────────────────────────────────────────
   const handleDispute = async () => {
     setDispErr('');
     if (!dispReason.trim() || dispReason.trim().length < 20)
@@ -170,7 +147,6 @@ export default function TaskMonitor() {
     finally     { setDisputing(false); }
   };
 
-  // ── Send support message ──────────────────────────────────────────────────
   const handleSendSupport = async e => {
     e.preventDefault();
     const content = supportText.trim();
@@ -188,7 +164,6 @@ export default function TaskMonitor() {
     } finally { setSupportSending(false); }
   };
 
-  // ── Send message ──────────────────────────────────────────────────────────
   const handleSend = async (e) => {
     e.preventDefault();
     const content = msgText.trim();
@@ -204,7 +179,6 @@ export default function TaskMonitor() {
     finally     { setSending(false); }
   };
 
-  // ─────────────────────────────────────────────────────────────────────────
   if (loading) return (
     <div className="flex items-center justify-center h-64">
       <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
@@ -235,7 +209,6 @@ export default function TaskMonitor() {
   return (
     <div className="max-w-5xl mx-auto space-y-5">
 
-      {/* ── Page Header ───────────────────────────────────────────────────── */}
       <div className="flex items-start gap-3 flex-wrap">
         <button onClick={() => navigate(-1)}
           className="p-2 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-[#1F2937] text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors shrink-0 shadow-sm">
@@ -258,7 +231,6 @@ export default function TaskMonitor() {
         </div>
       </div>
 
-      {/* ── Decline abuse warning ──────────────────────────────────────────── */}
       {declineCount >= 3 && !isTerminal && (
         <div className="flex items-start gap-3 px-4 py-3 bg-orange-50 dark:bg-orange-900/20 border-l-4 border-orange-500 rounded-r-xl">
           <AlertCircle className="w-4 h-4 text-orange-600 dark:text-orange-400 shrink-0 mt-0.5" />
@@ -271,7 +243,6 @@ export default function TaskMonitor() {
         </div>
       )}
 
-      {/* ── Tab Bar + Two-column layout ────────────────────────────────────── */}
       <div className="bg-white dark:bg-[#0B1120] rounded-2xl border border-slate-200 dark:border-[#1F2937] shadow-sm">
         <div className="flex border-b border-slate-100 dark:border-[#1F2937] px-2 overflow-x-auto">
           {[
@@ -295,16 +266,12 @@ export default function TaskMonitor() {
           ))}
         </div>
 
-        {/* ── Two-Column Layout ────────────────────────────────────────────── */}
         <div className="grid grid-cols-1 xl:grid-cols-[1fr_280px] divide-y xl:divide-y-0 xl:divide-x divide-slate-100 dark:divide-[#1F2937]">
 
-          {/* ════════ LEFT: Tab Content ════════ */}
           <div className="min-w-0 p-6 flex flex-col gap-5">
 
-            {/* ─ OVERVIEW ─ */}
             {tab === 'overview' && (
               <>
-                {/* Progress */}
                 <div>
                   <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Developer's Claimed Progress</p>
                   <div className="flex items-baseline gap-4 mb-2 flex-wrap">
@@ -335,7 +302,6 @@ export default function TaskMonitor() {
                   </div>
                 </div>
 
-                {/* Description */}
                 <div>
                   <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Project Description</p>
                   <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
@@ -345,7 +311,6 @@ export default function TaskMonitor() {
                   </p>
                 </div>
 
-                {/* Skills */}
                 {task.techSkills?.length > 0 && (
                   <div>
                     <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Required Skills</p>
@@ -359,7 +324,6 @@ export default function TaskMonitor() {
                   </div>
                 )}
 
-                {/* Status banners */}
                 {task.status === 'DISPUTED' && (
                   <div className="flex items-start gap-3 px-4 py-3.5 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-xl">
                     <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
@@ -384,7 +348,6 @@ export default function TaskMonitor() {
               </>
             )}
 
-            {/* ─ REPORTS ─ */}
             {tab === 'reports' && (
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between">
@@ -454,7 +417,6 @@ export default function TaskMonitor() {
                                 <p className="text-xs text-amber-800 dark:text-amber-300">{rep.adminNote}</p>
                               </div>
                             )}
-                            {/* Action buttons */}
                             {!cr && !isTerminal && task.status !== 'DISPUTED' && (
                               isDeclineOpen_ ? (
                                 <form onSubmit={e => handleDeclineSubmit(e, rep._id)} className="mt-4 space-y-3 border-t border-rose-200 dark:border-rose-800 pt-4">
@@ -506,7 +468,6 @@ export default function TaskMonitor() {
               </div>
             )}
 
-            {/* ─ MESSAGES ─ */}
             {tab === 'messages' && (
               <div className="flex flex-col overflow-hidden min-h-[520px] -m-6">
                 <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-100 dark:border-white/[0.07] shrink-0 bg-white dark:bg-white/[0.03]">
@@ -579,11 +540,9 @@ export default function TaskMonitor() {
               </div>
             )}
 
-            {/* ─ SUPPORT (admin chat) ─ */}
             {tab === 'support' && (
               <div className="flex flex-col overflow-hidden min-h-[520px] -m-6">
 
-                {/* Header */}
                 <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-100 dark:border-white/[0.07] shrink-0 bg-white dark:bg-white/[0.03]">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center shrink-0">
@@ -602,7 +561,6 @@ export default function TaskMonitor() {
                   )}
                 </div>
 
-                {/* Chat body */}
                 <div className="flex-1 overflow-y-auto p-4 bg-white dark:bg-[#070f1f] space-y-2">
                   {supportLoading ? (
                     <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-slate-300" /></div>
@@ -649,7 +607,6 @@ export default function TaskMonitor() {
                   <div ref={supportBottomRef} />
                 </div>
 
-                {/* Input */}
                 <form onSubmit={handleSendSupport} className="flex items-center gap-2.5 p-3.5 border-t border-slate-100 dark:border-white/[0.07] bg-white dark:bg-[#0e1c35] shrink-0">
                   <input value={supportText} onChange={e => setSupportText(e.target.value)} disabled={supportSending}
                     placeholder="Describe your issue to the admin team…"
@@ -663,7 +620,6 @@ export default function TaskMonitor() {
               </div>
             )}
 
-            {/* ─ RESOLUTION ─ */}
             {tab === 'resolution' && (
               <div className="flex flex-col gap-5">
                 {adminResolution && adminResolution.status === 'EXECUTED' ? (
@@ -719,10 +675,8 @@ export default function TaskMonitor() {
             )}
           </div>
 
-          {/* ════════ RIGHT: Contract Details ════════ */}
           <div className="p-5 flex flex-col gap-5">
 
-            {/* Contract Details */}
             <div>
               <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Contract Details</p>
               <dl className="space-y-3">
@@ -769,7 +723,6 @@ export default function TaskMonitor() {
 
             <div className="border-t border-slate-100 dark:border-[#1F2937]" />
 
-            {/* Quick nav */}
             <div>
               <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Quick Navigation</p>
               <div className="space-y-1">
@@ -796,7 +749,6 @@ export default function TaskMonitor() {
         </div>
       </div>
 
-      {/* ═══════════════════ DISPUTE MODAL ═══════════════════ */}
       {disputeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
           <div className="bg-white dark:bg-[#0B1120] rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 dark:border-[#1F2937]">

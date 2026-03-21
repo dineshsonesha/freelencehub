@@ -8,7 +8,6 @@ import {
 import { marketplaceApi } from '../../lib/api';
 import { buildMediaCandidates, normalizeMediaUrl } from '../../utils/mediaUrl';
 
-/* ── helpers ─────────────────────────────────────────────────── */
 const fmtInr = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
 const fmtDateShort = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : '—';
@@ -93,7 +92,6 @@ function RatingStars({ rating = 0, size = 'w-3 h-3' }) {
   );
 }
 
-/* ── Main ──────────────────────────────────────────────────────── */
 export default function AdminMarketplaceDetail() {
   const { projectId } = useParams();
   const navigate = useNavigate();
@@ -123,7 +121,6 @@ export default function AdminMarketplaceDetail() {
       setReviews(revRes?.data?.items || []);
       setComments(comRes?.data?.items || []);
 
-      // Try to load purchases if admin API exposes it
       try {
         const purRes = await marketplaceApi.getProjectPurchases?.(projectId);
         setPurchases(purRes?.data?.purchases || purRes?.data || []);
@@ -185,7 +182,6 @@ export default function AdminMarketplaceDetail() {
 
   return (
     <div className="space-y-5">
-      {/* ── Breadcrumb / header ──────────────────────────────── */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <nav className="flex items-center gap-1.5 text-sm text-slate-400 dark:text-slate-500">
           <Link to="/admin/marketplace" className="hover:text-indigo-500 transition-colors font-medium">Admin</Link>
@@ -199,7 +195,6 @@ export default function AdminMarketplaceDetail() {
         </button>
       </div>
 
-      {/* ── Header Info Card ──────────────────────────────────────────── */}
       <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-6">
         <div className="flex flex-col lg:flex-row items-start lg:items-stretch justify-between gap-6">
           <div className="min-w-0 flex-1 flex flex-col">
@@ -214,9 +209,18 @@ export default function AdminMarketplaceDetail() {
             </p>
 
             <div className="flex-1 min-h-0">
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-none">
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-none mb-3">
                 {project.description || project.shortDescription || 'No description provided.'}
               </p>
+              {project.techStack?.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {project.techStack.map((tag) => (
+                    <span key={tag} className="text-[11px] px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 font-bold shadow-sm">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             {project.rejectionReason && (
@@ -230,7 +234,6 @@ export default function AdminMarketplaceDetail() {
         </div>
       </div>
 
-      {/* ── KPI Stat Cards ──────────────────────────────────── */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
         {[
           { label: 'Listing Price', value: fmtInr(stats.price), icon: Store, fg: 'text-indigo-600 dark:text-indigo-400', accent: 'accent-indigo' },
@@ -248,9 +251,7 @@ export default function AdminMarketplaceDetail() {
         ))}
       </div>
 
-      {/* ── Purchases + Comments (split grid) ────────────────── */}
       <div className="grid grid-cols-1 xl:grid-cols-[1.5fr_0.85fr] gap-5 items-stretch">
-        {/* Purchases table */}
         <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] overflow-hidden flex flex-col h-[520px]">
           <div className="px-5 py-4 border-b border-slate-100 dark:border-[#2A3446] bg-slate-50/50 dark:bg-[#0F172A]/50 flex items-center gap-2 shrink-0">
             <ShoppingCart className="w-4 h-4 text-indigo-400" />
@@ -311,7 +312,6 @@ export default function AdminMarketplaceDetail() {
           )}
         </div>
 
-        {/* Comments panel */}
         <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5 flex flex-col h-[520px]">
           <div className="flex items-center gap-2 mb-4 shrink-0">
             <MessageSquare className="w-5 h-5 text-indigo-400" />
@@ -337,7 +337,6 @@ export default function AdminMarketplaceDetail() {
                       <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words">{comment.content}</p>
                     </div>
                   </div>
-                  {/* Replies */}
                   {Array.isArray(comment?.replies) && comment.replies.length > 0 && (
                     <div className="mt-3 ml-10 border-l-2 border-indigo-200 dark:border-indigo-500/30 pl-3 space-y-3">
                       {comment.replies.map((reply) => (
@@ -358,7 +357,6 @@ export default function AdminMarketplaceDetail() {
         </div>
       </div>
 
-      {/* ── Reviews Section ───────────────────────────────────── */}
       <div className="rounded-2xl border border-slate-200 dark:border-[#2A3446] bg-white dark:bg-[#111827] p-5">
         <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
           <div className="flex items-center gap-2">
@@ -394,16 +392,18 @@ export default function AdminMarketplaceDetail() {
                         <Avatar userInfo={r.buyerId} size="w-9 h-9" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{getUserName(r.buyerId) || 'Verified Buyer'}</p>
+                            <div className="flex items-center gap-2">
+                              <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{getUserName(r.buyerId) || 'Verified Buyer'}</p>
+                              <span className="text-[11px] text-slate-500">{fmtDate(r.createdAt)}</span>
+                            </div>
                             <RatingStars rating={r.rating} size="w-3.5 h-3.5" />
                           </div>
-                          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{r.reviewText || 'Great project.'}</p>
-                          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">{fmtDate(r.createdAt)}</p>
+                          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{r.reviewText || 'Great project.'}</p>
                         </div>
                       </div>
                     </div>
                     {r?.developerReply?.text && (
-                      <div className="mt-3 ml-11 flex items-start gap-2 pl-3 border-l-2 border-indigo-300 dark:border-indigo-500/40">
+                      <div className="mt-2 ml-11 flex items-start gap-2 pl-3 border-l-[2.5px] border-indigo-200 dark:border-indigo-500/40">
                         <Avatar userInfo={r?.developerReply?.repliedBy || project?.ownerId} size="w-6 h-6" textSize="text-[10px]" />
                         <div>
                           <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
@@ -454,7 +454,6 @@ export default function AdminMarketplaceDetail() {
         </div>
       </div>
 
-      {/* ── Update Status Modal ───────────────────────────────── */}
       {updateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#2A3446] shadow-2xl">
@@ -473,7 +472,6 @@ export default function AdminMarketplaceDetail() {
               <div className="relative">
                 <label className="text-[10px] tracking-[0.15em] text-slate-500 font-bold uppercase block mb-2">New Status</label>
                 
-                {/* Custom Select Button */}
                 <button
                   type="button"
                   onClick={() => setStatusSelectOpen(!statusSelectOpen)}
@@ -487,7 +485,6 @@ export default function AdminMarketplaceDetail() {
                   <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${statusSelectOpen ? 'rotate-180 text-indigo-500' : ''}`} />
                 </button>
 
-                {/* Dropdown Options List */}
                 {statusSelectOpen && (
                   <div className="absolute left-0 right-0 mt-2 p-1.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-[#334155] shadow-2xl z-50 flex flex-col">
                     {[

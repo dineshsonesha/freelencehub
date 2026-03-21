@@ -5,8 +5,6 @@ const userController = require('../controllers/userController');
 const auth = require('../middleware/auth');
 const roleCheck = require('../middleware/roleCheck');
 
-// ── Rate limiters ──────────────────────────────────────────────────────────
-// Login: 10 attempts per 15 minutes per IP
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
@@ -15,7 +13,6 @@ const loginLimiter = rateLimit({
   message: { success: false, error: 'Too many login attempts. Please try again in 15 minutes.' },
 });
 
-// Register: 5 new accounts per IP per hour
 const registerLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 5,
@@ -24,7 +21,6 @@ const registerLimiter = rateLimit({
   message: { success: false, error: 'Too many registration attempts from this IP. Please try again later.' },
 });
 
-// Google OAuth: 20 attempts per 15 minutes per IP
 const googleLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
@@ -33,12 +29,10 @@ const googleLimiter = rateLimit({
   message: { success: false, error: 'Too many Google sign-in attempts. Please try again in 15 minutes.' },
 });
 
-// Public routes
 router.post('/register', registerLimiter, userController.register);
 router.post('/login', loginLimiter, userController.login);
 router.post('/google', googleLimiter, userController.googleLogin);
 
-// Protected routes
 router.get('/me', auth, userController.me);
 router.get('/profile', auth, userController.getProfile);
 router.post('/add-phone', auth, userController.addPhone);

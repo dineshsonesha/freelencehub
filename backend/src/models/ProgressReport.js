@@ -1,13 +1,5 @@
 const mongoose = require('mongoose');
 
-/**
- * ProgressReport — one record per developer submission for a task.
- *
- * Lifecycle:
- *   Developer submits  → status: PENDING
- *   Admin reviews      → status: REVIEWED (normal) | FLAGGED (concern raised)
- *   Auto-inactivity    → status: FLAGGED via cron/check
- */
 const progressReportSchema = new mongoose.Schema({
   taskId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -40,16 +32,6 @@ const progressReportSchema = new mongoose.Schema({
       message: 'Maximum 5 evidence links allowed',
     },
   },
-  /**
-   * PENDING          → developer submitted, no one has acted yet
-   * CLIENT_ACCEPTED   → client explicitly accepted this report
-   * CLIENT_DECLINED   → client declined with a written reason (admin arbitration needed)
-   * REVIEWED          → admin has reviewed and confirmed the report
-   * FLAGGED           → admin flagged a concern (inactivity, suspicious progress, override)
-   *
-   * Only REVIEWED and FLAGGED are set by admin actions.
-   * CLIENT_ACCEPTED / CLIENT_DECLINED are set when the client responds.
-   */
   status: {
     type: String,
     enum: ['PENDING', 'CLIENT_ACCEPTED', 'CLIENT_DECLINED', 'REVIEWED', 'FLAGGED'],

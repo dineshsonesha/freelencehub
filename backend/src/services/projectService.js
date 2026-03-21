@@ -304,7 +304,6 @@ class ProjectService {
       throw new Error('Only the project owner or admin can delete it');
     }
 
-    // Check if project has any purchases
     const purchases = await ProjectPurchase.findOne({ projectId });
     if (purchases) {
       if (!isAdmin) {
@@ -414,7 +413,6 @@ class ProjectService {
   }
 
   async confirmPurchase(userId, { projectId, razorpay_order_id, razorpay_payment_id, razorpay_signature }, io = null) {
-    // Verify Razorpay signature
     const body = `${razorpay_order_id}|${razorpay_payment_id}`;
     const expected = crypto
       .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
@@ -425,11 +423,9 @@ class ProjectService {
     const project = await Project.findById(projectId);
     if (!project) throw new Error('Project not found');
 
-    // Idempotency
     const existing = await ProjectPurchase.findOne({ projectId, buyerId: userId, status: 'COMPLETED' });
     if (existing) return existing;
 
-    // Create purchase record
     const purchase = await ProjectPurchase.create({
       projectId,
       buyerId: userId,
@@ -439,25 +435,21 @@ class ProjectService {
       status: 'COMPLETED',
     });
 
-    // Commission split
     const commission = Math.round(project.price * PLATFORM_COMMISSION_RATE);
     const developerEarning = project.price - commission;
 
-    // Credit developer wallet (90%)
     await creditWallet(
       project.ownerId,
       developerEarning,
       `Marketplace sale: ${project.title} (${razorpay_payment_id})`
     );
 
-    // Record platform commission
     await PlatformCommission.create({
       sourceType: 'PROJECT',
       sourceId: project._id,
       amount: commission,
     });
 
-    // Update project metrics
     await Project.findByIdAndUpdate(projectId, {
       $inc: {
         totalSales: 1,

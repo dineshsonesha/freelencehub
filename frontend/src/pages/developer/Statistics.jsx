@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { useAppTheme } from '../../context/ThemeContext';
 
-/* ─── helpers ─────────────────────────────────────────────────── */
 const fmtCur = n => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const MONTHS  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -57,7 +56,6 @@ function avgBidByMonth(proposals) {
   return out;
 }
 
-/* ─── tooltip ─────────────────────────────────────────────────── */
 const DarkTooltip = ({ active, payload, label, currency = false, isDark = true }) => {
   if (!active || !payload?.length) return null;
   return (
@@ -74,7 +72,6 @@ const DarkTooltip = ({ active, payload, label, currency = false, isDark = true }
   );
 };
 
-/* ─── shared UI ───────────────────────────────────────────────── */
 const Skeleton = ({ className }) => (
   <div className={`animate-pulse rounded-2xl border border-slate-200 bg-slate-100 dark:border-white/[0.08] dark:bg-slate-800/70 ${className}`} />
 );
@@ -145,7 +142,6 @@ const renderPieLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, f
   );
 };
 
-/* ─── main ────────────────────────────────────────────────────── */
 export default function DeveloperStatistics() {
   const { mode } = useAppTheme();
   const isDark = mode === 'dark';
@@ -169,7 +165,6 @@ export default function DeveloperStatistics() {
 
   const { proposals, tasks, txns } = state;
 
-  /* metrics */
   const totalProposals  = proposals.length;
   const accepted        = proposals.filter(p => p.status === 'ACCEPTED').length;
   const pending         = proposals.filter(p => p.status === 'PENDING').length;
@@ -185,7 +180,6 @@ export default function DeveloperStatistics() {
   const avgBid          = totalProposals > 0 ? Math.round(totalBidValue / totalProposals) : 0;
   const uniqueClients   = [...new Set(tasks.filter(t=>t.clientId).map(t=>t.clientId?._id||t.clientId))].length;
 
-  /* monthly */
   const months         = getLast6Months();
   const propByMonth    = bucketByMonth(proposals);
   const taskByMonth    = bucketByMonth(tasks);
@@ -221,7 +215,6 @@ export default function DeveloperStatistics() {
     }).length,
   }));
 
-  /* pie */
   const proposalPie = [
     { name: 'Accepted', value: accepted,  fill: '#10b981' },
     { name: 'Pending',  value: pending,   fill: '#f59e0b' },
@@ -247,7 +240,6 @@ export default function DeveloperStatistics() {
   return (
     <div className="space-y-6 pb-8">
 
-      {/* summary strip */}
       <div className="flex items-start justify-between flex-wrap gap-3 rounded-2xl border border-slate-200 bg-gradient-to-r from-white via-slate-50 to-indigo-50 px-5 py-4 shadow-sm shadow-slate-200/60 dark:border-white/[0.08] dark:bg-none dark:bg-slate-900/60 dark:shadow-black/20 dark:backdrop-blur-sm">
         <div>
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Your performance and earnings analytics</p>
@@ -259,7 +251,6 @@ export default function DeveloperStatistics() {
         </div>
       </div>
 
-      {/* KPIs row 1 */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard icon={FileText}    label="Total Proposals"   value={totalProposals}   sub={`${accepted} accepted · ${rejected} rejected`} accent="indigo"  />
         <KpiCard icon={CheckCircle2} label="Completed"         value={completedTasks}  sub={`${completionRate}% completion rate`}           accent="emerald" />
@@ -267,7 +258,6 @@ export default function DeveloperStatistics() {
         <KpiCard icon={Users}       label="Clients Worked"    value={uniqueClients}    sub="unique clients"                                accent="violet"  />
       </div>
 
-      {/* KPIs row 2 */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard icon={Activity}    label="Active Projects"   value={activeTasks}      sub="in progress now"   accent="indigo"  />
         <KpiCard icon={Clock}       label="Pending Proposals" value={pending}          sub="awaiting response" accent="amber"   />
@@ -275,7 +265,6 @@ export default function DeveloperStatistics() {
         <KpiCard icon={Star}        label="Avg Bid"           value={fmtCur(avgBid)}   sub="per proposal"      accent="emerald" />
       </div>
 
-      {/* Earnings area */}
       <ChartCard title="Earnings Overview" sub="Monthly credited earnings (last 6 months)" icon={TrendingUp}
         right={<span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 dark:bg-emerald-500/10 dark:border-emerald-500/20">Total: {fmtCur(earnings)}</span>}>
         {monthlyData.every(d => d.Earnings === 0)
@@ -303,7 +292,6 @@ export default function DeveloperStatistics() {
           )}
       </ChartCard>
 
-      {/* Proposals stacked bar + Completed bar */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
         <ChartCard title="Proposals by Month" sub="Status breakdown per month" icon={FileText}>
@@ -349,7 +337,6 @@ export default function DeveloperStatistics() {
 
       </div>
 
-      {/* Activity area + Task Status pie */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
         <ChartCard title="Activity Overview" sub="Proposals &amp; tasks last 6 months" icon={Activity} className="lg:col-span-8">
@@ -413,7 +400,6 @@ export default function DeveloperStatistics() {
 
       </div>
 
-      {/* Avg Bid Trend + Recent bids table */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
         <ChartCard title="Average Bid Trend" sub="Monthly average bid amount" icon={Target} className="lg:col-span-7"
@@ -465,7 +451,6 @@ export default function DeveloperStatistics() {
 
       </div>
 
-      {/* Proposal Pie + Performance Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
         <ChartCard title="Proposal Distribution" sub="All-time outcome breakdown" icon={PieIcon}>

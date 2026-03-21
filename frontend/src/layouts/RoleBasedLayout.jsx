@@ -19,7 +19,6 @@ export default function RoleBasedLayout() {
     return <Navigate to="/auth" replace />;
   }
 
-  // Render the appropriate layout based on user role
   switch (user.role) {
     case 'CLIENT':
       return <ClientLayout />;

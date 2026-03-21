@@ -37,7 +37,6 @@ export default function Navigation() {
             </div>
 
             <div className="hidden md:ml-6 md:flex md:space-x-4">
-              {/* Developer Navigation */}
               {isDeveloper && (
                 <>
                   <Link
@@ -61,7 +60,6 @@ export default function Navigation() {
                 </>
               )}
 
-              {/* Client Navigation */}
               {isClient && (
                 <>
                   <Link
@@ -85,7 +83,6 @@ export default function Navigation() {
                 </>
               )}
 
-              {/* Common Navigation */}
               <Link
                 to="/marketplace/projects"
                 className={`${isActive('/marketplace')} px-3 py-2 rounded-md text-sm font-medium transition`}
@@ -118,7 +115,6 @@ export default function Navigation() {
         </div>
       </div>
 
-      {/* Mobile Navigation */}
       <div className="md:hidden px-2 pt-2 pb-3 space-y-1">
         {isDeveloper && (
           <>

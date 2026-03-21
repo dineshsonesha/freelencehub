@@ -4,7 +4,6 @@ const proposalController = require('../controllers/proposalController');
 const auth = require('../middleware/auth');
 const roleCheck = require('../middleware/roleCheck');
 
-// All routes require authentication
 router.use(auth);
 
 router.post('/', proposalController.createProposal);

@@ -40,7 +40,6 @@ const proposalSchema = new mongoose.Schema({
   }
 });
 
-// Indexes for better query performance
 proposalSchema.index({ taskId: 1 });
 proposalSchema.index({ developerId: 1 });
 proposalSchema.index({ taskId: 1, developerId: 1 }, { unique: true });

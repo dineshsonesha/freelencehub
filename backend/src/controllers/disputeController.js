@@ -2,11 +2,6 @@ const disputeService = require('../services/disputeService');
 const taskService    = require('../services/taskService');
 
 class DisputeController {
-  /**
-   * POST /api/disputes/:taskId/raise
-   * Accessible by CLIENT or DEVELOPER assigned to the task.
-   * Task must be IN_PROGRESS.
-   */
   async raiseDispute(req, res) {
     try {
       const task = await taskService.raiseDispute(req.params.taskId, req.user.userId);
@@ -25,11 +20,6 @@ class DisputeController {
     }
   }
 
-  /**
-   * POST /api/disputes/:taskId/resolve
-   * Admin only.
-   * Body: { resolutionType, reason, splitPercent? }
-   */
   async resolveDispute(req, res) {
     try {
       const { resolutionType, reason, splitPercent } = req.body;
@@ -72,10 +62,6 @@ class DisputeController {
     }
   }
 
-  /**
-   * GET /api/disputes
-   * Admin only — list all DISPUTED tasks.
-   */
   async getAllDisputes(req, res) {
     try {
       const Task = require('../models/Task');

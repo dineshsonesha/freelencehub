@@ -35,7 +35,6 @@ export default function AdminSettings() {
         <p className="text-slate-500 text-sm mt-1">Manage your admin account and platform preferences.</p>
       </div>
 
-      {/* Account Info */}
       <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-soft">
         <div className="flex items-center gap-2 mb-4"><Shield className="w-5 h-5 text-blue-600"/><h2 className="font-semibold text-slate-800">Account Info</h2></div>
         <div className="flex items-center gap-4 p-4 bg-blue-50 rounded-lg border border-blue-100">
@@ -52,7 +51,6 @@ export default function AdminSettings() {
         </div>
       </div>
 
-      {/* Change Password */}
       <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-soft">
         <div className="flex items-center gap-2 mb-4"><Lock className="w-5 h-5 text-blue-600"/><h2 className="font-semibold text-slate-800">Change Password</h2></div>
         <form onSubmit={handlePw} className="space-y-4">
@@ -70,7 +68,6 @@ export default function AdminSettings() {
         </form>
       </div>
 
-      {/* Notification Preferences */}
       <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-soft">
         <div className="flex items-center gap-2 mb-4"><Bell className="w-5 h-5 text-blue-600"/><h2 className="font-semibold text-slate-800">Notification Preferences</h2></div>
         <div className="divide-y divide-slate-100">
@@ -88,7 +85,6 @@ export default function AdminSettings() {
         </div>
       </div>
 
-      {/* Platform Info */}
       <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-soft">
         <div className="flex items-center gap-2 mb-4"><Globe className="w-5 h-5 text-blue-600"/><h2 className="font-semibold text-slate-800">Platform Info</h2></div>
         <div className="grid grid-cols-2 gap-4 text-sm">

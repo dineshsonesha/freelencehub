@@ -4,7 +4,6 @@ const auth        = require('../middleware/auth');
 const roleCheck   = require('../middleware/roleCheck');
 const adminController = require('../controllers/adminController');
 
-// All admin routes require authentication + ADMIN role
 router.use(auth);
 router.use(roleCheck('ADMIN'));
 

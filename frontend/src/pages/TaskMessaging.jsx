@@ -27,7 +27,6 @@ export default function TaskMessaging() {
   const bottomRef   = useRef(null);
   const typingTimer = useRef(null);
 
-  // ── Load task + message history ──────────────────────────────────────────
   useEffect(() => {
     Promise.all([
       tasksApi.getById(taskId),
@@ -38,7 +37,6 @@ export default function TaskMessaging() {
         const taskData = t.data;
         setTask(taskData);
         setMessages(m.data || []);
-        // If task.developerId is missing (legacy data), find it from accepted proposal
         if (!taskData?.developerId) {
           const acc = (pr.data || []).find(p => p.status === 'ACCEPTED');
           if (acc) setDevId(acc.developerId?._id || acc.developerId);
@@ -48,7 +46,6 @@ export default function TaskMessaging() {
       .finally(() => setLoading(false));
   }, [taskId]);
 
-  // ── Socket.io connection ─────────────────────────────────────────────────
   useEffect(() => {
     const token = sessionStorage.getItem('token');
     if (!token) return;
@@ -64,7 +61,6 @@ export default function TaskMessaging() {
 
     socket.on('new_message', (msg) => {
       setMessages(prev => {
-        // Avoid duplicate if already added optimistically
         if (prev.some(m => m._id && m._id === msg._id)) return prev;
         return [...prev, msg];
       });
@@ -73,7 +69,6 @@ export default function TaskMessaging() {
     socket.on('user_typing',      () => setTyping(true));
     socket.on('user_stop_typing', () => setTyping(false));
 
-    // Payment / workflow events
     socket.on('escrow_held', ({ message: msg }) => {
       swal.successToast('Payment Received!', msg || 'Client has paid. Work can now begin!');
     });
@@ -87,12 +82,10 @@ export default function TaskMessaging() {
     return () => { socket.emit('leave_task_room', taskId); socket.disconnect(); };
   }, [taskId]);
 
-  // ── Auto-scroll to bottom ────────────────────────────────────────────────
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, typing]);
 
-  // ── Determine receiver ────────────────────────────────────────────────────
   const getReceiverId = useCallback(() => {
     if (!task) return null;
     if (user.role === 'CLIENT') {
@@ -101,7 +94,6 @@ export default function TaskMessaging() {
     return task.clientId?._id || task.clientId || null;
   }, [task, user, devId]);
 
-  // ── Send message ─────────────────────────────────────────────────────────
   const handleSend = async (e) => {
     e.preventDefault();
     const content = text.trim();
@@ -113,7 +105,6 @@ export default function TaskMessaging() {
     }
 
     setSending(true);
-    // Optimistic update
     const optimistic = {
       _id: `opt-${Date.now()}`,
       senderId:   { _id: user._id, name: user.name },
@@ -126,12 +117,9 @@ export default function TaskMessaging() {
 
     try {
       const saved = await messagesApi.send(taskId, receiverId, content);
-      // Replace optimistic message with server response
       setMessages(prev => prev.map(m => m._id === optimistic._id ? (saved.data || saved) : m));
-      // Emit via socket so other party sees it instantly
       socketRef.current?.emit('send_message', { taskId, content, receiverId });
     } catch (err) {
-      // Rollback
       setMessages(prev => prev.filter(m => m._id !== optimistic._id));
       swal.error('Error', err.message || 'Failed to send message');
     } finally {
@@ -139,7 +127,6 @@ export default function TaskMessaging() {
     }
   };
 
-  // ── Typing indicator ─────────────────────────────────────────────────────
   const handleTyping = (e) => {
     setText(e.target.value);
     if (!socketRef.current) return;
@@ -150,7 +137,6 @@ export default function TaskMessaging() {
     }, 1500);
   };
 
-  // ── Loading skeleton ─────────────────────────────────────────────────────
   if (loading) return (
     <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
       <Skeleton className="w-32 h-6 rounded-lg" />
@@ -178,7 +164,6 @@ export default function TaskMessaging() {
         <ChevronLeft className="w-4 h-4"/> Back
       </button>
 
-      {/* Task Header */}
       <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -201,9 +186,7 @@ export default function TaskMessaging() {
         </div>
       </div>
 
-      {/* Chat Window */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden flex flex-col h-[580px]">
-        {/* Messages */}
         <div className="flex-1 p-6 overflow-y-auto bg-slate-50/50">
           {messages.length === 0 ? (
             <div className="h-full flex items-center justify-center">
@@ -245,7 +228,6 @@ export default function TaskMessaging() {
           )}
         </div>
 
-        {/* Input */}
         {user?.role !== 'ADMIN' ? (
           <div className="p-4 bg-white border-t border-slate-100">
             <form onSubmit={handleSend} className="flex gap-3">

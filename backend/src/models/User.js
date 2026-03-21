@@ -14,7 +14,6 @@ const userSchema = new mongoose.Schema({
     trim: true,
     match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email']
   },
-  // authProvider is defined BEFORE password so the required function can read `this.authProvider`
   authProvider: {
     type: String,
     enum: {
@@ -22,7 +21,6 @@ const userSchema = new mongoose.Schema({
       message: '`{VALUE}` is not a valid authProvider',
     },
     default: 'LOCAL',
-    // Normalise casing from the outside world (e.g. 'google' → 'GOOGLE')
     set: (v) => (v ? v.toString().toUpperCase() : 'LOCAL'),
   },
   password: {
@@ -40,7 +38,6 @@ const userSchema = new mongoose.Schema({
       message: '{VALUE} is not a valid role',
     },
     required: [true, 'Role is required'],
-    // Normalise casing (e.g. 'client' → 'CLIENT', 'freelancer' → 'DEVELOPER')
     set: (v) => {
       if (!v) return v;
       const upper = v.toString().trim().toUpperCase();
@@ -94,8 +91,6 @@ const userSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-// Normalise enum fields before validation — more reliable than schema setters
-// in all Mongoose versions.
 userSchema.pre('validate', function (next) {
   if (this.authProvider) {
     this.authProvider = this.authProvider.toString().toUpperCase();
@@ -107,7 +102,6 @@ userSchema.pre('validate', function (next) {
   next();
 });
 
-// Index for better query performance
 userSchema.index({ email: 1 });
 userSchema.index({ role: 1 });
 userSchema.index({ googleId: 1 }, { sparse: true });

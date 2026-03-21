@@ -184,7 +184,6 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-5 pb-10">
 
-      {/* Welcome Banner */}
       <div
         className="relative overflow-hidden rounded-2xl p-6 text-white"
         style={{ background: 'linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #312e81 100%)' }}
@@ -224,7 +223,6 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           title="Total Users"
@@ -271,7 +269,6 @@ export default function AdminDashboard() {
         />
       </div>
 
-      {/* Quick Stats Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
           {
@@ -312,7 +309,6 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      {/* Revenue Chart + User Growth */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         <Card className="lg:col-span-3 p-6">
           <div className="flex items-start justify-between mb-4">
@@ -400,7 +396,6 @@ export default function AdminDashboard() {
         </Card>
       </div>
 
-      {/* Project Activity + Developer Performance */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card className="p-6">
           <h3 className="font-bold text-slate-800 mb-0.5">Project Activity</h3>
@@ -447,7 +442,6 @@ export default function AdminDashboard() {
         </Card>
       </div>
 
-      {/* Latest Commissions Table */}
       <Card>
         <SectionHeader
           title="Latest Commissions"
@@ -511,7 +505,6 @@ export default function AdminDashboard() {
         )}
       </Card>
 
-      {/* Active Disputes Table */}
       <Card>
         <SectionHeader
           title="Active Disputes"
@@ -589,7 +582,6 @@ export default function AdminDashboard() {
         )}
       </Card>
 
-      {/* Recent Users + Top Developers */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
 
         <Card className="lg:col-span-3 overflow-hidden">

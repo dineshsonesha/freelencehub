@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import swal from '../../utils/swal';
 
-// ─── constants ──────────────────────────────────────────────────────────────
 const STATUS_META = {
   OPEN:         { label: 'Open',              cls: 'bg-sky-100 text-sky-700 border-sky-200',             bar: 'bg-sky-400',     left: 'border-l-sky-400',      gradient: 'from-sky-400 to-blue-400'         },
   PAYMENT_HELD: { label: 'Funded',            cls: 'bg-amber-100 text-amber-700 border-amber-200',       bar: 'bg-amber-400',   left: 'border-l-amber-400',    gradient: 'from-amber-400 to-orange-400'     },
@@ -32,7 +31,6 @@ const TABS = [
 const fmtCur = n => n ? Number(n).toLocaleString('en-IN') : '—';
 const fmt    = d => d ? new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit'}) : '—';
 
-// ─── Component ───────────────────────────────────────────────────────────────
 
 export default function MyJobs() {
   const [tasks,    setTasks]    = useState([]);
@@ -120,7 +118,6 @@ export default function MyJobs() {
     setActionId(null);
   };
 
-  // ── derived data ──────────────────────────────────────────────────────────
   const filtered = useMemo(() => {
     const tabFn = TABS.find(t => t.key === tab)?.filter ?? (() => true);
     const q = search.trim().toLowerCase();
@@ -130,7 +127,6 @@ export default function MyJobs() {
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   }, [tasks, tab, search]);
 
-  // ── loading skeleton ───────────────────────────────────────────────────────
   if (loading) return (
     <div className="space-y-5">
       <div className="flex gap-3">
@@ -160,7 +156,6 @@ export default function MyJobs() {
   return (
     <div className="space-y-5">
 
-      {/* ── Toolbar ─────────────────────────────────────────────────────── */}
       <div className="flex gap-3 items-center">
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
@@ -177,7 +172,6 @@ export default function MyJobs() {
         </Link>
       </div>
 
-      {/* ── Filter tabs ─────────────────────────────────────────────────── */}
       {tasks.length > 0 && (
         <div className="flex gap-1 bg-slate-100 p-1 rounded-xl w-fit flex-wrap">
           {TABS.map(({ key, label, filter }) => {
@@ -199,7 +193,6 @@ export default function MyJobs() {
         </div>
       )}
 
-      {/* ── Empty state ─────────────────────────────────────────────────── */}
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center py-20 gap-4">
           <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center">
@@ -226,7 +219,6 @@ export default function MyJobs() {
         </div>
 
       ) : (
-        /* ── Job cards grid ─────────────────────────────────────────────── */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filtered.map(task => {
             const sm = STATUS_META[task.status] ?? { label: task.status, cls: 'bg-slate-100 text-slate-500 border-slate-200', bar: 'bg-slate-300' };
@@ -237,11 +229,9 @@ export default function MyJobs() {
                 className="group bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col cursor-pointer"
                 onClick={() => navigate(`/client/my-jobs/${task._id}`)}
               >
-                {/* Top status gradient bar */}
                 <div className={`h-0.5 bg-gradient-to-r ${sm.gradient}`} />
                 <div className="p-5 flex flex-col flex-1 gap-3">
 
-                  {/* Row 1: Title + status badge + actions */}
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="font-extrabold text-slate-900 dark:text-slate-100 text-[15px] leading-snug line-clamp-1 capitalize tracking-tight flex-1">
                       {task.title}
@@ -273,12 +263,10 @@ export default function MyJobs() {
                     </div>
                   </div>
 
-                  {/* Row 3: Description — always exactly 2 lines */}
                   <p className="text-[13px] text-slate-500 line-clamp-2 leading-relaxed min-h-[2.5rem]">
                     {task.description}
                   </p>
 
-                  {/* Row 4: Skill tags */}
                   <div className="flex items-center gap-1.5 overflow-hidden h-6">
                     {task.techSkills?.slice(0, 3).map(s => (
                       <span key={s} className="shrink-0 bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">
@@ -290,7 +278,6 @@ export default function MyJobs() {
                     )}
                   </div>
 
-                  {/* Row 5: Budget · Duration · Developer · date */}
                   <div className="flex items-center gap-4 text-[12px] text-slate-500 pt-1 border-t border-slate-100">
                     <span className="flex items-center gap-1 font-bold text-emerald-600">
                       <IndianRupee className="w-3.5 h-3.5" />
@@ -315,7 +302,6 @@ export default function MyJobs() {
                     <span className="ml-auto text-slate-400 text-[11px] shrink-0">{fmt(task.createdAt)}</span>
                   </div>
 
-                  {/* Row 6: Action buttons */}
                   <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
                     {task.status === 'OPEN' && (
                       <Link to={`/client/proposals/${task._id}`}

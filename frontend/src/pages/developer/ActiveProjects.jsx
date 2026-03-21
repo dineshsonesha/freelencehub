@@ -113,10 +113,8 @@ export default function ActiveProjects() {
               <div key={task._id}
                 className="group bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm hover:shadow-lg dark:hover:shadow-slate-900/70 hover:-translate-y-1 dark:hover:border-emerald-900/50 transition-all duration-200 cursor-pointer overflow-hidden flex flex-col"
                 onClick={() => navigate(`/developer/active-projects/${task._id}`)}>
-                {/* Status color bar */}
                 <div className={`h-0.5 bg-gradient-to-r ${sm.gradient}`} />
                 <div className="p-5 flex flex-col flex-1">
-                  {/* Title + badge */}
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <h3 className="font-extrabold text-slate-800 dark:text-slate-50 text-sm leading-snug flex-1 capitalize">
                       {task.title}
@@ -128,7 +126,6 @@ export default function ActiveProjects() {
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3">{task.description}</p>
 
-                  {/* Progress bar */}
                   {task.status !== 'REFUNDED' && (
                     <div className="mb-4">
                       <div className="flex items-center justify-between mb-1">
@@ -144,7 +141,6 @@ export default function ActiveProjects() {
                     </div>
                   )}
 
-                  {/* Meta row */}
                   <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mb-4 flex-wrap">
                     <span className="flex items-center gap-0.5 font-extrabold text-emerald-600 dark:text-emerald-400">
                       <IndianRupee className="w-3 h-3" />
@@ -159,7 +155,6 @@ export default function ActiveProjects() {
                     <span className="text-slate-300 dark:text-slate-600 text-[10px] ml-auto">{fmt(task.createdAt)}</span>
                   </div>
 
-                  {/* Actions */}
                   <div className="mt-auto pt-3 border-t border-slate-100 dark:border-[#2A3446]" onClick={e => e.stopPropagation()}>
                     <div className="flex items-center gap-2">
                       {['PAYMENT_HELD','IN_PROGRESS','SUBMITTED'].includes(task.status) && (

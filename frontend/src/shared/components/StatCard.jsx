@@ -1,6 +1,5 @@
 import { TrendingUp, TrendingDown } from 'lucide-react';
 
-// Map legacy hex colors → semantic color keys
 const COLOR_MAP = {
   '#6366f1': 'indigo', '#4f46e5': 'indigo',
   '#10b981': 'emerald','#059669': 'emerald',

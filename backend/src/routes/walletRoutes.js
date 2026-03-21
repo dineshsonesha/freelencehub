@@ -4,7 +4,6 @@ const walletController = require('../controllers/walletController');
 const auth = require('../middleware/auth');
 const roleCheck = require('../middleware/roleCheck');
 
-// All routes require authentication
 router.use(auth);
 
 router.get('/', walletController.getWallet);
@@ -18,7 +17,6 @@ router.get('/transactions', walletController.getTransactionHistory);
 router.get('/all-transactions', roleCheck('ADMIN'), walletController.getAllTransactions);
 router.get('/admin-stats',      roleCheck('ADMIN'), walletController.getAdminStats);
 
-// Razorpay
 router.post('/razorpay-order',   walletController.createRazorpayOrder);
 router.post('/razorpay-verify',  walletController.verifyPayment);
 

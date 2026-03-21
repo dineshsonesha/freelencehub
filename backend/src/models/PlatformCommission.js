@@ -24,7 +24,6 @@ const platformCommissionSchema = new mongoose.Schema({
   }
 });
 
-// Indexes for better query performance
 platformCommissionSchema.index({ sourceType: 1, sourceId: 1 });
 platformCommissionSchema.index({ createdAt: -1 });
 

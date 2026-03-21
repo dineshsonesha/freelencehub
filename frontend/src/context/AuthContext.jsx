@@ -13,8 +13,6 @@ const normalizeUserAvatar = (rawUser) => {
   };
 };
 
-// Preserve the same context object across HMR reloads so that
-// useContext() in already-loaded modules still resolves correctly.
 const AuthContext =
   (import.meta.hot?.data?.AuthContext) ?? createContext();
 if (import.meta.hot) {
@@ -44,7 +42,6 @@ export const AuthProvider = ({ children }) => {
   const logout = useCallback(() => {
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('user');
-    // Legacy cleanup (older code used localStorage)
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
@@ -55,8 +52,6 @@ export const AuthProvider = ({ children }) => {
       const sessionToken = sessionStorage.getItem('token');
       const legacyToken = localStorage.getItem('token');
 
-      // One-time migration: move legacy localStorage session into sessionStorage
-      // so each tab can hold a different login.
       if (!sessionToken && legacyToken) {
         sessionStorage.setItem('token', legacyToken);
         const legacyUser = localStorage.getItem('user');
@@ -68,7 +63,6 @@ export const AuthProvider = ({ children }) => {
       try {
         const res = await authApi.me();
         if (res.success && res.data) {
-          // /me returns normalized user + profile completion metadata
           const userData = normalizeUserRole(res.data.user || res.data);
           setUser(userData);
         } else {
@@ -87,13 +81,11 @@ export const AuthProvider = ({ children }) => {
     const normalizedUser = normalizeUserRole(userData);
     sessionStorage.setItem('token', token);
     sessionStorage.setItem('user', JSON.stringify(normalizedUser));
-    // Ensure legacy storage doesn't override other tabs
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(normalizedUser);
   };
 
-  // Patch specific fields on the in-memory user (e.g. after profile picture update)
   const updateUser = (partialUser) => {
     setUser(prev => {
       const updated = normalizeUserAvatar({ ...prev, ...partialUser });

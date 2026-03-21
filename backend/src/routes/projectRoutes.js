@@ -5,7 +5,6 @@ const projectCommunityController = require('../controllers/projectCommunityContr
 const auth = require('../middleware/auth');
 const roleCheck = require('../middleware/roleCheck');
 
-// All routes require authentication
 router.use(auth);
 
 router.post('/', projectController.createProject);
@@ -14,12 +13,10 @@ router.get('/my-projects', projectController.getMyProjects);
 router.get('/my-purchases', projectController.getMyPurchases);
 router.get('/my-sales', projectController.getSalesByDeveloper);
 
-// Reviews
 router.get('/:id/reviews', projectCommunityController.listReviews);
 router.post('/:id/reviews', projectCommunityController.addOrUpdateReview);
 router.post('/:id/reviews/:reviewId/reply', projectCommunityController.replyToReview);
 
-// Comments
 router.get('/:id/comments', projectCommunityController.listComments);
 router.post('/:id/comments', projectCommunityController.addComment);
 router.post('/:id/comments/:commentId/reply', projectCommunityController.replyToComment);

@@ -13,10 +13,6 @@ const otpService = require('./otpService');
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 class UserService {
-  /**
-   * Returns an error message string if the password is too weak, null if it passes.
-   * Rules: min 8 chars, at least 1 uppercase, 1 lowercase, 1 digit, 1 special char.
-   */
   validatePasswordStrength(password) {
     if (!password || password.length < 8)
       return 'Password must be at least 8 characters long';
@@ -81,16 +77,13 @@ class UserService {
 
   async register(userData) {
     const { phone, password, role: rawRole, profileData } = userData;
-    // Normalise email early — schema has lowercase:true but queries also need normalization
     const email = (userData.email || '').toLowerCase().trim();
-    // `name` is optional – fall back to the part before the @ sign
     const name = (userData.name || '').trim() || email.split('@')[0];
     const role = this.normalizeRole(rawRole);
 
     if (!email) throw new Error('Email is required');
     if (!password) throw new Error('Password is required');
 
-    // --- Password strength enforcement (production policy) ---
     const pwError = this.validatePasswordStrength(password);
     if (pwError) throw new Error(pwError);
 
@@ -98,16 +91,13 @@ class UserService {
       throw new Error('Only CLIENT or DEVELOPER roles are allowed for public signup');
     }
 
-    // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       throw new Error('Email already registered');
     }
 
-    // Hash password with cost factor 12 (production strength)
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    // Create user
     const user = await User.create({
       name,
       email,
@@ -120,10 +110,8 @@ class UserService {
       isActive: true,
     });
 
-    // Create wallet for user
     await Wallet.create({ userId: user._id, balance: 0 });
 
-    // Create profile based on role
     if (role === 'DEVELOPER' && profileData) {
       await DeveloperProfile.create({
         userId: user._id,
@@ -136,7 +124,6 @@ class UserService {
       });
     }
 
-    // Generate token
     const token = this.generateToken(user._id, user.role, user.email);
 
     emailService.sendWelcomeEmail(user.email, user.name).catch(() => {});
@@ -163,8 +150,6 @@ class UserService {
     });
 
     if (result?.skipped) {
-      // Email provider not configured — log to console for dev
-      console.log(`\n[EMAIL - DEV] Verification link for ${user.email}:\n  ${verificationUrl}\n`);
     }
 
     return { message: 'Verification email sent' };
@@ -191,16 +176,13 @@ class UserService {
   }
 
   async login(email, password) {
-    // --- Input validation ---
     if (!email || typeof email !== 'string') throw new Error('Email is required');
     if (!password || typeof password !== 'string') throw new Error('Password is required');
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    // Always query with normalised email (Mongoose lowercase:true only transforms on save)
     const user = await User.findOne({ email: normalizedEmail });
     if (!user) {
-      // Generic message — do not reveal whether the email exists
       throw new Error('Invalid credentials');
     }
 
@@ -212,12 +194,10 @@ class UserService {
       throw new Error('This account uses Google sign-in. Please continue with Google.');
     }
 
-    // Defensive: LOCAL accounts must have a hashed password stored
     if (!user.password) {
       throw new Error('Invalid credentials');
     }
 
-    // --- Cryptographic password verification ---
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
       throw new Error('Invalid credentials');
@@ -291,7 +271,6 @@ class UserService {
       throw new Error('This account was registered with email and password. Please sign in using your email and password instead.');
     }
 
-    // Prevent a different Google account from hijacking an email that already has a verified googleId
     if (user && user.googleId && user.googleId !== googleId) {
       throw new Error('A different Google account is already linked to this email address.');
     }
@@ -383,7 +362,6 @@ class UserService {
       throw new Error('Phone number mismatch');
     }
 
-    // Verify OTP via Twilio Verify
     const approved = await otpService.checkPhoneOtp({ phone: normalizedPhone, otp });
     if (!approved) throw new Error('Invalid or expired OTP');
 
@@ -400,7 +378,6 @@ class UserService {
     const user = await User.findById(userId);
     if (!user) throw new Error('User not found');
 
-    // Apply User-level fields directly on the User document
     const userLevelFields = ['name', 'phone', 'profilePicture'];
     let userChanged = false;
     userLevelFields.forEach(field => {
@@ -411,7 +388,6 @@ class UserService {
     });
     if (userChanged) await user.save();
 
-    // Build sub-profile payload (exclude user-level fields)
     const subData = Object.fromEntries(
       Object.entries(profileData).filter(([k]) => !userLevelFields.includes(k))
     );
@@ -442,10 +418,6 @@ class UserService {
     return users;
   }
 
-  /**
-   * Public profile view — available to any authenticated user.
-   * Returns enriched client data with live stats + recent jobs.
-   */
   async getClientPublicProfile(clientId) {
     const user = await User.findById(clientId).select('-password -phoneOtpHash -emailVerificationToken -emailVerificationExpires');
     if (!user) throw new Error('User not found');
@@ -465,12 +437,10 @@ class UserService {
 
     const cp = clientProfile ? clientProfile.toObject() : {};
 
-    // Override stored counters with live values
     cp.totalJobsPosted = totalJobsPosted;
     cp.activeJobs      = activeJobs;
     cp.completedJobs   = completedJobs;
 
-    // Compute avgProjectBudget from actual tasks if not set
     if ((!cp.avgProjectBudget || cp.avgProjectBudget === 0) && totalJobsPosted > 0) {
       const budgetAgg = await Task.aggregate([
         { $match: { clientId: user._id } },
@@ -479,7 +449,6 @@ class UserService {
       cp.avgProjectBudget = budgetAgg[0]?.avg ? Math.round(budgetAgg[0].avg) : 0;
     }
 
-    // Derive a 5-star rating from hireRate
     cp.averageRating = cp.hireRate > 0
       ? Math.min(5, parseFloat((cp.hireRate / 20).toFixed(1)))
       : null;
@@ -503,10 +472,6 @@ class UserService {
     }));
   }
 
-  /**
-   * Public developer profile — enriched view for any authenticated user.
-   * Returns user, profile (with live task stats), portfolio.
-   */
   async getDeveloperPublicProfile(developerId) {
     const user = await User.findById(developerId)
       .select('-password -phoneOtpHash -emailVerificationToken -emailVerificationExpires');
@@ -521,7 +486,6 @@ class UserService {
 
     const dp = devProfile ? devProfile.toObject() : {};
 
-    // Overlay live stats (trust DB stored values if no live data yet)
     if (completedJobs > 0) dp.totalJobs = completedJobs;
     dp.activeJobs = activeJobs;
 
@@ -535,7 +499,6 @@ class UserService {
     const devProfile = await DeveloperProfile.findOne({ userId });
     if (!devProfile) throw new Error('Developer profile not found');
 
-    // Sanitize inputs
     const safeItem = {
       title:       (item.title       || '').trim().slice(0, 100),
       description: (item.description || '').trim().slice(0, 500),

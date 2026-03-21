@@ -36,7 +36,6 @@ const TX_BG = {
   COMMISSION:'bg-purple-50 dark:bg-purple-500/20',
 };
 
-/* ── Small Razorpay "R" logo ─────────────────────────────────────── */
 const RazorpayLogo = ({ size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
     <rect width="32" height="32" rx="6" fill="#072654"/>
@@ -44,7 +43,6 @@ const RazorpayLogo = ({ size = 16 }) => (
   </svg>
 );
 
-/* ── Payment-method pill ─────────────────────────────────────────── */
 const MethodPill = ({ label, color }) => (
   <span className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md border ${color}`}>
     {label}
@@ -155,7 +153,6 @@ export default function Wallet() {
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Manage your funds, add balance, and view transaction history.</p>
       </div>
 
-      {/* ── Balance Card ─────────────────────────────────────────── */}
       <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-8 text-white shadow-xl">
         <div className="absolute top-0 right-0 -mt-6 -mr-6 w-40 h-40 bg-white/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 -mb-6 -ml-6 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl pointer-events-none" />
@@ -187,10 +184,8 @@ export default function Wallet() {
         </div>
       </div>
 
-      {/* ── Actions Grid ─────────────────────────────────────────── */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-        {/* Add Funds via Razorpay */}
         <div className="bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-indigo-500/20 p-6 shadow-sm hover:shadow-md dark:hover:shadow-indigo-500/10 transition-shadow">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
@@ -205,7 +200,6 @@ export default function Wallet() {
             <RazorpayLogo size={28} />
           </div>
 
-          {/* Quick amount presets */}
           <div className="flex flex-wrap gap-2 mb-3">
             {QUICK_AMOUNTS.map(q => (
               <button key={q} onClick={() => setAddAmt(String(q))}
@@ -219,7 +213,6 @@ export default function Wallet() {
             ))}
           </div>
 
-          {/* Custom amount + Pay */}
           <div className="flex gap-3">
             <div className="relative flex-1">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-sm font-semibold">₹</span>
@@ -233,7 +226,6 @@ export default function Wallet() {
             </button>
           </div>
 
-          {/* Payment methods row */}
           <div className="flex items-center gap-2 flex-wrap mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/50">
             <MethodPill label="UPI" color="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-400"/>
             <MethodPill label="Cards" color="border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/40 dark:bg-blue-500/10 dark:text-blue-400"/>
@@ -245,7 +237,6 @@ export default function Wallet() {
           </div>
         </div>
 
-        {/* Withdraw Funds */}
         <div className="bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-violet-500/20 p-6 shadow-sm hover:shadow-md dark:hover:shadow-violet-500/10 transition-shadow">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 bg-slate-100 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 rounded-lg">
@@ -281,7 +272,6 @@ export default function Wallet() {
         </div>
       </div>
 
-      {/* ── Transaction History ──────────────────────────────────── */}
       <div className="bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/50 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700/50 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/40">
           <div className="flex items-center gap-2">

@@ -173,7 +173,6 @@ const LoginForm = () => {
         <GoogleLogin
           onSuccess={handleGoogleSuccess}
           onError={() => {
-            console.log("Google Login Failed");
             swal.error('Google sign-in failed', 'Could not sign in with Google');
           }}
           theme="outline"

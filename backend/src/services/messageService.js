@@ -10,7 +10,6 @@ class MessageService {
     return role === 'ADMIN';
   }
 
-  // If a task has no developerId but has an accepted proposal, heal the task
   async _ensureDeveloper(task) {
     if (task.developerId) return task;
     const accepted = await Proposal.findOne({ taskId: task._id, status: 'ACCEPTED' });
@@ -29,7 +28,6 @@ class MessageService {
     const task = await Task.findById(taskId);
     if (!task) throw new Error('Task not found');
 
-    // Hard reject if task lacks a developer — never auto-heal silently
     if (!task.developerId) {
       const err = new Error('Task has no assigned developer. Messaging is unavailable until a developer is assigned. An admin may need to repair this task.');
       err.statusCode = 422;
@@ -37,7 +35,6 @@ class MessageService {
       throw err;
     }
 
-    // Verify sender is part of the task (admins bypass — they can message any participant)
     const senderIsAdmin = await this.isAdmin(senderId);
     if (!senderIsAdmin) {
       if (
@@ -48,7 +45,6 @@ class MessageService {
       }
     }
 
-    // Verify receiver is part of the task
     if (
       task.clientId.toString() !== receiverId.toString() &&
       task.developerId.toString() !== receiverId.toString()
@@ -72,7 +68,6 @@ class MessageService {
     const task = await Task.findById(taskId);
     if (!task) throw new Error('Task not found');
 
-    // Hard reject if task lacks a developer (no silent heal)
     if (!admin && !task.developerId) {
       const err = new Error('Task has no assigned developer. An admin may need to repair this task record.');
       err.statusCode = 422;
@@ -104,7 +99,6 @@ class MessageService {
     return messages;
   }
 
-  // ── Support messaging (task participant ↔ admin) ─────────────────────────
   async sendSupportMessage(senderId, taskId, message) {
     const task = await Task.findById(taskId);
     if (!task) throw new Error('Task not found');
@@ -116,7 +110,6 @@ class MessageService {
     if (!isClient && !isDev && !isSenderAdmin)
       throw new Error('Not authorised to use support for this task');
 
-    // Find first admin to receive the message
     const admin = await User.findOne({ role: 'ADMIN' }).select('_id');
     if (!admin) throw new Error('No support admin available. Please try again later.');
 
@@ -151,9 +144,6 @@ class MessageService {
     const admins   = await User.find({ role: 'ADMIN' }).select('_id');
     const adminIds = admins.map(a => a._id);
 
-    // Admins see the full support inbox for the task (all parties).
-    // Non-admins only see their own thread: messages they sent to admin,
-    // and messages that admin addressed specifically to them.
     const query = isAdmin_
       ? {
           taskId,
@@ -175,7 +165,6 @@ class MessageService {
       .populate('receiverId', 'name email role')
       .sort({ createdAt: 1 });
 
-    // Mark admin-sent messages as read for the requester
     if (!isAdmin_) {
       await Message.updateMany(
         { taskId, senderId: { $in: adminIds }, receiverId: userId, isRead: false },
@@ -189,14 +178,12 @@ class MessageService {
   async getConversations(userId) {
     const admin = await this.isAdmin(userId);
 
-    // Get tasks for the requesting user (admin sees all)
     const tasksQuery = admin
       ? {}
       : { $or: [{ clientId: userId }, { developerId: userId }] };
 
     const tasks = await Task.find(tasksQuery).populate('clientId developerId', 'name email');
 
-    // Get latest message for each task
     const conversations = await Promise.all(
       tasks.map(async (task) => {
         const lastMessage = await Message.findOne({ taskId: task._id })

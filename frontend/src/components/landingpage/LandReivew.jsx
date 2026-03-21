@@ -80,11 +80,9 @@ const ReviewCard = ({ review, isActive, onClick }) => (
     transition={{ type: 'spring', stiffness: 260, damping: 28, mass: 0.9 }}
     className="relative flex-shrink-0 w-[300px] sm:w-[350px] md:w-[420px] p-7 rounded-3xl cursor-pointer overflow-hidden"
   >
-    {/* Glass bg */}
     <div className="absolute inset-0 rounded-3xl border border-white/[0.08] bg-gradient-to-br from-white/[0.08] via-white/[0.04] to-transparent backdrop-blur-xl" />
     <div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-white/10 to-transparent opacity-50 rounded-t-3xl" />
 
-    {/* Active glow */}
     {isActive && (
       <>
         <motion.div layoutId="card-glow" className="absolute -inset-8 rounded-[36px] pointer-events-none">
@@ -95,7 +93,6 @@ const ReviewCard = ({ review, isActive, onClick }) => (
     )}
 
     <div className="relative z-10 flex flex-col h-full">
-      {/* Header */}
       <div className="flex items-start justify-between mb-5">
         <div className="flex items-center gap-3.5">
           <div className="relative">
@@ -123,10 +120,8 @@ const ReviewCard = ({ review, isActive, onClick }) => (
         )}
       </div>
 
-      {/* Stars */}
       <StarRating count={review.rating} />
 
-      {/* Content */}
       <div className="relative mt-4">
         <Quote className="absolute -top-2 -left-1.5 w-7 h-7 text-white/[0.04]" />
         <p className="font-inter text-[15px] text-white/75 leading-relaxed tracking-tight">
@@ -134,7 +129,6 @@ const ReviewCard = ({ review, isActive, onClick }) => (
         </p>
       </div>
 
-      {/* Footer */}
       <div className="mt-auto pt-6 flex items-center gap-2">
         <div className="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent" />
         <span className="text-[9px] uppercase tracking-[0.22em] text-white/20 font-bold">Verified Review</span>
@@ -209,7 +203,6 @@ const LandReivew = () => {
 
   return (
     <section id="developers" ref={sectionRef} className="relative overflow-hidden py-24 sm:py-28 scroll-mt-24 lg:scroll-mt-28">
-      {/* BG */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute -top-[10%] -left-[8%] w-[38%] h-[38%] bg-indigo-500/6 blur-[130px] rounded-full" />
         <div className="absolute -bottom-[10%] -right-[8%] w-[38%] h-[38%] bg-blue-500/6 blur-[130px] rounded-full" />
@@ -218,7 +211,6 @@ const LandReivew = () => {
       </div>
 
       <div className="relative w-full px-6 sm:px-8">
-        {/* Header */}
         <motion.div className="reviews-header text-center mb-16">
           <span className="inline-block text-[10px] uppercase tracking-[0.3em] text-white/35 font-bold mb-5">
             Wall of Love
@@ -234,7 +226,6 @@ const LandReivew = () => {
           </p>
         </motion.div>
 
-        {/* Carousel */}
         <motion.div className="reviews-carousel relative w-full cursor-grab active:cursor-grabbing">
           <div ref={containerRef} className="w-full overflow-hidden">
             <motion.div
@@ -257,7 +248,6 @@ const LandReivew = () => {
             </motion.div>
           </div>
 
-          {/* Dot indicators */}
           <div className="flex justify-center gap-2 mt-5">
             {REVIEWS.map((_, index) => (
               <motion.button

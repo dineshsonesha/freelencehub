@@ -109,7 +109,6 @@ const Sidebar = () => {
 
       <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.12)' }} />
 
-      {/* User Profile Section */}
       <Box sx={{ p: 2, textAlign: 'center' }}>
         <Avatar
           sx={{
@@ -132,7 +131,6 @@ const Sidebar = () => {
 
       <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.12)' }} />
 
-      {/* Navigation Items */}
       <List sx={{ flexGrow: 1, px: 1, py: 2 }}>
         {navItems.map((item) => (
           <ListItem key={item.path} disablePadding sx={{ mb: 0.5 }}>
@@ -169,7 +167,6 @@ const Sidebar = () => {
 
       <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.12)' }} />
 
-      {/* Profile & Logout */}
       <List sx={{ px: 1, py: 1 }}>
         <ListItem disablePadding>
           <ListItemButton
