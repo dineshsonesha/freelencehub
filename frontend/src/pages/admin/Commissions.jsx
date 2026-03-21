@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { adminApi } from '../../lib/api';
 import { DollarSign, TrendingUp, Briefcase, Users, CheckCircle2, RefreshCw, Search, X, ChevronDown } from 'lucide-react';
 
@@ -23,6 +24,7 @@ function KpiCard({ label, value, icon: Icon, iconBg, iconColor, valueColor }) {
 }
 
 export default function Commissions() {
+  const navigate = useNavigate();
   const [loading,  setLoading]  = useState(true);
   const [error,    setError]    = useState(null);
   const [stats,    setStats]    = useState(null);
@@ -187,7 +189,8 @@ export default function Commissions() {
                 {linkedRows.map((r, i) => (
                   <tr
                     key={String(r.id)}
-                    className={`hover:bg-slate-50 transition-colors ${i < linkedRows.length - 1 ? 'border-b border-slate-100' : ''}`}
+                    onClick={() => r.taskId && navigate(`/admin/tasks/${r.taskId}/arbitration?tab=overview`)}
+                    className={`hover:bg-slate-50 transition-colors ${r.taskId ? 'cursor-pointer' : ''} ${i < linkedRows.length - 1 ? 'border-b border-slate-100' : ''}`}
                   >
                     <td className="px-5 py-4 text-slate-400 text-xs font-mono w-10">{i + 1}</td>
 

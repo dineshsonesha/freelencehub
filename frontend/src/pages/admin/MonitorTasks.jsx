@@ -41,6 +41,7 @@ const STATUS_META_L = {
   REFUNDED:     { label: 'Refunded',         dot: 'bg-slate-400',   pill: 'bg-slate-100 text-slate-600 border border-slate-200' },
 };
 const fmtInr = n => `₹${(n || 0).toLocaleString('en-IN')}`;
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : '—';
 
 export default function MonitorTasks() {
   const navigate                  = useNavigate();
@@ -236,10 +237,10 @@ export default function MonitorTasks() {
       ) : (
         <div className={`rounded-2xl overflow-hidden ${isDark ? 'border border-white/[0.07] bg-[#0a1628]' : 'border border-slate-200 bg-white shadow-sm'}`}>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[900px]">
+            <table className="w-full text-sm min-w-[1100px]">
               <thead>
                 <tr className={`border-b ${isDark ? 'border-white/[0.06] bg-white/[0.025]' : 'border-slate-200 bg-slate-50'}`}>
-                    {['Title', 'Client', 'Developer', 'Budget', 'Status', 'Skills', 'Actions'].map((h) => (
+                    {['Title', 'Client', 'Developer', 'Budget', 'Created', 'Duration Left', 'Status', 'Skills', 'Actions'].map((h) => (
                       <th key={h} className={`text-center px-5 py-3.5 text-[10px] font-bold uppercase tracking-[0.12em] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
                         <div className="w-full flex justify-center">{h}</div>
                       </th>
@@ -251,7 +252,11 @@ export default function MonitorTasks() {
                   const busy = actionId === t._id;
                   const sm = STATUS_META[t.status] ?? { label: t.status?.replace(/_/g,' '), dot: 'bg-slate-500', pill: 'bg-slate-500/15 text-slate-400 border border-slate-500/25' };
                   return (
-                    <tr key={t._id} className={`transition-colors ${idx < filtered.length - 1 ? (isDark ? 'border-b border-white/[0.05]' : 'border-b border-slate-100') : ''} ${isDark ? 'hover:bg-white/[0.025]' : 'hover:bg-slate-50'}`}>
+                    <tr
+                      key={t._id}
+                      onClick={() => navigate(`/admin/tasks/${t._id}/arbitration?tab=${t.status === 'DISPUTED' ? 'resolution' : 'overview'}`)}
+                      className={`transition-colors cursor-pointer ${idx < filtered.length - 1 ? (isDark ? 'border-b border-white/[0.05]' : 'border-b border-slate-100') : ''} ${isDark ? 'hover:bg-white/[0.025]' : 'hover:bg-slate-50'}`}
+                    >
 
                       <td className="px-5 py-4 max-w-[180px]">
                         <p className={`font-semibold text-sm capitalize truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>{t.title}</p>
@@ -263,6 +268,14 @@ export default function MonitorTasks() {
 
                       <td className={`px-5 py-4 font-bold text-sm whitespace-nowrap ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
                         {fmtInr(t.acceptedBidAmount || t.budget)}
+                      </td>
+
+                      <td className={`px-5 py-4 text-xs whitespace-nowrap ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
+                        {fmtDate(t.createdAt)}
+                      </td>
+
+                      <td className={`px-5 py-4 text-xs whitespace-nowrap ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                        {t.duration || '—'}
                       </td>
 
                       <td className="px-5 py-4">
@@ -278,20 +291,9 @@ export default function MonitorTasks() {
 
                       <td className="px-5 py-4">
                         <div className="flex flex-wrap gap-2">
-                          <button
-                            onClick={() => navigate(`/admin/tasks/${t._id}/arbitration`)}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all whitespace-nowrap border ${
-                              isDark
-                                ? 'bg-white/[0.06] border-white/[0.10] text-slate-300 hover:bg-white/[0.12] hover:text-white hover:border-white/[0.22] hover:shadow-[0_0_16px_rgba(255,255,255,0.06)]'
-                                : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200 hover:text-slate-900'
-                            }`}
-                          >
-                            View Detail
-                          </button>
-
                           {t.status === 'SUBMITTED' && (
                             <button
-                              onClick={() => adminRelease(t)}
+                              onClick={(e) => { e.stopPropagation(); adminRelease(t); }}
                               disabled={busy}
                               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all duration-200 disabled:opacity-50 whitespace-nowrap border ${
                                 isDark
@@ -306,7 +308,7 @@ export default function MonitorTasks() {
 
                           {t.status === 'DISPUTED' && (
                             <button
-                              onClick={() => adminResolveDispute(t)}
+                              onClick={(e) => { e.stopPropagation(); adminResolveDispute(t); }}
                               disabled={busy}
                               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all duration-200 disabled:opacity-50 whitespace-nowrap border ${
                                 isDark

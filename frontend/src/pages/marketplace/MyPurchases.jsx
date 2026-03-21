@@ -315,7 +315,7 @@ Thank you for your purchase on FreelanceHub!
                           className="table-row cursor-pointer hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
                           onClick={(e) => {
                             if (e.target.closest('button') || e.target.closest('a')) return;
-                            navigate(`/marketplace/projects/${item._id}`);
+                              navigate(`/marketplace/projects/${project._id}`);
                           }}>
                           <Td className="font-semibold text-slate-900 dark:text-slate-100">{project.title || 'Project'}</Td>
                           <Td className="text-slate-600 dark:text-slate-300">{item?.buyerId?.name || '-'}</Td>

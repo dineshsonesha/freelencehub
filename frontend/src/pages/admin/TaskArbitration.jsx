@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { monitoringApi, messagesApi } from '../../lib/api';
 import { useAppTheme } from '../../context/ThemeContext';
 import {
@@ -77,6 +77,7 @@ const TABS = [
 export default function TaskArbitration() {
   const { taskId } = useParams();
   const navigate   = useNavigate();
+  const [searchParams] = useSearchParams();
   const { mode }   = useAppTheme();
   const isDark     = mode === 'dark';
 
@@ -131,6 +132,11 @@ export default function TaskArbitration() {
   }, [taskId]);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab && TABS.some(t => t.key === tab)) setActiveTab(tab);
+  }, [searchParams]);
+
   useEffect(() => {
     if (activeTab === 'chat')    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
     if (activeTab === 'support') supportBottomRef.current?.scrollIntoView({ behavior: 'smooth' });

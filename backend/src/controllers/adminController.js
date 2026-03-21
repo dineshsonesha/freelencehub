@@ -185,6 +185,7 @@ class AdminController {
         const task = taskMap[c.sourceId?.toString()] || null;
         return {
           id:               c._id,
+          taskId:           task?._id || c.sourceId || null,
           taskTitle:        task ? capitalize(task.title) : null,
           clientName:       task?.clientId?.name    || null,
           clientPfp:        task?.clientId?.profilePicture || null,

@@ -101,7 +101,7 @@ export default function DisputeSummary() {
             return (
               <div
                 key={t._id}
-                onClick={() => navigate(`/admin/tasks/${t._id}/arbitration`)}
+                onClick={() => navigate(`/admin/tasks/${t._id}/arbitration?tab=resolution`)}
                 className="group rounded-2xl overflow-hidden cursor-pointer shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col bg-white border border-slate-200 dark:bg-[#0f172a] dark:border-white/[0.07]"
               >
                 <div className="h-[3px] w-full bg-rose-500" />
@@ -182,7 +182,7 @@ export default function DisputeSummary() {
                   </div>
 
                   <button
-                    onClick={e => { e.stopPropagation(); navigate(`/admin/tasks/${t._id}/arbitration`); }}
+                    onClick={e => { e.stopPropagation(); navigate(`/admin/tasks/${t._id}/arbitration?tab=resolution`); }}
                     className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-600 border border-slate-200 hover:border-rose-600 text-slate-700 hover:text-white dark:bg-white/10 dark:hover:bg-rose-600 dark:border-white/10 dark:hover:border-rose-600 dark:text-white text-xs font-bold transition-all duration-200 active:scale-95 mt-auto"
                   >
                     <Scale className="w-3.5 h-3.5" /> Review Reports &amp; Resolve

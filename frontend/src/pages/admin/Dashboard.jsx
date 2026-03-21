@@ -28,6 +28,7 @@ const avatarBg = n => {
 };
 const initials   = n => (n || '').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?';
 const capitalize = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const firstImage = (...vals) => vals.find(v => typeof v === 'string' && v.trim());
 
 const PRIORITY_BADGE = {
   high:   'bg-rose-50 text-rose-600 border-rose-200',
@@ -142,6 +143,10 @@ export default function AdminDashboard() {
   const [data, setData]   = useState(null);
   const [error, setError] = useState(null);
   const navigate          = useNavigate();
+  const goToArbitration = (taskId, tab = 'overview') => {
+    if (!taskId) return;
+    navigate(`/admin/tasks/${taskId}/arbitration?tab=${tab}`);
+  };
 
   const load = useCallback(() => {
     setError(null);
@@ -468,7 +473,8 @@ export default function AdminDashboard() {
                 {latestCommissions.filter(c => c.taskTitle).map((c, idx, arr) => (
                   <tr
                     key={String(c.id)}
-                    className={`hover:bg-slate-50 transition-colors ${idx < arr.length - 1 ? 'border-b border-slate-100' : ''}`}
+                    onClick={() => c.taskId && goToArbitration(c.taskId, 'overview')}
+                    className={`hover:bg-slate-50 transition-colors ${c.taskId ? 'cursor-pointer' : ''} ${idx < arr.length - 1 ? 'border-b border-slate-100' : ''}`}
                   >
                     <td className="px-6 py-3.5">
                       <p className="font-semibold text-slate-800 max-w-[160px] truncate">{c.taskTitle}</p>
@@ -476,7 +482,8 @@ export default function AdminDashboard() {
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-2">
                           {c.clientPfp ? (
-                            <img src={c.clientPfp} alt="Client" className="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm" />
+                            <img src={c.clientPfp} alt="Client" className="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm"
+                              onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(c.clientName || 'Client')}&background=6366f1&color=ffffff&size=64`; }} />
                           ) : (
                             <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(c.clientName)}`}>
                               {initials(c.clientName || 'C')}
@@ -488,7 +495,8 @@ export default function AdminDashboard() {
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-2">
                           {c.developerPfp ? (
-                            <img src={c.developerPfp} alt="Developer" className="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm" />
+                            <img src={c.developerPfp} alt="Developer" className="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm"
+                              onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(c.developerName || 'Developer')}&background=6366f1&color=ffffff&size=64`; }} />
                           ) : (
                             <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(c.developerName)}`}>
                               {initials(c.developerName || 'D')}
@@ -543,7 +551,8 @@ export default function AdminDashboard() {
                 {activeDisputes.map((d, idx) => (
                   <tr
                     key={String(d.id)}
-                    className={`hover:bg-slate-50 transition-colors ${idx < activeDisputes.length - 1 ? 'border-b border-slate-100' : ''}`}
+                    onClick={() => goToArbitration(d.id, 'resolution')}
+                    className={`hover:bg-slate-50 transition-colors cursor-pointer ${idx < activeDisputes.length - 1 ? 'border-b border-slate-100' : ''}`}
                   >
                     <td className="px-6 py-3.5">
                       <p className="font-semibold text-slate-800 max-w-[160px] truncate">{d.title}</p>
@@ -551,7 +560,8 @@ export default function AdminDashboard() {
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-2">
                           {d.clientPfp ? (
-                            <img src={d.clientPfp} alt="Client" className="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm" />
+                            <img src={d.clientPfp} alt="Client" className="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm"
+                              onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(d.clientName || 'Client')}&background=6366f1&color=ffffff&size=64`; }} />
                           ) : (
                             <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(d.clientName)}`}>
                               {initials(d.clientName)}
@@ -563,7 +573,8 @@ export default function AdminDashboard() {
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-2">
                           {d.developerPfp ? (
-                            <img src={d.developerPfp} alt="Developer" className="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm" />
+                            <img src={d.developerPfp} alt="Developer" className="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm"
+                              onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(d.developerName || 'Developer')}&background=6366f1&color=ffffff&size=64`; }} />
                           ) : (
                             <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(d.developerName)}`}>
                               {initials(d.developerName)}
@@ -583,7 +594,7 @@ export default function AdminDashboard() {
                     </td>
                     <td className="px-6 py-3.5">
                       <button
-                        onClick={() => navigate(`/admin/tasks/${d.id}/arbitration`)}
+                        onClick={(e) => { e.stopPropagation(); goToArbitration(d.id, 'resolution'); }}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-600 hover:bg-indigo-100 hover:border-indigo-300 text-xs font-semibold transition-colors"
                       >
                         <ExternalLink className="w-3 h-3" />
@@ -629,8 +640,9 @@ export default function AdminDashboard() {
                   >
                     <td className="px-6 py-3">
                       <div className="flex items-center gap-3">
-                          {u.profilePicture ? (
-                            <img src={u.profilePicture} alt="User" className="w-8 h-8 rounded-full object-cover shrink-0 shadow-sm" />
+                          {firstImage(u.profilePicture, u.photoURL, u.picture, u.avatar, u.googleImage, u.googlePhotoUrl) ? (
+                            <img src={firstImage(u.profilePicture, u.photoURL, u.picture, u.avatar, u.googleImage, u.googlePhotoUrl)} alt="User" className="w-8 h-8 rounded-full object-cover shrink-0 shadow-sm"
+                              onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name || 'User')}&background=6366f1&color=ffffff&size=72`; }} />
                           ) : (
                             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${avatarBg(u.name)}`}>
                               {initials(u.name)}

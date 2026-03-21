@@ -18,6 +18,7 @@ const ROLE_META_L = {
 const roleMeta  = r => ROLE_META_D[r] ?? { bg: 'bg-slate-500/15 text-slate-400 border-slate-500/25', avatar: 'bg-slate-500', dot: 'bg-slate-400' };
 const initials  = n => (n || '').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?';
 const fmtDate   = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : '—';
+const getAvatar = (u) => u?.profilePicture || u?.photoURL || u?.picture || u?.avatar || u?.googleImage || u?.googlePhotoUrl || '';
 
 const FILTER_META = {
   ALL:       { label: 'All',       textL: 'text-amber-600',   textD: 'text-amber-400',   badgeL: 'bg-amber-100 text-amber-600',     badgeD: 'bg-amber-500/20 text-amber-300'    },
@@ -37,6 +38,7 @@ function ProfileModal({ user, onClose }) {
   }, [user._id, user.role]);
 
   const rm = roleMeta(user.role);
+  const avatarSrc = getAvatar(user);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4" onClick={onClose}>
@@ -55,8 +57,9 @@ function ProfileModal({ user, onClose }) {
         </div>
 
         <div className="px-6 pb-5">
-          {user.profilePicture ? (
-            <img src={user.profilePicture} alt="User" className="w-16 h-16 rounded-2xl border-4 border-[#0f172a] -mt-8 object-cover shadow-sm bg-[#0f172a] z-10 relative" />
+          {avatarSrc ? (
+            <img src={avatarSrc} alt="User" className="w-16 h-16 rounded-2xl border-4 border-[#0f172a] -mt-8 object-cover shadow-sm bg-[#0f172a] z-10 relative"
+              onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'User')}&background=0f172a&color=ffffff&size=128`; }} />
           ) : (
             <div className={`w-16 h-16 rounded-2xl border-4 border-[#0f172a] -mt-8 flex items-center justify-center text-white text-xl font-bold relative z-10 ${rm.avatar}`}>
               {initials(user.name)}
@@ -293,6 +296,7 @@ export default function ManageUsers() {
                   {filtered.map((u, idx) => {
                     const rm = roleMeta_t(u.role);
                     const isBlocked = u.isActive === false;
+                    const avatarSrc = getAvatar(u);
                     return (
                       <tr key={u._id} className={`transition-colors ${idx < filtered.length - 1 ? (isDark ? 'border-b border-white/[0.05]' : 'border-b border-slate-100') : ''} ${isDark ? 'hover:bg-white/[0.025]' : 'hover:bg-slate-50'}`}>
 
@@ -300,8 +304,9 @@ export default function ManageUsers() {
 
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
-                            {u.profilePicture ? (
-                              <img src={u.profilePicture} alt="User" className="w-9 h-9 rounded-full object-cover shrink-0 shadow-sm" />
+                            {avatarSrc ? (
+                              <img src={avatarSrc} alt="User" className="w-9 h-9 rounded-full object-cover shrink-0 shadow-sm"
+                                onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name || 'User')}&background=334155&color=ffffff&size=72`; }} />
                             ) : (
                               <div className={`w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${rm.avatar}`}>
                                 {initials(u.name)}

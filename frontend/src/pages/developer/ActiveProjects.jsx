@@ -3,7 +3,7 @@ import { tasksApi, disputesApi } from '../../lib/api';
 import {
   FolderOpen, IndianRupee, User, Clock, Briefcase,
   MessageSquare, CheckCircle, Loader2, AlertTriangle,
-  TrendingUp, ShieldAlert, RotateCcw,
+  TrendingUp, ShieldAlert, RotateCcw, Search, Filter
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import swal from '../../utils/swal';
@@ -25,6 +25,10 @@ export default function ActiveProjects() {
   const [loading, setLoading]     = useState(true);
   const [submittingId, setSubmittingId] = useState(null);
   const [actionId, setActionId]   = useState(null);
+  
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [sortBy, setSortBy] = useState('newest');
   const navigate = useNavigate();
 
   const load = () => tasksApi.getMyAssigned().then(r=>setTasks(r.data||[])).catch(console.error).finally(()=>setLoading(false));
@@ -71,6 +75,24 @@ export default function ActiveProjects() {
   const activeCount    = tasks.filter(t => ['PAYMENT_HELD','IN_PROGRESS','SUBMITTED'].includes(t.status)).length;
   const completedCount = tasks.filter(t => t.status === 'COMPLETED').length;
 
+  const filteredTasks = tasks.filter(t => {
+    if (statusFilter !== 'ALL' && t.status !== statusFilter) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const titleMatch = t.title?.toLowerCase().includes(q);
+      const descMatch = t.description?.toLowerCase().includes(q);
+      const techMatch = t.techSkills?.some(s => s.toLowerCase().includes(q));
+      if (!titleMatch && !descMatch && !techMatch) return false;
+    }
+    return true;
+  }).sort((a, b) => {
+    if (sortBy === 'newest') return new Date(b.createdAt) - new Date(a.createdAt);
+    if (sortBy === 'oldest') return new Date(a.createdAt) - new Date(b.createdAt);
+    if (sortBy === 'budget_high') return (b.acceptedBidAmount || b.budget || 0) - (a.acceptedBidAmount || a.budget || 0);
+    if (sortBy === 'budget_low') return (a.acceptedBidAmount || a.budget || 0) - (b.acceptedBidAmount || b.budget || 0);
+    return 0;
+  });
+
   if (loading) return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -90,6 +112,44 @@ export default function ActiveProjects() {
 
   return (
     <div className="space-y-5">
+      {tasks.length > 0 && (
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input 
+              type="text"
+              placeholder="Search projects by title, description or skills..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-4 py-2.5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#2A3446] rounded-xl text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-700 dark:text-slate-200"
+            />
+          </div>
+          <div className="flex gap-3">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-3 py-2.5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#2A3446] rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer"
+            >
+              <option value="ALL">All Status</option>
+              <option value="PAYMENT_HELD">Ready to Start</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="SUBMITTED">Submitted</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="DISPUTED">Disputed</option>
+            </select>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="px-3 py-2.5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#2A3446] rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer"
+            >
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="budget_high">Budget: High to Low</option>
+              <option value="budget_low">Budget: Low to High</option>
+            </select>
+          </div>
+        </div>
+      )}
 
       {tasks.length === 0 ? (
         <div className="flex flex-col items-center py-20 gap-4">
@@ -105,9 +165,17 @@ export default function ActiveProjects() {
             <Briefcase className="w-4 h-4" /> Browse Available Jobs
           </button>
         </div>
+      ) : filteredTasks.length === 0 ? (
+        <div className="flex flex-col items-center py-16 gap-3 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446]">
+          <div className="w-12 h-12 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-center">
+            <Search className="w-5 h-5 text-slate-400" />
+          </div>
+          <p className="font-semibold text-slate-700 dark:text-slate-300 text-sm">No matches found</p>
+          <button onClick={() => { setSearchQuery(''); setStatusFilter('ALL'); }} className="text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:underline">Clear filters</button>
+        </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {tasks.map(task => {
+          {filteredTasks.map(task => {
             const sm = STATUS_META[task.status] || { label: task.status, cls: 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-700/40 dark:text-slate-400 dark:border-slate-600/50', dot: 'bg-slate-400', gradient: 'from-slate-400 to-slate-300', progress: 0, leftBar: 'border-l-slate-300' };
               return (
               <div key={task._id}
@@ -126,9 +194,25 @@ export default function ActiveProjects() {
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3">{task.description}</p>
 
+                  {task.techSkills?.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mb-2">
+                      {task.techSkills.slice(0, 4).map(s => (
+                        <span key={s}
+                          className="bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-full text-[10px] font-semibold whitespace-nowrap">
+                          {s}
+                        </span>
+                      ))}
+                      {task.techSkills.length > 4 && (
+                        <span className="bg-slate-100 dark:bg-slate-700/40 text-slate-400 dark:text-slate-500 px-2 py-1 flex items-center justify-center rounded-full text-[10px] font-semibold whitespace-nowrap">
+                          +{task.techSkills.length - 4}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
                   {task.status !== 'REFUNDED' && (
-                    <div className="mb-4">
-                      <div className="flex items-center justify-between mb-1">
+                    <div className="mt-auto mb-4">
+                      <div className="flex flex-end items-center justify-between mb-1">
                         <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">Progress</span>
                         <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">{sm.progress}%</span>
                       </div>
@@ -141,7 +225,7 @@ export default function ActiveProjects() {
                     </div>
                   )}
 
-                  <div className="mt-auto pt-4 border-t border-slate-100 dark:border-[#2A3446] flex flex-col sm:flex-row sm:items-center justify-between gap-3" onClick={e => e.stopPropagation()}>
+                  <div className="pt-4 border-t border-slate-100 dark:border-[#2A3446] flex flex-col sm:flex-row sm:items-center justify-between gap-3" onClick={e => e.stopPropagation()}>
                     <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 shrink-0">
                       <span className="flex items-center gap-0.5 font-extrabold text-emerald-600 dark:text-emerald-400">
                         <IndianRupee className="w-3 h-3" />
