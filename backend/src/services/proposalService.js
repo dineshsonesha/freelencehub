@@ -7,13 +7,13 @@ class ProposalService {
     const {
       taskId,
       bidAmount,
-      deliveryTime,
+      deliveryDays,
       estimatedDuration,
       message,
       coverLetter,
     } = proposalData;
 
-    const finalDeliveryTime = deliveryTime || estimatedDuration;
+    const finalDeliveryDays = parseInt(deliveryDays || estimatedDuration, 10);
     const finalMessage      = message      || coverLetter;
 
     const developer = await User.findById(developerId);
@@ -39,7 +39,7 @@ class ProposalService {
       taskId,
       developerId,
       bidAmount,
-      deliveryTime: finalDeliveryTime,
+      deliveryDays: finalDeliveryDays,
       message:      finalMessage,
       status: 'PENDING'
     });
@@ -95,6 +95,7 @@ class ProposalService {
     }
 
     proposal.status = 'ACCEPTED';
+    proposal.acceptedAt = new Date();
     await proposal.save();
 
     await Proposal.updateMany(
@@ -105,6 +106,8 @@ class ProposalService {
     task.developerId        = proposal.developerId;
     task.acceptedBidAmount  = proposal.bidAmount;
     task.acceptedProposalId = proposal._id;
+    task.startDate          = proposal.acceptedAt;
+    task.deadline           = new Date(proposal.acceptedAt.getTime() + proposal.deliveryDays * 24 * 60 * 60 * 1000);
     await task.save();
 
     return proposal.populate('developerId', 'name email profilePicture');
@@ -143,7 +146,9 @@ class ProposalService {
     }
 
     proposal.bidAmount = updateData.bidAmount || proposal.bidAmount;
-    proposal.deliveryTime = updateData.deliveryTime || proposal.deliveryTime;
+    if (updateData.deliveryDays) {
+      proposal.deliveryDays = parseInt(updateData.deliveryDays, 10) || proposal.deliveryDays;
+    }
     proposal.message = updateData.message || proposal.message;
 
     await proposal.save();

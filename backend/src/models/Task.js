@@ -26,10 +26,21 @@ const taskSchema = new mongoose.Schema({
     required: [true, 'Budget is required'],
     min: [0, 'Budget must be positive']
   },
-  duration: {
-    type: String,
-    required: [true, 'Duration is required'],
-    trim: true
+  proposalDeadline: {
+    type: Date,
+    default: null
+  },
+  startDate: {
+    type: Date,
+    default: null
+  },
+  deadline: {
+    type: Date,
+    default: null
+  },
+  completedAt: {
+    type: Date,
+    default: null
   },
   techSkills: {
     type: [String],
@@ -38,7 +49,7 @@ const taskSchema = new mongoose.Schema({
   status: {
     type: String,
     enum: {
-      values: ['OPEN', 'PAYMENT_HELD', 'IN_PROGRESS', 'SUBMITTED', 'COMPLETED', 'DISPUTED', 'CANCELLED'],
+      values: ['OPEN', 'PAYMENT_HELD', 'IN_PROGRESS', 'SUBMITTED', 'auto_submitted', 'COMPLETED', 'DISPUTED', 'CANCELLED'],
       message: '{VALUE} is not a valid status'
     },
     default: 'OPEN'

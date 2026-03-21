@@ -79,6 +79,11 @@ class TaskService {
       }
     }
 
+    if (taskObj.deadline) {
+      const diffMs = new Date(taskObj.deadline) - new Date();
+      taskObj.daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    }
+
     return taskObj;
   }
 
@@ -209,13 +214,50 @@ class TaskService {
       err.statusCode = 400;
       throw err;
     }
-    const allowed = ['title', 'description', 'budget', 'duration', 'techSkills'];
+    const allowed = ['title', 'description', 'budget', 'proposalDeadline', 'techSkills'];
     allowed.forEach(key => {
       if (data[key] !== undefined) {
         task[key] = key === 'techSkills' ? validateTags(data[key], 'tech skills') : data[key];
       }
     });
     await task.save();
+    return task;
+  }
+
+  async extendDeadline(taskId, clientId, extraDays) {
+    const task = await Task.findById(taskId);
+    if (!task) {
+      const err = new Error('Task not found');
+      err.statusCode = 404;
+      throw err;
+    }
+    if (task.clientId.toString() !== clientId.toString()) {
+      const err = new Error('Only the task owner can extend the deadline');
+      err.statusCode = 403;
+      throw err;
+    }
+    const activeStatues = ['PAYMENT_HELD', 'IN_PROGRESS'];
+    if (!activeStatues.includes(task.status)) {
+      const err = new Error('You can only extend the deadline for active tasks (in progress)');
+      err.statusCode = 400;
+      throw err;
+    }
+    const days = parseInt(extraDays, 10);
+    if (!days || days <= 0) {
+      const err = new Error('Must provide a positive number of days to extend');
+      err.statusCode = 400;
+      throw err;
+    }
+    if (!task.deadline) {
+      const err = new Error('Task does not have a deadline set yet');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const currentDeadline = new Date(task.deadline);
+    task.deadline = new Date(currentDeadline.getTime() + days * 24 * 60 * 60 * 1000);
+    await task.save();
+
     return task;
   }
 

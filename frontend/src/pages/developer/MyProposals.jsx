@@ -175,9 +175,10 @@ export default function MyProposals() {
                         <span className="flex items-center gap-1 font-extrabold text-emerald-600 dark:text-emerald-400">
                           <IndianRupee className="w-3.5 h-3.5" />{p.bidAmount ? Number(p.bidAmount).toLocaleString('en-IN') : '—'}
                         </span>
-                        {(p.deliveryTime || p.estimatedDuration) && (
+                        {(p.deliveryDays || p.deliveryTime || p.estimatedDuration) && (
                           <span className="flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5 text-slate-400" />{p.deliveryTime || p.estimatedDuration}
+                            <Clock className="w-3.5 h-3.5 text-slate-400" />
+                            {p.deliveryDays ? `${p.deliveryDays} Days` : (p.deliveryTime || p.estimatedDuration)}
                           </span>
                         )}
                         <span className="tabular-nums">{fmt(p.createdAt)}</span>

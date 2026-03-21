@@ -19,6 +19,7 @@ router.get('/:id/detail',                                                     ta
 router.get('/:id', taskController.getTaskById);
 router.put('/:id', roleCheck('CLIENT'), taskController.updateTask);
 router.put('/:id/status',  taskController.updateTaskStatus);
+router.put('/:id/extend-deadline', roleCheck('CLIENT'), taskController.extendDeadline);
 router.put('/:id/assign',  taskController.assignDeveloper);
 router.put('/:id/submit',   roleCheck('DEVELOPER'), taskController.submitTask);
 router.post('/:id/dispute', taskController.raiseDispute);

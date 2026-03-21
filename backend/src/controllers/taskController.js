@@ -105,6 +105,16 @@ class TaskController {
     }
   }
 
+  async extendDeadline(req, res) {
+    try {
+      const { extraDays } = req.body;
+      const task = await taskService.extendDeadline(req.params.id, req.user.userId, extraDays);
+      res.status(200).json({ success: true, data: task });
+    } catch (error) {
+      res.status(400).json({ success: false, error: error.message });
+    }
+  }
+
   async assignDeveloper(req, res) {
     try {
       const { developerId } = req.body;

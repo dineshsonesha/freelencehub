@@ -16,10 +16,10 @@ const proposalSchema = new mongoose.Schema({
     required: [true, 'Bid amount is required'],
     min: [0, 'Bid amount must be positive']
   },
-  deliveryTime: {
-    type: String,
-    required: [true, 'Delivery time is required'],
-    trim: true
+  deliveryDays: {
+    type: Number,
+    required: [true, 'Delivery days are required'],
+    min: [1, 'Delivery days must be at least 1']
   },
   message: {
     type: String,
@@ -33,6 +33,10 @@ const proposalSchema = new mongoose.Schema({
       message: '{VALUE} is not a valid status'
     },
     default: 'PENDING'
+  },
+  acceptedAt: {
+    type: Date,
+    default: null
   },
   createdAt: {
     type: Date,

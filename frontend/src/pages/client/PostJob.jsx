@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { tasksApi } from '../../lib/api';
 import { Loader2, PlusCircle, Tag, X } from 'lucide-react';
@@ -10,7 +10,7 @@ export default function PostJob() {
   const [loading, setLoading]         = useState(false);
   const [skillPicker, setSkillPicker] = useState('');
   const [form, setForm] = useState({
-    title: '', description: '', budget: '', duration: '', techSkills: [],
+    title: '', description: '', budget: '', proposalDeadline: '', techSkills: [],
   });
 
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
@@ -44,7 +44,7 @@ export default function PostJob() {
         title:       form.title,
         description: form.description,
         budget:      parseFloat(form.budget),
-        duration:    form.duration,
+        proposalDeadline: new Date(form.proposalDeadline).toISOString(),
         techSkills:  form.techSkills,
       });
       if (res.success) {
@@ -97,8 +97,8 @@ export default function PostJob() {
                 </div>
               </div>
 
-              <F label="Expected Duration" value={form.duration} onChange={set('duration')}
-                placeholder="e.g. 2 weeks, 1 month" required />
+               <F label="Proposal Deadline" type="date" value={form.proposalDeadline} onChange={set('proposalDeadline')}
+                required min={new Date().toISOString().split('T')[0]} />
             </div>
 
             <div>

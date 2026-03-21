@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { proposalsApi, tasksApi, walletApi } from '../../lib/api';
 import {
@@ -354,12 +354,14 @@ export default function Proposals() {
                           <p className="text-sm font-extrabold text-emerald-700">Rs.{p.bidAmount?.toLocaleString()}</p>
                         </div>
                       </div>
-                      {(p.deliveryTime || p.estimatedDuration) && (
+                      {(p.deliveryDays || p.deliveryTime || p.estimatedDuration) && (
                         <div className="flex items-center gap-2 bg-slate-50 border border-slate-100 px-3 py-2 rounded-xl flex-1">
                           <CalendarClock className="w-3.5 h-3.5 text-slate-400 shrink-0"/>
                           <div>
                             <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wide">Delivery</p>
-                            <p className="text-sm font-extrabold text-slate-700">{p.deliveryTime || p.estimatedDuration}</p>
+                            <p className="text-sm font-extrabold text-slate-700">
+                              {p.deliveryDays ? `${p.deliveryDays} Days` : (p.deliveryTime || p.estimatedDuration)}
+                            </p>
                           </div>
                         </div>
                       )}

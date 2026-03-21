@@ -23,6 +23,8 @@ const adminRoutes = require('./src/routes/adminRoutes');
 const notificationRoutes = require('./src/routes/notificationRoutes');
 const chatbotRoutes = require('./src/routes/chatbotRoutes');
 
+require('./src/cron/autoSubmitTask');
+
 const app = express();
 const server = http.createServer(app);
 
