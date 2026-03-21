@@ -40,17 +40,37 @@ const AIFloatChat = ({ role = 'client' }) => {
     if (open) setTimeout(() => endRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
   }, [open, msgs]);
 
-  const send = (text) => {
+  const send = async (text) => {
     const t = (text || input).trim();
     if (!t) return;
     setInput('');
-    setMsgs((m) => [...m, { from: 'user', text: t }]);
+    
+    const newMsgs = [...msgs, { from: 'user', text: t }];
+    setMsgs(newMsgs);
     setLoading(true);
-    setTimeout(() => {
-      setMsgs((m) => [...m, { from: 'ai', text: REPLIES[aiIdx % REPLIES.length] }]);
-      aiIdx++;
+
+    try {
+      const response = await fetch('http://localhost:5000/api/chatbot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          message: t,
+          history: msgs.slice(1) // send previous messages (excluding the first greeting)
+        }),
+      });
+      
+      const data = await response.json();
+      if (data.success) {
+        setMsgs([...newMsgs, { from: 'ai', text: data.data.reply }]);
+      } else {
+        setMsgs([...newMsgs, { from: 'ai', text: "Sorry, I'm having trouble connecting to my brain right now." }]);
+      }
+    } catch (error) {
+      console.error("Chat error:", error);
+      setMsgs([...newMsgs, { from: 'ai', text: "Error: Could not reach the server." }]);
+    } finally {
       setLoading(false);
-    }, 1100);
+    }
   };
 
   return (
@@ -100,7 +120,7 @@ const AIFloatChat = ({ role = 'client' }) => {
                     boxShadow: 1,
                   }}
                 >
-                  <Typography variant="body2" lineHeight={1.5}>{m.text}</Typography>
+                  <Typography variant="body2" lineHeight={1.5} dangerouslySetInnerHTML={{ __html: m.text.replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\*(.*?)\*/g, "<em>$1</em>").replace(/\n/g, "<br/>") }} />
                 </Box>
               </Box>
             ))}
@@ -141,7 +161,27 @@ const AIFloatChat = ({ role = 'client' }) => {
               fullWidth size="small" placeholder="Ask anything…"
               value={input} onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), send())}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: '20px',
+                  backgroundColor: 'transparent',
+                  '& fieldset': {
+                    borderColor: 'divider',
+                  },
+                  '&:hover fieldset': {
+                    borderColor: 'text.secondary',
+                  },
+                  '&.Mui-focused fieldset': {
+                    borderColor: accent,
+                  }
+                },
+                '& .MuiInputBase-root': {
+                  backgroundColor: 'transparent !important',
+                },
+                '& .MuiInputBase-input': {
+                  backgroundColor: 'transparent !important',
+                }
+              }}
             />
             <IconButton
               size="small" onClick={() => send()} disabled={!input.trim() || loading}
@@ -175,3 +215,5 @@ const AIFloatChat = ({ role = 'client' }) => {
 };
 
 export default AIFloatChat;
+
+

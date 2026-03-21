@@ -3,7 +3,10 @@ import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
 import { notificationsApi } from '../lib/api';
 
-const NotificationContext = createContext();
+const NotificationContext = (import.meta.hot?.data?.NotificationContext) ?? createContext();
+if (import.meta.hot) {
+  import.meta.hot.data.NotificationContext = NotificationContext;
+}
 
 export const useNotifications = () => {
   const context = useContext(NotificationContext);

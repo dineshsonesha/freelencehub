@@ -21,6 +21,7 @@ const monitoringRoutes = require('./src/routes/monitoringRoutes');
 const projectRoutes = require('./src/routes/projectRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
 const notificationRoutes = require('./src/routes/notificationRoutes');
+const chatbotRoutes = require('./src/routes/chatbotRoutes');
 
 const app = express();
 const server = http.createServer(app);
@@ -133,6 +134,7 @@ app.use('/api/monitoring', monitoringRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/chatbot', chatbotRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ success: false, error: 'Route not found' });

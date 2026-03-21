@@ -52,6 +52,7 @@ export const usersApi = {
   toggleBlock:               (id)  => api.patch(`/users/${id}/block`, {}),
   getProfile:                ()    => api.get('/users/profile'),
   update:                    (data)=> api.put('/users/profile', data),
+  updatePassword:            (data)=> api.put('/users/password', data),
   getDevelopers:             ()    => api.get('/users/developers'),
   addPortfolioItem:          (data)=> api.post('/users/portfolio', data),
   deletePortfolioItem:       (id)  => api.delete(`/users/portfolio/${id}`),

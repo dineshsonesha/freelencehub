@@ -530,6 +530,33 @@ class UserService {
       expiresIn: '30d'
     });
   }
+
+    async updatePassword(userId, currentPassword, newPassword) {
+      if (!currentPassword) throw new Error('Current password is required');
+      if (!newPassword) throw new Error('New password is required');
+
+      const user = await User.findById(userId);
+      if (!user) {
+        throw new Error('User not found');
+      }
+      if (user.authProvider !== 'LOCAL') {
+        throw new Error('You cannot change password for an account registered via Google.');
+      }
+      
+      const isPasswordValid = await bcrypt.compare(currentPassword, user.password);    
+      if (!isPasswordValid) {
+        throw new Error('Invalid current password');
+      }
+
+      const pwError = this.validatePasswordStrength(newPassword);
+      if (pwError) throw new Error(pwError);
+
+      const hashedPassword = await bcrypt.hash(newPassword, 12);
+      user.password = hashedPassword;
+      await user.save();
+
+      return { message: 'Password updated successfully' };
+    }
 }
 
 module.exports = new UserService();

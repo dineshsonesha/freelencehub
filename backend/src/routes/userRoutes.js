@@ -48,6 +48,5 @@ router.post('/portfolio', auth, roleCheck('DEVELOPER'), userController.addPortfo
 router.delete('/portfolio/:itemId', auth, roleCheck('DEVELOPER'), userController.deletePortfolioItem);
 router.patch('/:id/block', auth, roleCheck('ADMIN'), userController.toggleBlock);
 router.get('/:id', auth, roleCheck('ADMIN'), userController.getUserById);
-router.put('/profile', auth, userController.updateProfile);
-
+router.put('/profile', auth, userController.updateProfile);router.put('/password', auth, userController.updatePassword);
 module.exports = router;
