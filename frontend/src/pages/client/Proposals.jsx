@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { proposalsApi, tasksApi, walletApi } from '../../lib/api';
 import {
   CheckCircle, XCircle, Loader2, IndianRupee, Clock,
-  ChevronLeft, FileText, MessageSquare, Zap, ShieldCheck,
+  ChevronLeft, ChevronRight, FileText, MessageSquare, Zap, ShieldCheck,
   CircleDot, Mail, CalendarClock,
 } from 'lucide-react';
 import swal from '../../utils/swal';
@@ -224,10 +224,21 @@ export default function Proposals() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-fade-in">
-      <button onClick={() => navigate(-1)}
-        className="flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800 transition-colors bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm w-fit">
-        <ChevronLeft className="w-4 h-4"/> Back
-      </button>
+      <nav className="flex items-center gap-1.5 text-sm" aria-label="Breadcrumb">
+        <button onClick={() => navigate('/client/dashboard')}
+          className="text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors font-medium">
+          Dashboard
+        </button>
+        <ChevronRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0" />
+        <button onClick={() => navigate('/client/my-jobs')}
+          className="text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors font-medium">
+          My Jobs
+        </button>
+        <ChevronRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0" />
+        <span className="text-slate-800 dark:text-slate-200 font-semibold truncate max-w-xs cursor-default">
+          {task?.title ? task.title.charAt(0).toUpperCase() + task.title.slice(1) : 'Proposals'}
+        </span>
+      </nav>
 
       {task && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -257,29 +268,29 @@ export default function Proposals() {
               </span>
             </div>
 
-            <div className="border-t border-slate-100 pt-5">
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-3">Project Workflow</p>
-              <div className="flex items-center gap-1">
-                {STEPS.filter((_, i) => i !== 1).map((step, i) => {
+            <div className="border-t border-slate-100 dark:border-slate-800/60 pt-5">
+              <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Project Workflow</p>
+              <div className="flex items-center w-full">
+                {STEPS.filter((_, i) => i !== 1).map((step, i, arr) => {
                   const si = stepIndex(task.status);
                   const realIdx = [0, 2, 3, 4][i];
                   const done   = si > realIdx;
                   const active = si === realIdx;
                   return (
-                    <div key={step.key} className="flex items-center flex-1">
-                      <div className="flex-1 flex flex-col items-center gap-1">
+                    <div key={step.key} className={`flex items-center ${i < arr.length - 1 ? 'flex-1' : ''}`}>
+                      <div className="flex flex-col items-center gap-1 shrink-0 w-[90px]">
                         <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all ${
                           done   ? 'bg-emerald-600 border-emerald-600 text-white' :
-                          active ? 'bg-white border-indigo-500 text-indigo-600' :
-                                   'bg-white border-slate-200 text-slate-400'
+                          active ? 'bg-white dark:bg-slate-900 border-indigo-500 text-indigo-600 dark:text-indigo-400' :
+                                   'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500'
                         }`}>
                           {done ? <CheckCircle className="w-4 h-4"/> : <CircleDot className="w-4 h-4"/>}
                         </div>
                         <span className={`text-[10px] text-center leading-tight font-medium ${
-                          active ? 'text-indigo-700' : done ? 'text-slate-500' : 'text-slate-400'
+                          active ? 'text-indigo-700 dark:text-indigo-400' : done ? 'text-slate-500 dark:text-slate-300' : 'text-slate-400 dark:text-slate-500'
                         }`}>{step.label}</span>
                       </div>
-                      {i < 3 && <div className={`h-0.5 flex-1 -mt-4 mx-1 rounded ${si > realIdx ? 'bg-emerald-500' : 'bg-slate-200'}`}/>}
+                      {i < arr.length - 1 && <div className={`h-0.5 flex-1 -mt-4 mx-2 rounded ${si > realIdx ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'}`}/>}
                     </div>
                   );
                 })}
