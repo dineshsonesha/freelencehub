@@ -240,7 +240,7 @@ export default function TaskArbitration() {
     <div className="max-w-7xl mx-auto space-y-4">
 
       <div className="flex items-center gap-2 text-sm font-medium px-1">
-        <button onClick={() => navigate('/admin/disputes')} className={`transition-colors ${isDark ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-800'}`}>Disputes</button>
+        <button onClick={() => navigate(-1)} className={`transition-colors ${isDark ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-800'}`}>Back</button>
         <span className={isDark ? 'text-slate-600' : 'text-slate-300'}>/</span>
         <span className={`capitalize font-bold ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>{task.title}</span>
       </div>

@@ -475,17 +475,25 @@ export default function AdminDashboard() {
                     </td>
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-2">
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(c.clientName)}`}>
-                          {initials(c.clientName || 'C')}
-                        </div>
+                          {c.clientPfp ? (
+                            <img src={c.clientPfp} alt="Client" className="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm" />
+                          ) : (
+                            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(c.clientName)}`}>
+                              {initials(c.clientName || 'C')}
+                            </div>
+                          )}
                         <span className="text-slate-500 truncate max-w-[110px]">{c.clientName || '—'}</span>
                       </div>
                     </td>
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-2">
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(c.developerName)}`}>
-                          {initials(c.developerName || 'D')}
-                        </div>
+                          {c.developerPfp ? (
+                            <img src={c.developerPfp} alt="Developer" className="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm" />
+                          ) : (
+                            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(c.developerName)}`}>
+                              {initials(c.developerName || 'D')}
+                            </div>
+                          )}
                         <span className="text-slate-500 truncate max-w-[110px]">{c.developerName || '—'}</span>
                       </div>
                     </td>
@@ -542,17 +550,25 @@ export default function AdminDashboard() {
                     </td>
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-2">
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(d.clientName)}`}>
-                          {initials(d.clientName)}
-                        </div>
+                          {d.clientPfp ? (
+                            <img src={d.clientPfp} alt="Client" className="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm" />
+                          ) : (
+                            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(d.clientName)}`}>
+                              {initials(d.clientName)}
+                            </div>
+                          )}
                         <span className="text-slate-500 truncate max-w-[110px]">{d.clientName}</span>
                       </div>
                     </td>
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-2">
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(d.developerName)}`}>
-                          {initials(d.developerName)}
-                        </div>
+                          {d.developerPfp ? (
+                            <img src={d.developerPfp} alt="Developer" className="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm" />
+                          ) : (
+                            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(d.developerName)}`}>
+                              {initials(d.developerName)}
+                            </div>
+                          )}
                         <span className="text-slate-500 truncate max-w-[110px]">{d.developerName}</span>
                       </div>
                     </td>
@@ -613,9 +629,13 @@ export default function AdminDashboard() {
                   >
                     <td className="px-6 py-3">
                       <div className="flex items-center gap-3">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${avatarBg(u.name)}`}>
-                          {initials(u.name)}
-                        </div>
+                          {u.profilePicture ? (
+                            <img src={u.profilePicture} alt="User" className="w-8 h-8 rounded-full object-cover shrink-0 shadow-sm" />
+                          ) : (
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${avatarBg(u.name)}`}>
+                              {initials(u.name)}
+                            </div>
+                          )}
                         <div>
                           <p className="font-semibold text-slate-800 leading-tight">{u.name || '—'}</p>
                           <p className="text-[10px] text-slate-400 mt-0.5">{u.email}</p>
@@ -663,9 +683,13 @@ export default function AdminDashboard() {
                   >
                     <div className="flex items-center gap-3 mb-2.5">
                       <span className={`text-sm font-black w-5 text-center shrink-0 tabular-nums ${rankColor}`}>#{idx + 1}</span>
-                      <div className={`w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${avatarBg(dev.name)}`}>
-                        {initials(dev.name)}
-                      </div>
+                        {dev.profilePicture ? (
+                          <img src={dev.profilePicture} alt="User" className="w-7 h-7 rounded-full object-cover shrink-0 shadow-sm" />
+                        ) : (
+                          <div className={`w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${avatarBg(dev.name)}`}>
+                            {initials(dev.name)}
+                          </div>
+                        )}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline justify-between gap-2">
                           <p className="text-sm font-semibold text-slate-800 truncate">{dev.name}</p>

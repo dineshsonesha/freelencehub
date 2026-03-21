@@ -193,12 +193,9 @@ export default function Commissions() {
 
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                        </div>
+                        
                         <div>
                           <p className="font-semibold text-slate-800 max-w-[200px] truncate leading-tight text-sm">{r.taskTitle}</p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">Completed job</p>
                         </div>
                       </div>
                     </td>
@@ -206,9 +203,13 @@ export default function Commissions() {
                     <td className="px-5 py-4">
                       {r.clientName ? (
                         <div className="flex items-center gap-2">
-                          <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(r.clientName)}`}>
-                            {initials(r.clientName)}
-                          </div>
+                            {r.clientPfp ? (
+                              <img src={r.clientPfp} alt="Client" className="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm" />
+                            ) : (
+                              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(r.clientName)}`}>
+                                {initials(r.clientName)}
+                              </div>
+                            )}
                           <span className="text-slate-600 truncate max-w-[100px] text-xs">{r.clientName}</span>
                         </div>
                       ) : <span className="text-slate-300 text-xs">—</span>}
@@ -217,9 +218,13 @@ export default function Commissions() {
                     <td className="px-5 py-4">
                       {r.developerName ? (
                         <div className="flex items-center gap-2">
-                          <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(r.developerName)}`}>
-                            {initials(r.developerName)}
-                          </div>
+                            {r.developerPfp ? (
+                              <img src={r.developerPfp} alt="Developer" className="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm" />
+                            ) : (
+                              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0 ${avatarBg(r.developerName)}`}>
+                                {initials(r.developerName)}
+                              </div>
+                            )}
                           <span className="text-slate-600 truncate max-w-[100px] text-xs">{r.developerName}</span>
                         </div>
                       ) : <span className="text-slate-300 text-xs">—</span>}

@@ -296,9 +296,13 @@ export default function ManageUsers() {
 
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
-                            <div className={`w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${rm.avatar}`}>
-                              {initials(u.name)}
-                            </div>
+                            {u.profilePicture ? (
+                              <img src={u.profilePicture} alt="User" className="w-9 h-9 rounded-full object-cover shrink-0 shadow-sm" />
+                            ) : (
+                              <div className={`w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${rm.avatar}`}>
+                                {initials(u.name)}
+                              </div>
+                            )}
                             <p className={`font-semibold text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>{u.name}</p>
                           </div>
                         </td>

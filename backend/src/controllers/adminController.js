@@ -125,6 +125,7 @@ class AdminController {
             userId:            '$_id',
             name:              { $ifNull: ['$user.name', 'Unknown'] },
             email:             '$user.email',
+              profilePicture:    '$user.profilePicture',
             completedProjects: 1,
             totalEarnings:     1,
           }},
@@ -138,14 +139,14 @@ class AdminController {
         User.find({ role: { $in: ['CLIENT','DEVELOPER'] } })
           .sort({ createdAt: -1 })
           .limit(6)
-          .select('name email role isActive createdAt')
+          .select('name email role isActive createdAt profilePicture')
           .lean(),
 
         Task.find({ status: 'DISPUTED' })
           .sort({ updatedAt: -1 })
           .limit(5)
-          .populate('clientId',    'name')
-          .populate('developerId', 'name')
+          .populate('clientId', 'name profilePicture')
+          .populate('developerId', 'name profilePicture')
           .lean(),
       ]);
 
@@ -155,8 +156,8 @@ class AdminController {
       const commSourceIds = latestCommsRaw.map(c => c.sourceId).filter(Boolean);
       const taskDocs  = commSourceIds.length
         ? await Task.find({ _id: { $in: commSourceIds } })
-            .populate('clientId',    'name')
-            .populate('developerId', 'name')
+            .populate('clientId', 'name profilePicture')
+            .populate('developerId', 'name profilePicture')
             .lean()
         : [];
       const taskMap = {};
@@ -173,8 +174,8 @@ class AdminController {
         const txTaskIds = txFallback.map(t => t.referenceId).filter(Boolean);
         if (txTaskIds.length) {
           const fallbackTasks = await Task.find({ _id: { $in: txTaskIds } })
-            .populate('clientId',    'name')
-            .populate('developerId', 'name')
+            .populate('clientId', 'name profilePicture')
+            .populate('developerId', 'name profilePicture')
             .lean();
           fallbackTasks.forEach(t => { taskMap[t._id.toString()] = t; });
         }
@@ -186,7 +187,9 @@ class AdminController {
           id:               c._id,
           taskTitle:        task ? capitalize(task.title) : null,
           clientName:       task?.clientId?.name    || null,
+          clientPfp:        task?.clientId?.profilePicture || null,
           developerName:    task?.developerId?.name || null,
+          developerPfp:     task?.developerId?.profilePicture || null,
           projectValue:     round2(task ? (task.acceptedBidAmount || task.budget || 0) : 0),
           commissionAmount: round2(c.amount),
           date:             c.createdAt,
@@ -223,7 +226,9 @@ class AdminController {
           id:            d._id,
           title:         capitalize(d.title),
           clientName:    d.clientId?.name    || 'Client',
+          clientPfp:     d.clientId?.profilePicture || null,
           developerName: d.developerId?.name || 'Developer',
+          developerPfp:  d.developerId?.profilePicture || null,
           amount,
           daysOpen,
           priority: amount >= 15000 ? 'high' : amount >= 7000 ? 'medium' : 'low',
@@ -275,8 +280,8 @@ class AdminController {
 
       const tasks = taskIds.length
         ? await Task.find({ _id: { $in: taskIds } })
-            .populate('clientId',    'name email')
-            .populate('developerId', 'name email')
+            .populate('clientId',    'name email profilePicture')
+            .populate('developerId', 'name email profilePicture')
             .lean()
         : [];
 
@@ -290,7 +295,7 @@ class AdminController {
       if (orphanIds.length) {
         const txns = await Transaction.find({ referenceId: { $in: orphanIds } })
           .populate({ path: 'referenceId', select: 'title clientId developerId budget acceptedBidAmount',
-            populate: [{ path: 'clientId', select: 'name' }, { path: 'developerId', select: 'name' }] })
+            populate: [{ path: 'clientId', select: 'name profilePicture' }, { path: 'developerId', select: 'name profilePicture' }] })
           .lean();
         txns.forEach(tx => {
           if (tx.referenceId && typeof tx.referenceId === 'object') {
@@ -323,14 +328,16 @@ class AdminController {
       const commissions = allComms.map(c => {
         const task = taskMap[c.sourceId?.toString()] || null;
         return {
-          id:            c._id,
-          taskId:        c.sourceId,
-          taskTitle:     task ? capitalize(task.title) : null,
-          clientName:    task?.clientId?.name    || null,
-          developerName: task?.developerId?.name || null,
-          jobValue:      round2(task ? (task.acceptedBidAmount || task.budget || 0) : 0),
-          amount:        round2(c.amount),
-          date:          c.createdAt,
+          id:             c._id,
+          taskId:         c.sourceId,
+          taskTitle:      task ? capitalize(task.title) : null,
+          clientName:     task?.clientId?.name    || null,
+          clientPfp:      task?.clientId?.profilePicture || null,
+          developerName:  task?.developerId?.name || null,
+          developerPfp:   task?.developerId?.profilePicture || null,
+          jobValue:       round2(task ? (task.acceptedBidAmount || task.budget || 0) : 0),
+          amount:         round2(c.amount),
+          date:           c.createdAt,
         };
       });
 
