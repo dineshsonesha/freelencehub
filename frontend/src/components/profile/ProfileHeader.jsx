@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Camera, Mail, Phone, Calendar, User } from 'lucide-react';
+import { Camera, Mail, Phone, Calendar, User, Briefcase } from 'lucide-react';
 
 function initials(name) {
 	return (name || 'U')
@@ -17,11 +17,13 @@ export default function ProfileHeader({
 	phone,
 	joinDate,
 	availability,
+	experience,
 	avatar,
 	onAvatarChange,
 	onEdit,
 	subtitle,
 	theme = 'emerald',
+	isEditing = false,
 }) {
 	const inputRef = useRef(null);
 	const [dragging, setDragging] = useState(false);
@@ -133,6 +135,7 @@ export default function ProfileHeader({
 							</div>
 							{subtitle ? <p className="text-sm text-slate-600 dark:text-slate-300 mt-0.5">{subtitle}</p> : null}
 							<div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+								{experience ? <span className="inline-flex items-center gap-1"><Briefcase className="w-3 h-3" /> {experience}</span> : null}
 								{email ? <span className="inline-flex items-center gap-1"><Mail className="w-3 h-3" /> {email}</span> : null}
 								{phone ? <span className="inline-flex items-center gap-1"><Phone className="w-3 h-3" /> {phone}</span> : null}
 								{joinDate ? <span className="inline-flex items-center gap-1"><Calendar className="w-3 h-3" /> {joinDate}</span> : null}
@@ -144,7 +147,7 @@ export default function ProfileHeader({
 						onClick={onEdit}
 						className={`px-4 py-2 rounded-lg text-sm font-bold ${t.editBtn}`}
 					>
-						Edit Profile
+						{isEditing ? 'Save Profile' : 'Edit Profile'}
 					</button>
 				</div>
 			</div>

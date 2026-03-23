@@ -13,8 +13,8 @@ export default function AuthLayout() {
         </div>
 
         <div className="relative z-10 flex items-center space-x-2">
-           <div className="bg-indigo-600 p-2 rounded-lg">
-             <Briefcase className="h-6 w-6 text-white" />
+           <div className="flex items-center justify-center p-1 w-10 h-10">
+             <img src="/freelance.png" alt="Logo" className="w-full h-full object-contain" />
            </div>
            <span className="text-2xl font-bold tracking-tight">FreelanceHub</span>
         </div>
@@ -53,7 +53,12 @@ export default function AuthLayout() {
         <div className="relative z-10 flex items-center justify-between border-t border-slate-800 pt-8">
             <div className="flex -space-x-2">
                 {[1,2,3,4].map((i) => (
-                    <div key={i} className="h-8 w-8 rounded-full border-2 border-slate-900 bg-slate-700" />
+                    <img 
+                      key={i} 
+                      src={`/profile_img_${i}.avif`}
+                      alt={`Trusted Professional ${i}`}
+                      className="h-8 w-8 rounded-full border-2 border-slate-900 bg-slate-700 object-cover" 
+                    />
                 ))}
             </div>
             <div className="flex items-center space-x-1">

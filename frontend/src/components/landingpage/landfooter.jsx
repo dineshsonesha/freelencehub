@@ -112,8 +112,8 @@ const Landfooter = () => {
         <div className="relative max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-16 sm:py-20">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-14">
             <Link to="/" className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
-                <Code2 className="w-5 h-5 text-white" />
+              <div className="w-9 h-9 flex items-center justify-center">
+                <img src="/freelance.png" alt="Logo" className="w-full h-full object-contain" />
               </div>
               <span className="font-grotesk text-xl font-bold text-white">
                 Freelance <span className="text-blue-400">Hub</span>

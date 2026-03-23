@@ -5,8 +5,8 @@ export default function LinksSection({
   title = 'Links',
   icon,
   value,
-  onSave,
-  saving,
+  isEditing = false,
+  onChange,
   fields,
   theme = 'emerald',
 }) {
@@ -22,9 +22,9 @@ export default function LinksSection({
     <EditableSection
       title={title}
       icon={icon}
-      initialValue={value}
-      onSave={onSave}
-      saving={saving}
+      isEditing={isEditing}
+      value={value}
+      onChange={onChange}
       theme={theme}
       renderView={({ value: current }) => (
         <div className="space-y-2">

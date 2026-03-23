@@ -59,14 +59,12 @@ const AppSidebar = ({ navItems, role, collapsed, onToggle, mobileOpen, onClose, 
               sx={{
                 width: 32,
                 height: 32,
-                borderRadius: '8px',
-                background: `linear-gradient(135deg, ${accent}, ${accent}cc)`,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: 13 }}>F</Typography>
+              <img src="/freelance.png" alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
             </Box>
             <Typography variant="subtitle1" sx={{ fontWeight: 700, letterSpacing: '-0.3px' }}>
               FreelanceHub

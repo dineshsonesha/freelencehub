@@ -103,14 +103,11 @@ const Landnavbar = () => {
               style={{
                 width: 36,
                 height: 36,
-                borderRadius: 10,
                 display: 'grid',
                 placeItems: 'center',
-                background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 58%, #3b82f6 100%)',
-                boxShadow: '0 0 0 1px rgba(255,255,255,0.14), 0 8px 24px rgba(99,102,241,0.45)',
               }}
             >
-              <Code2 size={18} color="#fff" strokeWidth={2.2} />
+              <img src="/freelance.png" alt="Logo" style={{ width: 36, height: 36, objectFit: 'contain' }} />
             </div>
             <span
               style={{
