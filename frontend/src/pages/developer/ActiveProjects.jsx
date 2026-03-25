@@ -232,7 +232,7 @@ export default function ActiveProjects() {
                         {(task.acceptedBidAmount || task.budget) ? Number(task.acceptedBidAmount || task.budget).toLocaleString('en-IN') : '—'}
                       </span>
                       <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />{task.duration}
+                        <Clock className="w-3.5 h-3.5" />{task.proposalDeadline ? new Date(task.proposalDeadline).toLocaleDateString("en-IN") : '—'}
                       </span>
                       <span className="text-slate-300 dark:text-slate-600">{fmt(task.createdAt)}</span>
                     </div>

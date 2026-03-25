@@ -115,7 +115,7 @@ export default function AllProposals() {
                         <IndianRupee className="w-3.5 h-3.5" />{fmtCur(task.budget)}
                       </span>
                       <span className="flex items-center gap-1 text-slate-500">
-                        <Clock className="w-3.5 h-3.5" />{task.duration || '—'}
+                        <Clock className="w-3.5 h-3.5" />{task.proposalDeadline ? new Date(task.proposalDeadline).toLocaleDateString("en-IN") : '—'}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">

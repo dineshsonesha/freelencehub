@@ -308,8 +308,8 @@ export default function FindJobs() {
                     <span className="flex items-center gap-0.5 font-bold text-emerald-600 dark:text-emerald-400">
                       <IndianRupee className="w-3.5 h-3.5"/>{task.budget?.toLocaleString('en-IN')}
                     </span>
-                    {task.duration && (
-                      <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5 shrink-0"/>{task.duration}</span>
+                    {task.proposalDeadline && (
+                      <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5 shrink-0"/>{new Date(task.proposalDeadline).toLocaleDateString('en-IN')}</span>
                     )}
                     <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5 shrink-0"/>{timeAgo(task.createdAt)}</span>
                   </div>

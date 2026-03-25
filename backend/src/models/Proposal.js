@@ -16,10 +16,9 @@ const proposalSchema = new mongoose.Schema({
     required: [true, 'Bid amount is required'],
     min: [0, 'Bid amount must be positive']
   },
-  deliveryDays: {
-    type: Number,
-    required: [true, 'Delivery days are required'],
-    min: [1, 'Delivery days must be at least 1']
+  deliveryDate: {
+    type: Date,
+    required: [true, 'Delivery date is required']
   },
   message: {
     type: String,

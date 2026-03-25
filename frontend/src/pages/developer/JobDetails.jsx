@@ -188,7 +188,7 @@ export default function JobDetails() {
   const [loading,    setLoading]    = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [myProposal, setMyProposal] = useState(null);
-  const [form, setForm] = useState({ bidAmount: '', coverLetter: '', deliveryDays: '' });
+  const [form, setForm] = useState({ bidAmount: '', coverLetter: '', deliveryDate: '' });
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
 
   useEffect(() => {
@@ -218,7 +218,7 @@ export default function JobDetails() {
         taskId: id,
         bidAmount: parseFloat(form.bidAmount),
         coverLetter: form.coverLetter,
-        deliveryDays: parseInt(form.deliveryDays, 10),
+        deliveryDate: new Date(form.deliveryDate).toISOString(),
       });
       if (res.success) {
         swal.show({
@@ -394,10 +394,10 @@ export default function JobDetails() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Delivery Time (Days) <span className="text-rose-400">*</span></label>
+                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Delivery Date <span className="text-rose-400">*</span></label>
                     <input
-                      type="number" value={form.deliveryDays} onChange={set('deliveryDays')} required min="1"
-                      placeholder="e.g. 14"
+                      type="date" value={form.deliveryDate} onChange={set('deliveryDate')} required 
+                      min={new Date(Date.now() + 86400000).toISOString().split('T')[0]}
                       className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 transition-all bg-slate-50 dark:bg-slate-800/60 focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-slate-100"
                     />
                   </div>
@@ -498,13 +498,13 @@ export default function JobDetails() {
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">{fmtCur(task.budget)}</span>
               </div>
               <div className="flex items-center justify-between px-5 py-3">
-                <span className="text-slate-500 dark:text-slate-400 flex items-center gap-2"><Clock className="w-4 h-4" />Days Left</span>
+                <span className="text-slate-500 dark:text-slate-400 flex items-center gap-2"><Clock className="w-4 h-4" />Deadline</span>
                 <span className={`font-semibold ${
                   task.daysLeft < 0 ? 'text-rose-500 dark:text-rose-400' : 'text-slate-700 dark:text-slate-200'
                 }`}>
                   {task.daysLeft !== undefined 
                     ? (task.daysLeft < 0 ? 'Deadline passed' : `${task.daysLeft} days`) 
-                    : (task.duration || 'Not started')
+                    : (task.proposalDeadline ? new Date(task.proposalDeadline).toLocaleDateString('en-IN') : 'Not started')
                   }
                 </span>
               </div>

@@ -306,8 +306,8 @@ export default function JobDetail() {
             <Clock className="w-4.5 h-4.5 text-sky-500"/>
           </div>
           <div>
-            <p className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Duration</p>
-            <p className="text-sm font-extrabold text-slate-800">{task?.duration || '—'}</p>
+            <p className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Deadline</p>
+            <p className="text-sm font-extrabold text-slate-800">{task?.proposalDeadline ? new Date(task.proposalDeadline).toLocaleDateString('en-IN') : '—'}</p>
           </div>
         </div>
         <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3 hover:border-indigo-300 transition-colors">
@@ -478,8 +478,8 @@ export default function JobDetail() {
                         <span className="font-bold text-emerald-600">Rs.{(task?.acceptedBidAmount||task?.budget)?.toLocaleString('en-IN')}</span>
                       </div>
                       <div className="flex justify-between text-xs">
-                        <span className="text-slate-400">Duration</span>
-                        <span className="font-semibold text-slate-700">{task?.duration}</span>
+                        <span className="text-slate-400">Deadline</span>
+                        <span className="font-semibold text-slate-700">{task?.proposalDeadline ? new Date(task.proposalDeadline).toLocaleDateString('en-IN') : '—'}</span>
                       </div>
                       <div className="flex justify-between text-xs">
                         <span className="text-slate-400">Posted</span>

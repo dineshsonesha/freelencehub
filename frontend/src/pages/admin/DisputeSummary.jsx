@@ -162,9 +162,9 @@ export default function DisputeSummary() {
                       <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
                         <IndianRupee className="w-3.5 h-3.5" />{escrow.toLocaleString('en-IN')}
                       </span>
-                      {t.duration && (
+                      {t.proposalDeadline && (
                         <span className="inline-flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5 text-slate-400" />{t.duration}
+                          <Clock className="w-3.5 h-3.5 text-slate-400" />{new Date(t.proposalDeadline).toLocaleDateString('en-IN')}
                         </span>
                       )}
                       {reports.length > 0 && (

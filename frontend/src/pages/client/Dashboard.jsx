@@ -196,7 +196,7 @@ export default function ClientDashboard() {
                         <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 truncate capitalize">{job.title}</p>
                         <p className="text-[10px] text-slate-400 mt-0.5 sm:hidden flex items-center gap-1.5">
                           <IndianRupee className="w-2.5 h-2.5" />{(job.acceptedBidAmount || job.budget || 0).toLocaleString('en-IN')}
-                          <span>·</span>{job.duration}<span>·</span>{fmt(job.createdAt)}
+                          <span>·</span>{job.proposalDeadline ? fmt(job.proposalDeadline) : '—'}<span>·</span>{fmt(job.createdAt)}
                         </p>
                       </div>
 
@@ -215,7 +215,7 @@ export default function ClientDashboard() {
 
                       <div className="hidden sm:flex justify-end items-center gap-1">
                         <Clock className="w-3 h-3 text-slate-300 shrink-0" />
-                        <span className="text-[11px] text-slate-500 whitespace-nowrap">{job.duration}</span>
+                        <span className="text-[11px] text-slate-500 whitespace-nowrap">{job.proposalDeadline ? fmt(job.proposalDeadline) : '—'}</span>
                       </div>
 
                       <div className="hidden sm:flex justify-end">

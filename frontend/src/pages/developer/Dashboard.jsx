@@ -182,7 +182,7 @@ export default function DeveloperDashboard() {
                           <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 truncate capitalize leading-snug">{task.title}</p>
                           <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
                             <Clock className="w-2.5 h-2.5 shrink-0" />
-                            <span>{task.duration || '—'}</span>
+                            <span>{task.proposalDeadline ? new Date(task.proposalDeadline).toLocaleDateString('en-IN') : '—'}</span>
                             {task.clientId?.name && (<><span>·</span><span>{task.clientId.name}</span></>)}
                             <span>·</span><span>{fmt(task.createdAt)}</span>
                           </p>

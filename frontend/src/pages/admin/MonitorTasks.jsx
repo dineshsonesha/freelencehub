@@ -275,7 +275,7 @@ export default function MonitorTasks() {
                       </td>
 
                       <td className={`px-5 py-4 text-xs whitespace-nowrap ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                        {t.duration || '—'}
+                        {t.proposalDeadline ? new Date(t.proposalDeadline).toLocaleDateString('en-IN') : '—'}
                       </td>
 
                       <td className="px-5 py-4">

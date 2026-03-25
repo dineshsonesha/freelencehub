@@ -443,7 +443,7 @@ export default function TaskArbitration() {
                     {[
                       { k: 'Contract ID',    v: `#${task._id?.toString().slice(-8).toUpperCase()}` },
                       { k: 'Escrow (Total)', v: fmtCur(escrow), cls: 'font-extrabold text-emerald-600' },
-                      { k: 'Duration',       v: task.duration || '—' },
+                      { k: 'Deadline',       v: task.proposalDeadline ? new Date(task.proposalDeadline).toLocaleDateString('en-IN') : '—' },
                       { k: 'Posted',         v: fmtDate(task.createdAt) },
                       { k: 'Last Activity',  v: fmtDate(task.lastReportAt || task.updatedAt) },
                     ].map(({ k, v, cls }) => (

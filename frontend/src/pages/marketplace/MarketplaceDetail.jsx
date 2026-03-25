@@ -79,7 +79,7 @@ function MediaPreview({ gallery, activeMediaIndex, setActiveMediaIndex }) {
       <div className="relative bg-[#000000] rounded-xl overflow-hidden w-full flex-1 flex items-center justify-center shadow-inner min-h-0">
         {activeMedia ? (
           isVideo ? (
-            <video key={activeMedia} src={activeMedia} controls autoPlay muted loop
+            <video key={activeMedia} src={activeMedia} controls autoPlay muted defaultMuted loop
               className="w-full h-full object-contain"
               onError={() => setActiveMediaIndex(p => (p + 1 < gallery.length ? p + 1 : p))} />
           ) : (

@@ -694,9 +694,9 @@ export default function TaskMonitor() {
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <dt className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 shrink-0">
-                    <TimerIcon className="w-3.5 h-3.5" />Duration
+                    <TimerIcon className="w-3.5 h-3.5" />Deadline
                   </dt>
-                  <dd className="text-xs font-bold text-slate-800 dark:text-slate-200">{task.duration || '—'}</dd>
+                  <dd className="text-xs font-bold text-slate-800 dark:text-slate-200">{task.proposalDeadline ? new Date(task.proposalDeadline).toLocaleDateString("en-IN") : '—'}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <dt className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 shrink-0">

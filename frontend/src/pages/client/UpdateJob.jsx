@@ -94,19 +94,9 @@ export default function UpdateJob() {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] border-t-4 border-t-indigo-500 p-8 shadow-sm">
-
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50 flex items-center justify-center shrink-0">
-            <Pencil className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-          </div>
-          <div>
-            <h1 className="text-xl font-extrabold text-slate-800 dark:text-slate-100">Update Job</h1>
-            <p className="text-sm text-slate-400 dark:text-slate-500 mt-0.5">Edit your job listing details below.</p>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-[#2A3446] shadow-sm overflow-hidden">
+        <div className="h-1 bg-gradient-to-r from-indigo-500 to-violet-500" />
+        <form onSubmit={handleSubmit} className="space-y-6 p-8">
           <div className="space-y-5">
 
             <F label="Job Title" value={form.title} onChange={set('title')}

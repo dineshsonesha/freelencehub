@@ -258,9 +258,9 @@ export default function Proposals() {
               <span className="flex items-center gap-1.5 text-sm text-emerald-700 font-bold bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-100">
                 <IndianRupee className="w-3.5 h-3.5"/>{(task.acceptedBidAmount || task.budget)?.toLocaleString()}
               </span>
-              {task.duration && (
+              {task.proposalDeadline && (
                 <span className="flex items-center gap-1.5 text-sm text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                  <Clock className="w-3.5 h-3.5 text-slate-400"/>{task.duration}
+                  <Clock className="w-3.5 h-3.5 text-slate-400"/>{new Date(task.proposalDeadline).toLocaleDateString("en-IN")}
                 </span>
               )}
               <span className="flex items-center gap-1.5 text-sm text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100">
@@ -354,13 +354,13 @@ export default function Proposals() {
                           <p className="text-sm font-extrabold text-emerald-700">Rs.{p.bidAmount?.toLocaleString()}</p>
                         </div>
                       </div>
-                      {(p.deliveryDays || p.deliveryTime || p.estimatedDuration) && (
+                      {(p.deliveryDate || p.deliveryTime || p.estimatedDuration) && (
                         <div className="flex items-center gap-2 bg-slate-50 border border-slate-100 px-3 py-2 rounded-xl flex-1">
                           <CalendarClock className="w-3.5 h-3.5 text-slate-400 shrink-0"/>
                           <div>
                             <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wide">Delivery</p>
                             <p className="text-sm font-extrabold text-slate-700">
-                              {p.deliveryDays ? `${p.deliveryDays} Days` : (p.deliveryTime || p.estimatedDuration)}
+                              {p.deliveryDate ? new Date(p.deliveryDate).toLocaleDateString() : (p.deliveryTime || p.estimatedDuration)}
                             </p>
                           </div>
                         </div>
