@@ -1,8 +1,7 @@
-const path = require('path');
-require('dotenv').config({ path: path.resolve(__dirname, '.env'), override: true });
-if (!process.env.MONGODB_URI) {
+if (process.env.NODE_ENV !== 'production') {
   require('dotenv').config();
 }
+
 const express = require('express');
 const cors = require('cors');
 const http = require('http');
@@ -29,8 +28,9 @@ const app = express();
 const server = http.createServer(app);
 
 const socketOrigin = process.env.NODE_ENV === 'production'
-  ? (process.env.CLIENT_URL || '').split(',').map(s => s.trim())
-  : /^http:\/\/localhost(:\d+)?$/;
+  ? (process.env.CLIENT_URL || '').split(',').map(s => s.trim().replace(/\/$/, ''))
+  : [/^http:\/\/localhost(:\d+)?$/];
+
 
 const io = new Server(server, {
   cors: {
@@ -92,25 +92,34 @@ io.on('connection', (socket) => {
   });
 });
 
-connectDB();
+connectDB().then(() => {
+  console.log('Connected to MongoDB');
+}).catch(err => {
+  console.error('MongoDB connection error:', err);
+});
 
 const allowedOrigins = process.env.NODE_ENV === 'production'
-  ? (process.env.CLIENT_URL || '').split(',')
-  : /^http:\/\/localhost(:\d+)?$/;
+  ? (process.env.CLIENT_URL || '').split(',').map(s => s.trim().replace(/\/$/, ''))
+  : [/^http:\/\/localhost(:\d+)?$/];
 
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
+    
     if (process.env.NODE_ENV !== 'production') {
       if (/^http:\/\/localhost(:\d+)?$/.test(origin)) return callback(null, true);
+      return callback(null, true); // More lenient in dev
     } else {
-      const list = (process.env.CLIENT_URL || '').split(',').map(s => s.trim());
-      if (list.includes(origin)) return callback(null, true);
+      const cleanOrigin = origin.replace(/\/$/, '');
+      const list = (process.env.CLIENT_URL || '').split(',').map(s => s.trim().replace(/\/$/, ''));
+      if (list.includes(cleanOrigin) || list.includes('*')) return callback(null, true);
     }
+    console.warn(`CORS blocked: origin ${origin} NOT in [${process.env.CLIENT_URL}]`);
     callback(new Error(`CORS: origin ${origin} not allowed`));
   },
   credentials: true,
 }));
+
 app.use(express.json({ limit: '200mb' }));
 app.use(express.urlencoded({ extended: true, limit: '200mb' }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));

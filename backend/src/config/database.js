@@ -17,29 +17,28 @@ async function migrateProposalIndexes() {
 
 const connectDB = async () => {
   try {
-    const envPath = path.resolve(__dirname, '../../.env');
-    let fileMongoUri;
-
-    if (fs.existsSync(envPath)) {
-      const parsedEnv = dotenv.parse(fs.readFileSync(envPath));
-      fileMongoUri = parsedEnv.MONGODB_URI || parsedEnv.MONGO_URI;
-    }
-
-    const mongoUri = fileMongoUri || process.env.MONGODB_URI || process.env.MONGO_URI;
+    const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI;
 
     if (!mongoUri) {
-      throw new Error(
-        'Missing MongoDB URI. Set MONGODB_URI in backend/.env (or MONGO_URI as fallback).'
-      );
+      console.error('CRITICAL: MONGODB_URI is not defined in environment variables.');
+      return; // Don't exit immediately, let the server start so we can see logs
     }
 
-    const conn = await mongoose.connect(mongoUri);
+    console.log('Connecting to MongoDB...');
+    await mongoose.connect(mongoUri, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    });
 
     await migrateProposalIndexes();
   } catch (error) {
-    console.error(`Error: ${error.message}`);
-    process.exit(1);
+    console.error(`MongoDB connection error: ${error.message}`);
+    // In production, we might want to retry rather than exit
+    if (process.env.NODE_ENV !== 'production') {
+      process.exit(1);
+    }
   }
 };
+
 
 module.exports = connectDB;

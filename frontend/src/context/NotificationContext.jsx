@@ -20,9 +20,17 @@ function buildSocketUrl() {
   const explicit = import.meta.env.VITE_SOCKET_URL;
   if (explicit) return explicit;
   const apiUrl = import.meta.env.VITE_API_URL;
-  if (apiUrl) return apiUrl.replace(/\/api\/?$/, '');
+  if (apiUrl) {
+    // If VITE_API_URL is https://api.example.com/api, socket should be https://api.example.com
+    return apiUrl.replace(/\/api\/?$/, '');
+  }
+  // Production fallback if environment variables are somehow missing but we are on a known domain
+  if (window.location.hostname !== 'localhost') {
+    return window.location.origin; // Likely same origin if using a proxy or combined deployment
+  }
   return 'http://localhost:5000';
 }
+
 
 function toItem(payload = {}) {
   return {
