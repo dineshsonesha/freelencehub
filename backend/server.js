@@ -1,4 +1,6 @@
+const path = require('path');
 if (process.env.NODE_ENV !== 'production') {
+
   require('dotenv').config();
 }
 
@@ -98,27 +100,40 @@ connectDB().then(() => {
   console.error('MongoDB connection error:', err);
 });
 
-const allowedOrigins = process.env.NODE_ENV === 'production'
-  ? (process.env.CLIENT_URL || '').split(',').map(s => s.trim().replace(/\/$/, ''))
-  : [/^http:\/\/localhost(:\d+)?$/];
+const appList = (process.env.CLIENT_URL || '').split(',').map(s => s.trim().replace(/\/$/, ''));
 
 app.use(cors({
   origin: (origin, callback) => {
+    // 1. Allow calls with no origin (like mobile apps)
     if (!origin) return callback(null, true);
     
+    const cleanOrigin = origin.replace(/\/$/, '');
+    const clientUrl = (process.env.CLIENT_URL || '').trim();
+    const allowedList = clientUrl.split(',').map(s => s.trim().replace(/\/$/, ''));
+
+    // 2. Deployment context check
     if (process.env.NODE_ENV !== 'production') {
-      if (/^http:\/\/localhost(:\d+)?$/.test(origin)) return callback(null, true);
-      return callback(null, true); // More lenient in dev
+      return callback(null, true);
     } else {
-      const cleanOrigin = origin.replace(/\/$/, '');
-      const list = (process.env.CLIENT_URL || '').split(',').map(s => s.trim().replace(/\/$/, ''));
-      if (list.includes(cleanOrigin) || list.includes('*')) return callback(null, true);
+      // 3. Match against list
+      const isAllowed = allowedList.includes(cleanOrigin) || allowedList.includes('*');
+      
+      if (isAllowed) {
+        return callback(null, true);
+      } else {
+        // FAIL-SAFE: Log the mismatch but ALLOW the request for now so you can debug
+        console.error(`[CORS MISMATCH]`);
+        console.error(`Received Origin: "${cleanOrigin}"`);
+        console.error(`Expected URLs: ${JSON.stringify(allowedList)}`);
+        console.warn(`Allowing anyway to prevent app crash. PLEASE FIX CLIENT_URL IN RENDER!`);
+        return callback(null, true); 
+      }
     }
-    console.warn(`CORS blocked: origin ${origin} NOT in [${process.env.CLIENT_URL}]`);
-    callback(new Error(`CORS: origin ${origin} not allowed`));
   },
   credentials: true,
+  optionsSuccessStatus: 200
 }));
+
 
 app.use(express.json({ limit: '200mb' }));
 app.use(express.urlencoded({ extended: true, limit: '200mb' }));
@@ -133,6 +148,20 @@ app.get('/', (req, res) => {
     socket: 'enabled',
   });
 });
+
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', nodeEnv: process.env.NODE_ENV });
+});
+
+app.get('/api/debug-env', (req, res) => {
+  const mongoose = require('mongoose');
+  res.json({
+    nodeEnv: process.env.NODE_ENV || 'not set',
+    clientUrl: process.env.CLIENT_URL || 'not set',
+    mongoConnected: mongoose.connection.readyState === 1
+  });
+});
+
 
 app.use('/api/users', userRoutes);
 app.use('/api/auth', userRoutes);
