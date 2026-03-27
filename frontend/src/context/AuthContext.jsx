@@ -49,26 +49,23 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const init = async () => {
-      const sessionToken = sessionStorage.getItem('token');
-      const legacyToken = localStorage.getItem('token');
-
-      if (!sessionToken && legacyToken) {
-        sessionStorage.setItem('token', legacyToken);
-        const legacyUser = localStorage.getItem('user');
-        if (legacyUser) sessionStorage.setItem('user', legacyUser);
-      }
-
-      const token = sessionStorage.getItem('token');
+      // Prioritize localStorage to persist across tabs/reloads
+      let token = localStorage.getItem('token') || sessionStorage.getItem('token');
+      
       if (!token) { setLoading(false); return; }
+      
       try {
         const res = await authApi.me();
-        if (res.success && res.data) {
+        if (res?.success && res?.data) {
           const userData = normalizeUserRole(res.data.user || res.data);
           setUser(userData);
+          // Sync valid user
+          localStorage.setItem('user', JSON.stringify(userData));
         } else {
           logout();
         }
-      } catch {
+      } catch (error) {
+        console.error("Auth context init error", error);
         logout();
       } finally {
         setLoading(false);
@@ -78,17 +75,20 @@ export const AuthProvider = ({ children }) => {
   }, [logout, normalizeUserRole]);
 
   const login = (userData, token) => {
+    if (!userData || !token) return;
     const normalizedUser = normalizeUserRole(userData);
+    localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(normalizedUser));
     sessionStorage.setItem('token', token);
     sessionStorage.setItem('user', JSON.stringify(normalizedUser));
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
     setUser(normalizedUser);
   };
 
   const updateUser = (partialUser) => {
     setUser(prev => {
+      if (!prev) return prev;
       const updated = normalizeUserAvatar({ ...prev, ...partialUser });
+      localStorage.setItem('user', JSON.stringify(updated));
       sessionStorage.setItem('user', JSON.stringify(updated));
       return updated;
     });

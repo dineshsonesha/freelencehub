@@ -1,6 +1,6 @@
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
-const getToken = () => sessionStorage.getItem('token');
+const getToken = () => localStorage.getItem('token') || sessionStorage.getItem('token');
 
 async function request(method, path, body = null, auth = true) {
   const headers = { 'Content-Type': 'application/json' };
@@ -12,11 +12,25 @@ async function request(method, path, body = null, auth = true) {
   const config = { method, headers };
   if (body) config.body = JSON.stringify(body);
 
-  const res = await fetch(`${BASE_URL}${path}`, config);
-  const data = await res.json();
+  let res;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, config);
+  } catch (error) {
+    throw new Error('Network error. Please check your connection or server status.');
+  }
+
+  let data;
+  try {
+    data = await res.json();
+  } catch (error) {
+    if (!res.ok) {
+      throw new Error(`Server error: ${res.status} ${res.statusText}`);
+    }
+    return null; // Some responses might be empty 204 No Content
+  }
 
   if (!res.ok) {
-    throw new Error(data.error || data.message || `Request failed: ${res.status}`);
+    throw new Error(data?.error || data?.message || `Request failed: ${res.status}`);
   }
 
   return data;

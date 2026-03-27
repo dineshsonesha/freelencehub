@@ -64,6 +64,10 @@ const SignupForm = () => {
 
   const handleGoogleSignup = async (credentialResponse) => {
     try {
+      if (!credentialResponse?.credential) {
+        throw new Error('Google authentication payload or credential missing');
+      }
+
       const res = await authApi.googleLogin({
         idToken: credentialResponse.credential,
         role: userType === 'freelancer' ? 'DEVELOPER' : 'CLIENT',

@@ -37,7 +37,12 @@ export default function ClientSettings() {
         </div>
         <div className="flex items-center gap-5 p-4 bg-slate-50 rounded-xl border border-slate-100">
           {user?.profilePicture ? (
-            <img src={user.profilePicture} alt="User" className="w-14 h-14 rounded-full object-cover shadow-sm bg-white" />
+            <img 
+              src={user.profilePicture} 
+              alt="User" 
+              className="w-14 h-14 rounded-full object-cover shadow-sm bg-white" 
+              referrerPolicy="no-referrer"
+            />
           ) : (
             <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center text-white text-xl font-bold">
               {user?.name?.[0]?.toUpperCase()}
