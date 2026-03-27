@@ -31,3 +31,6 @@ jobs:
 
       - name: Trigger Render Deploy
         run: curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK }}
+        
+      - name: Deploy Frontend (Vercel)
+        run: curl -X POST ${{ secrets.VERCEL_DEPLOY_HOOK }}
