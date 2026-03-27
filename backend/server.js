@@ -1,8 +1,19 @@
 const path = require('path');
 if (process.env.NODE_ENV !== 'production') {
-
   require('dotenv').config();
 }
+
+// ─── Sentry: Must be initialized before any other requires ───────────────────
+const Sentry = require('@sentry/node');
+
+if (process.env.SENTRY_DSN) {
+  Sentry.init({
+    dsn: process.env.SENTRY_DSN,
+    tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.5 : 1.0,
+    environment: process.env.NODE_ENV || 'development',
+  });
+}
+// ─────────────────────────────────────────────────────────────────────────────
 
 const express = require('express');
 const cors = require('cors');
@@ -29,10 +40,10 @@ require('./src/cron/autoSubmitTask');
 const app = express();
 const server = http.createServer(app);
 
+// ─── Socket.IO ───────────────────────────────────────────────────────────────
 const socketOrigin = process.env.NODE_ENV === 'production'
   ? (process.env.CLIENT_URL || '').split(',').map(s => s.trim().replace(/\/$/, ''))
   : [/^http:\/\/localhost(:\d+)?$/];
-
 
 const io = new Server(server, {
   cors: {
@@ -58,7 +69,6 @@ io.use((socket, next) => {
 });
 
 io.on('connection', (socket) => {
-
   socket.join(`user:${socket.userId}`);
   socket.join(`role:${socket.role}`);
   socket.emit('socket_ready', { userId: socket.userId, role: socket.role });
@@ -86,60 +96,61 @@ io.on('connection', (socket) => {
   socket.on('typing_start', ({ taskId }) => {
     socket.to(`task:${taskId}`).emit('user_typing', { userId: socket.userId });
   });
+
   socket.on('typing_stop', ({ taskId }) => {
     socket.to(`task:${taskId}`).emit('user_stop_typing', { userId: socket.userId });
   });
 
-  socket.on('disconnect', () => {
-  });
+  socket.on('disconnect', () => {});
 });
 
+// ─── Database ─────────────────────────────────────────────────────────────────
 connectDB().then(() => {
   console.log('Connected to MongoDB');
 }).catch(err => {
   console.error('MongoDB connection error:', err);
 });
 
+// ─── CORS ────────────────────────────────────────────────────────────────────
 const appList = (process.env.CLIENT_URL || '').split(',').map(s => s.trim().replace(/\/$/, ''));
 
 app.use(cors({
   origin: (origin, callback) => {
-    // 1. Allow calls with no origin (like mobile apps)
     if (!origin) return callback(null, true);
-    
+
     const cleanOrigin = origin.replace(/\/$/, '');
     const clientUrl = (process.env.CLIENT_URL || '').trim();
     const allowedList = clientUrl.split(',').map(s => s.trim().replace(/\/$/, ''));
 
-    // 2. Deployment context check
     if (process.env.NODE_ENV !== 'production') {
       return callback(null, true);
     } else {
-      // 3. Match against list
       const isAllowed = allowedList.includes(cleanOrigin) || allowedList.includes('*');
-      
       if (isAllowed) {
         return callback(null, true);
       } else {
-        // FAIL-SAFE: Log the mismatch but ALLOW the request for now so you can debug
         console.error(`[CORS MISMATCH]`);
         console.error(`Received Origin: "${cleanOrigin}"`);
         console.error(`Expected URLs: ${JSON.stringify(allowedList)}`);
         console.warn(`Allowing anyway to prevent app crash. PLEASE FIX CLIENT_URL IN RENDER!`);
-        return callback(null, true); 
+        return callback(null, true);
       }
     }
   },
   credentials: true,
-  optionsSuccessStatus: 200
+  optionsSuccessStatus: 200,
 }));
 
+// NOTE: In @sentry/node v8+, there is no requestHandler middleware.
+// Sentry auto-instruments Express via setupExpressErrorHandler() below.
 
+// ─── Body Parsers ─────────────────────────────────────────────────────────────
 app.use(express.json({ limit: '200mb' }));
 app.use(express.urlencoded({ extended: true, limit: '200mb' }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
+// ─── Health / Debug Routes ───────────────────────────────────────────────────
 app.get('/', (req, res) => {
   res.json({
     success: true,
@@ -158,11 +169,21 @@ app.get('/api/debug-env', (req, res) => {
   res.json({
     nodeEnv: process.env.NODE_ENV || 'not set',
     clientUrl: process.env.CLIENT_URL || 'not set',
-    mongoConnected: mongoose.connection.readyState === 1
+    mongoConnected: mongoose.connection.readyState === 1,
   });
 });
 
+// ─── Sentry Test Route (remove after verifying in dashboard) ─────────────────
+app.get('/error-test', (req, res, next) => {
+  try {
+    throw new Error('Backend Sentry Test');
+  } catch (err) {
+    Sentry.captureException(err);
+    next(err);
+  }
+});
 
+// ─── API Routes ───────────────────────────────────────────────────────────────
 app.use('/api/users', userRoutes);
 app.use('/api/auth', userRoutes);
 app.use('/api/tasks', taskRoutes);
@@ -176,12 +197,21 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/chatbot', chatbotRoutes);
 
+// ─── 404 Handler ─────────────────────────────────────────────────────────────
 app.use((req, res) => {
   res.status(404).json({ success: false, error: 'Route not found' });
 });
 
+// ─── Sentry Error Handler (v8+ API) ─────────────────────────────────────────
+// Must be called AFTER routes and BEFORE the custom error handler
+if (process.env.SENTRY_DSN) {
+  Sentry.setupExpressErrorHandler(app);
+}
+
+// ─── Custom Error Handler ─────────────────────────────────────────────────────
 app.use(errorHandler);
 
+// ─── Start Server ─────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 5000;
 server.on('error', (error) => {
   if (error?.code === 'EADDRINUSE') {
@@ -192,6 +222,7 @@ server.on('error', (error) => {
 });
 
 server.listen(PORT, () => {
+  console.log(`[Server] Running on port ${PORT}`);
 });
 
 module.exports = { app, io };

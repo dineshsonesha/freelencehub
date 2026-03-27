@@ -13,8 +13,11 @@ export default defineConfig({
   server: {
     port: 3000,
     headers: {
+      // Required for Google OAuth popup flows
       'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
-      'Cross-Origin-Embedder-Policy': 'credentialless',
+      // NOTE: Do NOT add Cross-Origin-Embedder-Policy here.
+      // It breaks Firebase Storage cross-origin workers and causes
+      // Chrome to abort the page load (chrome-error://chromewebdata).
     },
   },
 })
