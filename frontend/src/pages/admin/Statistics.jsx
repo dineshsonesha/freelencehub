@@ -323,7 +323,7 @@ export default function AdminStatistics() {
                   <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false}/>
                   <XAxis dataKey="month" tick={{fontSize:12,fill:TICK}} axisLine={false} tickLine={false}/>
                   <YAxis allowDecimals={false} tick={{fontSize:11,fill:TICK}} axisLine={false} tickLine={false} width={22}/>
-                  <Tooltip content={<ChartTooltip/>} cursor={{fill:'#eef2ff'}}/>
+                  <Tooltip content={<ChartTooltip/>} cursor={{fill: isDark ? '#1e293b' : '#eef2ff'}}/>
                   <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:11,paddingTop:12,color:'#64748b'}}/>
                   <Bar dataKey="Projects" fill="#6366f1" radius={[6,6,0,0]}/>
                   <Bar dataKey="Users"    fill="#10b981" radius={[6,6,0,0]}/>
@@ -372,7 +372,7 @@ export default function AdminStatistics() {
                   <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false}/>
                   <XAxis dataKey="month" tick={{fontSize:12,fill:TICK}} axisLine={false} tickLine={false}/>
                   <YAxis allowDecimals={false} tick={{fontSize:11,fill:TICK}} axisLine={false} tickLine={false} width={22}/>
-                  <Tooltip content={<ChartTooltip/>} cursor={{fill:'#f8fafc'}}/>
+                  <Tooltip content={<ChartTooltip/>} cursor={{fill: isDark ? '#1e293b' : '#f8fafc'}}/>
                   <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:11,paddingTop:12,color:'#64748b'}}/>
                   <Bar dataKey="Open"      stackId="s" fill="#6366f1"/>
                   <Bar dataKey="Active"    stackId="s" fill="#f59e0b"/>
