@@ -48,13 +48,13 @@ function sumByMonth(items, amountField, dateField = 'createdAt') {
 const ChartTooltip = ({ active, payload, label, currency = false, formatter }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="min-w-[150px] rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 text-sm shadow-xl shadow-slate-200/70 backdrop-blur-sm">
-      {label && <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{label}</p>}
+    <div className="min-w-[150px] rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 text-sm shadow-xl shadow-slate-200/70 backdrop-blur-sm dark:border-white/[0.08] dark:bg-[#0a1120]/95 dark:shadow-black/40">
+      {label && <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{label}</p>}
       {payload.map((p, i) => (
         <div key={i} className="flex items-center gap-2 mb-1 last:mb-0">
           <span className="w-2 h-2 rounded-full shrink-0" style={{ background: p.color || p.fill }} />
-          <span className="text-xs text-slate-500">{p.name}:</span>
-          <span className="text-xs font-bold text-slate-900">{formatter ? formatter(p.value, p.name) : currency ? fmtCur(p.value) : p.value}</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">{p.name}:</span>
+          <span className="text-xs font-bold text-slate-900 dark:text-slate-100">{formatter ? formatter(p.value, p.name) : currency ? fmtCur(p.value) : p.value}</span>
         </div>
       ))}
     </div>
