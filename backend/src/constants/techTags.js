@@ -1,4 +1,4 @@
-const TECH_TAGS = [
+﻿const TECH_TAGS = [
   'React',
   'Next.js',
   'Vue.js',

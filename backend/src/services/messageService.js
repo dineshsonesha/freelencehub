@@ -1,4 +1,4 @@
-const Message = require('../models/Message');
+﻿const Message = require('../models/Message');
 const Task = require('../models/Task');
 const User = require('../models/User');
 const Proposal = require('../models/Proposal');
@@ -114,7 +114,7 @@ class MessageService {
     if (!admin) throw new Error('No support admin available. Please try again later.');
 
     const receiverId = isSenderAdmin
-      ? (isClient ? task.clientId : task.developerId)   // admin replying — set receiver to caller
+      ? (isClient ? task.clientId : task.developerId)
       : admin._id;
 
     if (!receiverId) throw new Error('Could not determine message recipient.');
@@ -155,8 +155,8 @@ class MessageService {
       : {
           taskId,
           $or: [
-            { senderId: userId,             receiverId: { $in: adminIds } }, // user → admin
-            { senderId: { $in: adminIds },  receiverId: userId             }, // admin → user
+            { senderId: userId,             receiverId: { $in: adminIds } },
+            { senderId: { $in: adminIds },  receiverId: userId             },
           ],
         };
 

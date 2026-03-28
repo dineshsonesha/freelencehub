@@ -1,4 +1,4 @@
-const monitoringService = require('../services/monitoringService');
+﻿const monitoringService = require('../services/monitoringService');
 
 class MonitoringController {
   async getDetail(req, res) {

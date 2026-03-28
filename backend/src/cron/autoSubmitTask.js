@@ -1,12 +1,12 @@
-const cron = require('node-cron');
+﻿const cron = require('node-cron');
 const Task = require('../models/Task');
 
-// Run every 5 minutes
+
 cron.schedule('*/5 * * * *', async () => {
   try {
     const currentDate = new Date();
 
-    // Find all active projects where deadline has passed
+
     const overdueTasks = await Task.find({
       status: { $in: ['IN_PROGRESS', 'PAYMENT_HELD'] },
       deadline: { $lte: currentDate }

@@ -1,4 +1,4 @@
-const Proposal = require('../models/Proposal');
+﻿const Proposal = require('../models/Proposal');
 const Task = require('../models/Task');
 const User = require('../models/User');
 

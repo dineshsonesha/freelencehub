@@ -1,4 +1,4 @@
-const proposalService = require('../services/proposalService');
+﻿const proposalService = require('../services/proposalService');
 
 class ProposalController {
   async getAllProposals(req, res) {

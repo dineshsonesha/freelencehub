@@ -1,12 +1,12 @@
-const { GoogleGenerativeAI } = require('@google/generative-ai');
+﻿const { GoogleGenerativeAI } = require('@google/generative-ai');
 
-// Initialize Gemini AI
+
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 
 const SYSTEM_PROMPT = `You are FreelanceHub AI Assistant, a smart, professional, and helpful chatbot integrated into the FreelanceHub platform.
 
-// ... prompt text omitted ... (we'll just include the whole prompt actually)
+
 
 
 Your role:
@@ -76,13 +76,13 @@ exports.chat = async (req, res, next) => {
       return res.status(503).json({ success: false, error: 'AI service unavailable' });
     }
 
-    // Convert frontend history format (from: ai/user) to Gemini format (role: model/user)
+
     const formattedHistory = history.map(msg => ({
       role: msg.from === 'ai' ? 'model' : 'user',
       parts: [{ text: msg.text }]
     }));
 
-    // Dynamically get the model to ensure env vars are fresh
+
     const dynamicGenAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
     const dynamicModelName = 'gemini-2.5-flash';
     console.log("Using model:", dynamicModelName);
@@ -107,4 +107,3 @@ exports.chat = async (req, res, next) => {
     next(error);
   }
 };
-

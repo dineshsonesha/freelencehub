@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const rateLimit = require('express-rate-limit');
 const userController = require('../controllers/userController');
@@ -41,9 +41,9 @@ router.post('/send-verification-email', auth, userController.sendVerificationEma
 router.post('/verify-email', userController.verifyEmail);
 router.get('/developers', auth, userController.getAllDevelopers);
 router.get('/', auth, roleCheck('ADMIN'), userController.getAllUsers);
-router.get('/:id/view', auth, userController.getUserById);            // any authenticated user can view a profile
-router.get('/:id/client-profile', auth, userController.getClientPublicProfile); // enriched public client profile
-router.get('/:id/developer-profile', auth, userController.getDeveloperPublicProfile); // enriched public developer profile
+router.get('/:id/view', auth, userController.getUserById);
+router.get('/:id/client-profile', auth, userController.getClientPublicProfile);
+router.get('/:id/developer-profile', auth, userController.getDeveloperPublicProfile);
 router.post('/portfolio', auth, roleCheck('DEVELOPER'), userController.addPortfolioItem);
 router.delete('/portfolio/:itemId', auth, roleCheck('DEVELOPER'), userController.deletePortfolioItem);
 router.patch('/:id/block', auth, roleCheck('ADMIN'), userController.toggleBlock);

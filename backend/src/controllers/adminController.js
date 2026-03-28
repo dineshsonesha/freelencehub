@@ -1,4 +1,4 @@
-const mongoose    = require('mongoose');
+﻿const mongoose    = require('mongoose');
 const Task        = require('../models/Task');
 const Transaction = require('../models/Transaction');
 const PlatformCommission = require('../models/PlatformCommission');
@@ -28,25 +28,25 @@ class AdminController {
       const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
 
       const [
-        revTotal,          // 0  – all-time commission revenue
-        revMTD,            // 1  – commission revenue this month
-        commByMonth,       // 2  – commission by month (last 6)
-        escrowTotal,       // 3  – all-time escrow held
-        escrowMTD,         // 4  – escrow held this month
-        escrowByMonth,     // 5  – escrow by month (last 6)
-        totalProjects,     // 6
-        completedProjects, // 7
-        activeProjects,    // 8
-        disputedProjects,  // 9
-        projectsByMonth,   // 10 – project activity (last 6)
-        totalUsers,        // 11
-        clientCount,       // 12
-        devCount,          // 13
-        usersByMonth,      // 14 – user growth (last 6)
-        topDevsRaw,        // 15 – top developers aggregate
-        latestCommsRaw,    // 16 – latest commission records
-        recentUsersRaw,    // 17 – recently registered users
-        activeDisputesRaw, // 18 – disputed tasks
+        revTotal,
+        revMTD,
+        commByMonth,
+        escrowTotal,
+        escrowMTD,
+        escrowByMonth,
+        totalProjects,
+        completedProjects,
+        activeProjects,
+        disputedProjects,
+        projectsByMonth,
+        totalUsers,
+        clientCount,
+        devCount,
+        usersByMonth,
+        topDevsRaw,
+        latestCommsRaw,
+        recentUsersRaw,
+        activeDisputesRaw,
       ] = await Promise.all([
 
         PlatformCommission.aggregate([

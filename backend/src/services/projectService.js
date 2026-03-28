@@ -1,4 +1,4 @@
-const crypto = require('crypto');
+﻿const crypto = require('crypto');
 const fs = require('fs/promises');
 const path = require('path');
 const Razorpay = require('razorpay');
@@ -10,7 +10,7 @@ const AdminActionLog = require('../models/AdminActionLog');
 const { validateTags } = require('../constants/techTags');
 const notificationService = require('./notificationService');
 
-const PLATFORM_COMMISSION_RATE = 0.10; // 10%
+const PLATFORM_COMMISSION_RATE = 0.10;
 
 function getRazorpayInstance() {
   const keyId = process.env.RAZORPAY_KEY_ID;

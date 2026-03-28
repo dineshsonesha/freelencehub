@@ -1,4 +1,4 @@
-const Task = require('../models/Task');
+﻿const Task = require('../models/Task');
 const Proposal = require('../models/Proposal');
 const User = require('../models/User');
 const ClientProfile = require('../models/ClientProfile');
@@ -69,7 +69,7 @@ class TaskService {
       ]);
       if (clientProfile) {
         const cp = clientProfile.toObject();
-        cp.jobsPosted = realJobsPosted;          // live count overrides stored counter
+        cp.jobsPosted = realJobsPosted;
         cp.averageRating = cp.hireRate > 0
           ? Math.min(5, parseFloat((cp.hireRate / 20).toFixed(1)))
           : null;
@@ -372,7 +372,7 @@ class TaskService {
 
     const reports = await ProgressReport.find({ taskId })
       .populate('developerId', 'name email profilePicture')
-      .sort({ submittedAt: 1 });  // chronological for timeline
+      .sort({ submittedAt: 1 });
 
     const transactions = await Transaction.find({ referenceType: 'TASK', referenceId: taskId })
       .sort({ createdAt: 1 });

@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const Proposal = require('../models/Proposal');
 
 async function migrateProposalIndexes() {
@@ -20,7 +20,7 @@ const connectDB = async () => {
 
   if (!mongoUri) {
     console.error('CRITICAL: MONGODB_URI is not defined in environment variables.');
-    // In production crash hard so Render shows the real error
+
     if (process.env.NODE_ENV === 'production') process.exit(1);
     return;
   }
@@ -33,11 +33,11 @@ const connectDB = async () => {
       console.log(`[DB] Connecting to MongoDB (attempt ${attempt}/${MAX_RETRIES})...`);
 
       await mongoose.connect(mongoUri, {
-        // Give Atlas time to accept the connection (important on Render cold start)
+
         serverSelectionTimeoutMS: 30000,
         socketTimeoutMS: 45000,
         connectTimeoutMS: 30000,
-        // Keep connection alive
+
         heartbeatFrequencyMS: 10000,
         maxPoolSize: 10,
         minPoolSize: 2,
@@ -45,7 +45,7 @@ const connectDB = async () => {
 
       console.log('[DB] ✅ MongoDB connected successfully');
       await migrateProposalIndexes();
-      return; // success — exit the retry loop
+      return;
     } catch (error) {
       console.error(`[DB] ❌ Connection failed (attempt ${attempt}): ${error.message}`);
 
@@ -54,7 +54,7 @@ const connectDB = async () => {
         await new Promise((res) => setTimeout(res, RETRY_DELAY_MS));
       } else {
         console.error('[DB] All connection attempts failed. Server will run without DB.');
-        // In production on Render: exit so Render restarts the service
+
         if (process.env.NODE_ENV === 'production') {
           console.error('[DB] Exiting process so Render can restart with a fresh connection.');
           process.exit(1);
@@ -64,7 +64,6 @@ const connectDB = async () => {
   }
 };
 
-// Listen for connection events and log them
 mongoose.connection.on('disconnected', () => {
   console.warn('[DB] ⚠️  MongoDB disconnected');
 });

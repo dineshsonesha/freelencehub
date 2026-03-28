@@ -1,11 +1,11 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 
 const adminResolutionSchema = new mongoose.Schema({
   taskId: {
     type: mongoose.Schema.Types.ObjectId,
     ref:  'Task',
     required: true,
-    unique: true,   // one resolution per task — irreversible
+    unique: true,
     index: true,
   },
   adminId: {
@@ -28,7 +28,7 @@ const adminResolutionSchema = new mongoose.Schema({
   },
   platformFeeRate: {
     type:    Number,
-    default: 0.10,      // always 10% — stored for audit
+    default: 0.10,
   },
   workValue: {
     type:     Number,

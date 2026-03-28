@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 
 const adminActionLogSchema = new mongoose.Schema({
   adminId: {
@@ -17,7 +17,7 @@ const adminActionLogSchema = new mongoose.Schema({
       'REJECT_PROJECT',
       'DISABLE_PROJECT',
       'RESOLVE_DISPUTE',
-      'ADMIN_RESOLUTION',       // progress-based partial settlement
+      'ADMIN_RESOLUTION',
       'HIDE_REVIEW',
       'UNHIDE_REVIEW',
       'REPAIR_TASK_LINK',
