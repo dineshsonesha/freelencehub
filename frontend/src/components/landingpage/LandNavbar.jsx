@@ -6,10 +6,19 @@ import { motion, AnimatePresence, useScroll, useTransform, useMotionTemplate } f
 export const NAV_HEIGHT = 72;
 
 const NAV_LINKS = [
-  { href: '#features', label: 'Features' },
-  { href: '#how-it-works', label: 'How it works' },
-  { href: '#testimonials', label: 'Testimonials' },
+  { href: 'features', label: 'Features' },
+  { href: 'how-it-works', label: 'How it works' },
+  { href: 'testimonials', label: 'Testimonials' },
 ];
+
+const scrollToSection = (id, closeMobile) => {
+  const el = document.getElementById(id);
+  if (el) {
+    const top = el.getBoundingClientRect().top + window.scrollY - NAV_HEIGHT - 8;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
+  if (closeMobile) closeMobile(false);
+};
 
 const mobileMenuVariants = {
   hidden: {
@@ -137,9 +146,10 @@ const Landnavbar = () => {
             }}
           >
             {NAV_LINKS.map(({ href, label }) => (
-              <a
+              <button
                 key={href}
-                href={href}
+                type="button"
+                onClick={() => scrollToSection(href)}
                 onMouseEnter={() => setHoveredLink(href)}
                 onMouseLeave={() => setHoveredLink(null)}
                 style={{
@@ -151,6 +161,9 @@ const Landnavbar = () => {
                   letterSpacing: '-0.01em',
                   color: hoveredLink === href ? '#f8fafc' : 'rgba(226,232,240,0.82)',
                   textDecoration: 'none',
+                  background: 'transparent',
+                  border: 'none',
+                  cursor: 'pointer',
                 }}
               >
                 {hoveredLink === href && (
@@ -169,7 +182,7 @@ const Landnavbar = () => {
                   />
                 )}
                 {label}
-              </a>
+              </button>
             ))}
           </nav>
 
@@ -268,10 +281,10 @@ const Landnavbar = () => {
               }}
             >
               {NAV_LINKS.map(({ href, label }) => (
-                <a
+                <button
                   key={href}
-                  href={href}
-                  onClick={() => setMobileOpen(false)}
+                  type="button"
+                  onClick={() => scrollToSection(href, setMobileOpen)}
                   style={{
                     borderRadius: 10,
                     padding: '12px 14px',
@@ -281,10 +294,13 @@ const Landnavbar = () => {
                     textDecoration: 'none',
                     border: '1px solid transparent',
                     background: 'rgba(255,255,255,0.03)',
+                    cursor: 'pointer',
+                    width: '100%',
+                    textAlign: 'left',
                   }}
                 >
                   {label}
-                </a>
+                </button>
               ))}
 
               <Link

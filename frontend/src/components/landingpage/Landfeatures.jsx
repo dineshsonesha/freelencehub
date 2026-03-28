@@ -75,11 +75,15 @@ const StatTile = ({ value, label, delay }) => (
   <motion.div
     whileHover={{ y: -4 }}
     transition={{ duration: 0.2 }}
-    className="stat-card p-5 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.06] hover:border-white/[0.14] transition-all duration-300"
+    className="stat-card p-5 rounded-xl border transition-all duration-300"
+    style={{
+      background: 'rgba(15, 23, 42, 0.8)',
+      borderColor: 'rgba(99, 102, 241, 0.2)',
+    }}
     data-delay={delay}
   >
     <div className="text-3xl font-black font-grotesk text-white mb-1.5 tracking-tight">{value}</div>
-    <div className="text-[10px] text-white/35 font-bold uppercase tracking-widest">{label}</div>
+    <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{label}</div>
   </motion.div>
 )
 

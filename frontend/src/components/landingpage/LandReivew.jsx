@@ -202,7 +202,7 @@ const LandReivew = () => {
   }
 
   return (
-    <section id="developers" ref={sectionRef} className="relative overflow-hidden py-24 sm:py-28 scroll-mt-24 lg:scroll-mt-28">
+    <section id="testimonials" ref={sectionRef} className="relative overflow-hidden py-24 sm:py-28 scroll-mt-24 lg:scroll-mt-28">
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute -top-[10%] -left-[8%] w-[38%] h-[38%] bg-indigo-500/6 blur-[130px] rounded-full" />
         <div className="absolute -bottom-[10%] -right-[8%] w-[38%] h-[38%] bg-blue-500/6 blur-[130px] rounded-full" />

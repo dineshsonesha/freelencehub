@@ -182,6 +182,7 @@ const LoginForm = () => {
           theme="outline"
           size="large"
           width={400}
+          use_fedcm_for_prompt={false}
         />
       </div>
     </div>
