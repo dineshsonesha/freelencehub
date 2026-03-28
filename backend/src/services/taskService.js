@@ -1,4 +1,4 @@
-﻿const Task = require('../models/Task');
+const Task = require('../models/Task');
 const Proposal = require('../models/Proposal');
 const User = require('../models/User');
 const ClientProfile = require('../models/ClientProfile');
@@ -41,6 +41,13 @@ class TaskService {
     
     if (filters.techSkills && filters.techSkills.length > 0) {
       query.techSkills = { $in: validateTags(filters.techSkills, 'tech skills') };
+    }
+
+    if (filters.excludeExpired) {
+      query.$or = [
+        { proposalDeadline: { $gte: new Date() } },
+        { proposalDeadline: null }
+      ];
     }
 
     const tasks = await Task.find(query)

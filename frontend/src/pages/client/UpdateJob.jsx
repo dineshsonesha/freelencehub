@@ -12,7 +12,7 @@ export default function UpdateJob() {
   const [fetching,    setFetching]    = useState(true);
   const [skillPicker, setSkillPicker] = useState('');
   const [form, setForm] = useState({
-    title: '', description: '', budget: '', duration: '', techSkills: [],
+    title: '', description: '', budget: '', proposalDeadline: '', techSkills: [],
   });
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export default function UpdateJob() {
           title:       t.title       || '',
           description: t.description || '',
           budget:      t.budget      || '',
-          duration:    t.duration    || '',
+          proposalDeadline: t.proposalDeadline ? new Date(t.proposalDeadline).toISOString().split('T')[0] : '',
           techSkills:  t.techSkills  || [],
         });
       })
@@ -70,7 +70,7 @@ export default function UpdateJob() {
         title:       form.title,
         description: form.description,
         budget:      parseFloat(form.budget),
-        duration:    form.duration,
+        proposalDeadline: new Date(form.proposalDeadline).toISOString(),
         techSkills:  form.techSkills,
       });
       swal.successToast('Job Updated!', 'Your job listing has been updated successfully.');
@@ -132,8 +132,8 @@ export default function UpdateJob() {
                   />
                 </div>
               </div>
-              <F label="Expected Duration" value={form.duration} onChange={set('duration')}
-                placeholder="e.g. 2 weeks, 1 month" required />
+              <F label="Proposal Deadline" type="date" value={form.proposalDeadline} onChange={set('proposalDeadline')}
+                required min={new Date().toISOString().split('T')[0]} />
             </div>
 
             <div>

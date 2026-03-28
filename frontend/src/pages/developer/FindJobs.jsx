@@ -42,7 +42,7 @@ export default function FindJobs() {
 
   useEffect(() => {
     setLoading(true);
-    tasksApi.getAll({ status: 'OPEN', techSkills: skill || undefined })
+    tasksApi.getAll({ status: 'OPEN', techSkills: skill || undefined, excludeExpired: true })
       .then(r => setTasks(r.data || []))
       .catch(console.error)
       .finally(() => setLoading(false));

@@ -1,4 +1,4 @@
-﻿const taskService = require('../services/taskService');
+const taskService = require('../services/taskService');
 
 class TaskController {
   async createTask(req, res) {
@@ -20,7 +20,8 @@ class TaskController {
     try {
       const filters = {
         status: req.query.status,
-        techSkills: req.query.techSkills ? req.query.techSkills.split(',') : undefined
+        techSkills: req.query.techSkills ? req.query.techSkills.split(',') : undefined,
+        excludeExpired: req.query.excludeExpired === 'true'
       };
       const tasks = await taskService.getAllTasks(filters);
       res.status(200).json({
