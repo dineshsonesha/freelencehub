@@ -1,0 +1,27 @@
+// vite.config.js
+import { defineConfig } from "file:///C:/React%20projects/freelencer_portal/frontend/node_modules/vite/dist/node/index.js";
+import react from "file:///C:/React%20projects/freelencer_portal/frontend/node_modules/@vitejs/plugin-react/dist/index.js";
+import path from "path";
+var __vite_injected_original_dirname = "C:\\React projects\\freelencer_portal\\frontend";
+var vite_config_default = defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: {
+      "@": path.resolve(__vite_injected_original_dirname, "./src")
+    }
+  },
+  server: {
+    port: 3e3,
+    headers: {
+      // Required for Google OAuth popup flows
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups"
+      // NOTE: Do NOT add Cross-Origin-Embedder-Policy here.
+      // It breaks Firebase Storage cross-origin workers and causes
+      // Chrome to abort the page load (chrome-error://chromewebdata).
+    }
+  }
+});
+export {
+  vite_config_default as default
+};
+//# sourceMappingURL=data:application/json;base64,ewogICJ2ZXJzaW9uIjogMywKICAic291cmNlcyI6IFsidml0ZS5jb25maWcuanMiXSwKICAic291cmNlc0NvbnRlbnQiOiBbImNvbnN0IF9fdml0ZV9pbmplY3RlZF9vcmlnaW5hbF9kaXJuYW1lID0gXCJDOlxcXFxSZWFjdCBwcm9qZWN0c1xcXFxmcmVlbGVuY2VyX3BvcnRhbFxcXFxmcm9udGVuZFwiO2NvbnN0IF9fdml0ZV9pbmplY3RlZF9vcmlnaW5hbF9maWxlbmFtZSA9IFwiQzpcXFxcUmVhY3QgcHJvamVjdHNcXFxcZnJlZWxlbmNlcl9wb3J0YWxcXFxcZnJvbnRlbmRcXFxcdml0ZS5jb25maWcuanNcIjtjb25zdCBfX3ZpdGVfaW5qZWN0ZWRfb3JpZ2luYWxfaW1wb3J0X21ldGFfdXJsID0gXCJmaWxlOi8vL0M6L1JlYWN0JTIwcHJvamVjdHMvZnJlZWxlbmNlcl9wb3J0YWwvZnJvbnRlbmQvdml0ZS5jb25maWcuanNcIjtpbXBvcnQgeyBkZWZpbmVDb25maWcgfSBmcm9tICd2aXRlJ1xyXG5pbXBvcnQgcmVhY3QgZnJvbSAnQHZpdGVqcy9wbHVnaW4tcmVhY3QnXHJcbmltcG9ydCBwYXRoIGZyb20gJ3BhdGgnXHJcblxyXG4vLyBodHRwczovL3ZpdGVqcy5kZXYvY29uZmlnL1xyXG5leHBvcnQgZGVmYXVsdCBkZWZpbmVDb25maWcoe1xyXG4gIHBsdWdpbnM6IFtyZWFjdCgpXSxcclxuICByZXNvbHZlOiB7XHJcbiAgICBhbGlhczoge1xyXG4gICAgICAnQCc6IHBhdGgucmVzb2x2ZShfX2Rpcm5hbWUsICcuL3NyYycpLFxyXG4gICAgfSxcclxuICB9LFxyXG4gIHNlcnZlcjoge1xyXG4gICAgcG9ydDogMzAwMCxcclxuICAgIGhlYWRlcnM6IHtcclxuICAgICAgLy8gUmVxdWlyZWQgZm9yIEdvb2dsZSBPQXV0aCBwb3B1cCBmbG93c1xyXG4gICAgICAnQ3Jvc3MtT3JpZ2luLU9wZW5lci1Qb2xpY3knOiAnc2FtZS1vcmlnaW4tYWxsb3ctcG9wdXBzJyxcclxuICAgICAgLy8gTk9URTogRG8gTk9UIGFkZCBDcm9zcy1PcmlnaW4tRW1iZWRkZXItUG9saWN5IGhlcmUuXHJcbiAgICAgIC8vIEl0IGJyZWFrcyBGaXJlYmFzZSBTdG9yYWdlIGNyb3NzLW9yaWdpbiB3b3JrZXJzIGFuZCBjYXVzZXNcclxuICAgICAgLy8gQ2hyb21lIHRvIGFib3J0IHRoZSBwYWdlIGxvYWQgKGNocm9tZS1lcnJvcjovL2Nocm9tZXdlYmRhdGEpLlxyXG4gICAgfSxcclxuICB9LFxyXG59KVxyXG4iXSwKICAibWFwcGluZ3MiOiAiO0FBQWdVLFNBQVMsb0JBQW9CO0FBQzdWLE9BQU8sV0FBVztBQUNsQixPQUFPLFVBQVU7QUFGakIsSUFBTSxtQ0FBbUM7QUFLekMsSUFBTyxzQkFBUSxhQUFhO0FBQUEsRUFDMUIsU0FBUyxDQUFDLE1BQU0sQ0FBQztBQUFBLEVBQ2pCLFNBQVM7QUFBQSxJQUNQLE9BQU87QUFBQSxNQUNMLEtBQUssS0FBSyxRQUFRLGtDQUFXLE9BQU87QUFBQSxJQUN0QztBQUFBLEVBQ0Y7QUFBQSxFQUNBLFFBQVE7QUFBQSxJQUNOLE1BQU07QUFBQSxJQUNOLFNBQVM7QUFBQTtBQUFBLE1BRVAsOEJBQThCO0FBQUE7QUFBQTtBQUFBO0FBQUEsSUFJaEM7QUFBQSxFQUNGO0FBQ0YsQ0FBQzsiLAogICJuYW1lcyI6IFtdCn0K
