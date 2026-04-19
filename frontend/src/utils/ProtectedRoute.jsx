@@ -13,15 +13,15 @@ export default function ProtectedRoute({ children, allowedRoles }) {
 
   const role = (user?.role || '').toString().toUpperCase();
 
-  const needsPhoneCompletion =
+  const needsEmailVerification =
     (role === 'CLIENT' || role === 'DEVELOPER') &&
-    (!user?.phone || !user?.phoneVerified);
+    !user?.emailVerified;
 
-  if (needsPhoneCompletion && location.pathname !== '/complete-profile') {
+  if (needsEmailVerification && location.pathname !== '/complete-profile') {
     return <Navigate to="/complete-profile" replace />;
   }
 
-  if (!needsPhoneCompletion && location.pathname === '/complete-profile') {
+  if (!needsEmailVerification && location.pathname === '/complete-profile') {
     return <Navigate to={role === 'DEVELOPER' ? '/dashboard/freelancer' : '/dashboard/client'} replace />;
   }
 

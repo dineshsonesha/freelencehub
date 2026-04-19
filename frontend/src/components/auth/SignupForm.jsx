@@ -51,7 +51,10 @@ const SignupForm = () => {
       swal.successToast('Account created successfully!', '', { themeMode: getPreferredThemeMode() });
 
       if (user.role !== 'ADMIN' && res.data.isProfileComplete === false) {
-        navigate('/complete-profile', { replace: true });
+        navigate('/complete-profile', {
+          replace: true,
+          state: { otpAlreadySent: !!res.data.otpSent },
+        });
       } else {
         navigate(resolveDashboardPath(user.role), { replace: true });
       }

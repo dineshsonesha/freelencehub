@@ -35,10 +35,12 @@ router.post('/google', googleLimiter, userController.googleLogin);
 
 router.get('/me', auth, userController.me);
 router.get('/profile', auth, userController.getProfile);
+router.post('/send-email-otp', auth, userController.sendEmailOtp);
+router.post('/verify-email-otp', auth, userController.verifyEmailOtp);
 router.post('/add-phone', auth, userController.addPhone);
 router.post('/verify-phone', auth, userController.verifyPhone);
 router.post('/send-verification-email', auth, userController.sendVerificationEmail);
-router.post('/verify-email', userController.verifyEmail);
+router.post('/verify-email', auth, userController.verifyEmail);
 router.get('/developers', auth, userController.getAllDevelopers);
 router.get('/', auth, roleCheck('ADMIN'), userController.getAllUsers);
 router.get('/:id/view', auth, userController.getUserById);

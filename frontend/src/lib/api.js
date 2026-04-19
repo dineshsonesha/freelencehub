@@ -51,10 +51,12 @@ export const authApi = {
   googleLogin: (data) => api.postPublic('/users/google', data),
   me:       ()      => api.get('/users/me'),
   profile:  ()      => api.get('/users/profile'),
-  addPhone: (phone) => api.post('/users/add-phone', { phone }),
-  verifyPhone: (phone, otp) => api.post('/users/verify-phone', { phone, otp }),
-  sendVerificationEmail: () => api.post('/users/send-verification-email', {}),
-  verifyEmail: (token)      => api.postPublic('/users/verify-email', { token }),
+  sendEmailOtp: () => api.post('/users/send-email-otp', {}),
+  verifyEmailOtp: (otp) => api.post('/users/verify-email-otp', { otp }),
+  addPhone: () => api.post('/users/send-email-otp', {}),
+  verifyPhone: (_phone, otp) => api.post('/users/verify-email-otp', { otp }),
+  sendVerificationEmail: () => api.post('/users/send-email-otp', {}),
+  verifyEmail: (otp)      => api.post('/users/verify-email', { otp }),
 };
 
 export const usersApi = {

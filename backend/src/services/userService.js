@@ -1,5 +1,4 @@
 ﻿const bcrypt = require('bcryptjs');
-const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
@@ -41,8 +40,7 @@ class UserService {
     }
 
     const missingFields = [];
-    if (!user.phone || user.phone.trim() === '') missingFields.push('phone');
-    if (!user.phoneVerified) missingFields.push('phoneVerification');
+    if (!user.emailVerified) missingFields.push('emailVerification');
 
     return {
       isProfileComplete: missingFields.length === 0,
@@ -106,7 +104,6 @@ class UserService {
       role,
       authProvider: 'LOCAL',
       emailVerified: false,
-      phoneVerified: false,
       isActive: true,
     });
 
@@ -128,51 +125,67 @@ class UserService {
 
     emailService.sendWelcomeEmail(user.email, user.name).catch(() => {});
 
-    return this.buildAuthResponse(user, token);
+    let otpSent = false;
+    try {
+      const otpResult = await this.sendEmailOtp(user._id);
+      otpSent = !!otpResult?.message;
+    } catch (error) {
+      otpSent = false;
+    }
+
+    return {
+      ...this.buildAuthResponse(user, token),
+      otpSent,
+    };
   }
-  async sendVerificationEmail(userId) {
-    const user = await User.findById(userId)
-      .select('+emailVerificationToken +emailVerificationExpires');
+  async sendEmailOtp(userId) {
+    const user = await User.findById(userId).select('+emailOtpHash +emailOtpExpiresAt');
     if (!user) throw new Error('User not found');
     if (user.emailVerified) throw new Error('Email is already verified');
 
-    const rawToken = crypto.randomBytes(32).toString('hex');
-    user.emailVerificationToken = crypto.createHash('sha256').update(rawToken).digest('hex');
-    user.emailVerificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const otp = otpService.generateOtp();
+    user.emailOtpHash = otpService.hashOtp(otp);
+    user.emailOtpExpiresAt = otpService.getOtpExpiry();
     await user.save();
 
-    const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '');
-    const verificationUrl = `${frontendUrl}/verify-email?token=${rawToken}`;
-
-    const result = await emailService.sendVerificationEmail(user.email, {
-      name: user.name || user.email,
-      verificationUrl,
+    const expiresInMinutes = Number(process.env.EMAIL_OTP_TTL_MINUTES || 10);
+    const result = await emailService.sendEmailOtp(user.email, {
+      name: user.name,
+      otp,
+      expiresInMinutes,
     });
 
     if (result?.skipped) {
     }
 
-    return { message: 'Verification email sent' };
+    return {
+      message: 'OTP sent successfully',
+      email: user.email,
+      expiresInMinutes,
+    };
   }
 
-  async verifyEmail(token) {
-    if (!token) throw new Error('Token is required');
+  async verifyEmailOtp(userId, otp) {
+    if (!otp) throw new Error('OTP is required');
 
-    const hashed = crypto.createHash('sha256').update(token).digest('hex');
-    const user = await User.findOne({
-      emailVerificationToken: hashed,
-      emailVerificationExpires: { $gt: new Date() },
-    }).select('+emailVerificationToken +emailVerificationExpires');
+    const user = await User.findById(userId).select('+emailOtpHash +emailOtpExpiresAt');
 
-    if (!user) throw new Error('Invalid or expired verification link');
+    if (!user) throw new Error('User not found');
+
+    const approved = otpService.verifyStoredOtp({
+      otp,
+      storedHash: user.emailOtpHash,
+      expiresAt: user.emailOtpExpiresAt,
+    });
+
+    if (!approved) throw new Error('Invalid or expired OTP');
 
     user.emailVerified = true;
-    user.emailVerificationToken = undefined;
-    user.emailVerificationExpires = undefined;
+    user.emailOtpHash = undefined;
+    user.emailOtpExpiresAt = undefined;
     await user.save();
 
-    const token_ = this.generateToken(user._id, user.role, user.email);
-    return this.buildAuthResponse(user, token_);
+    return this.buildAuthResponse(user, this.generateToken(user._id, user.role, user.email));
   }
 
   async login(email, password) {
@@ -284,7 +297,6 @@ class UserService {
         googleId,
         profilePicture,
         emailVerified,
-        phoneVerified: false,
         isActive: true,
       });
 
@@ -323,55 +335,11 @@ class UserService {
   }
 
   async addPhone(userId, phone) {
-    if (!phone) {
-      throw new Error('Phone number is required');
-    }
-
-    const normalizedPhone = otpService.normalizePhone(phone);
-
-    const user = await User.findById(userId);
-    if (!user) {
-      throw new Error('User not found');
-    }
-
-    user.phone = normalizedPhone;
-    user.phoneVerified = false;
-    await user.save();
-
-    await otpService.sendPhoneOtp({ phone: normalizedPhone });
-
-    return {
-      message: 'OTP sent successfully',
-      phone: normalizedPhone,
-    };
+    return this.sendEmailOtp(userId);
   }
 
   async verifyPhone(userId, phone, otp) {
-    if (!phone || !otp) {
-      throw new Error('Phone and OTP are required');
-    }
-
-    const normalizedPhone = otpService.normalizePhone(phone);
-
-    const user = await User.findById(userId);
-    if (!user) {
-      throw new Error('User not found');
-    }
-
-    if (user.phone !== normalizedPhone) {
-      throw new Error('Phone number mismatch');
-    }
-
-    const approved = await otpService.checkPhoneOtp({ phone: normalizedPhone, otp });
-    if (!approved) throw new Error('Invalid or expired OTP');
-
-    user.phoneVerified = true;
-    await user.save();
-
-    return {
-      user: this.mapUser(user),
-      ...this.getProfileCompletion(user),
-    };
+    return this.verifyEmailOtp(userId, otp);
   }
 
   async updateProfile(userId, profileData) {
@@ -419,7 +387,7 @@ class UserService {
   }
 
   async getClientPublicProfile(clientId) {
-    const user = await User.findById(clientId).select('-password -phoneOtpHash -emailVerificationToken -emailVerificationExpires');
+    const user = await User.findById(clientId).select('-password -emailOtpHash -emailOtpExpiresAt -emailVerificationToken -emailVerificationExpires');
     if (!user) throw new Error('User not found');
     if (user.role !== 'CLIENT') throw new Error('This user is not a client');
 
@@ -474,7 +442,7 @@ class UserService {
 
   async getDeveloperPublicProfile(developerId) {
     const user = await User.findById(developerId)
-      .select('-password -phoneOtpHash -emailVerificationToken -emailVerificationExpires');
+      .select('-password -emailOtpHash -emailOtpExpiresAt -emailVerificationToken -emailVerificationExpires');
     if (!user) throw new Error('User not found');
     if (user.role !== 'DEVELOPER') throw new Error('This user is not a developer');
 

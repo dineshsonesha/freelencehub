@@ -165,29 +165,36 @@ class UserController {
     }
   }
 
-  async addPhone(req, res) {
+  async sendEmailOtp(req, res) {
     try {
-      const { phone } = req.body;
-      const result = await userService.addPhone(req.user.userId, phone);
+      const result = await userService.sendEmailOtp(req.user.userId);
       res.status(200).json({ success: true, data: result });
     } catch (error) {
       res.status(400).json({ success: false, error: error.message });
     }
   }
 
-  async verifyPhone(req, res) {
+  async verifyEmailOtp(req, res) {
     try {
-      const { phone, otp } = req.body;
-      const result = await userService.verifyPhone(req.user.userId, phone, otp);
+      const { otp } = req.body;
+      const result = await userService.verifyEmailOtp(req.user.userId, otp);
       res.status(200).json({ success: true, data: result });
     } catch (error) {
       res.status(400).json({ success: false, error: error.message });
     }
+  }
+
+  async addPhone(req, res) {
+    return this.sendEmailOtp(req, res);
+  }
+
+  async verifyPhone(req, res) {
+    return this.verifyEmailOtp(req, res);
   }
 
   async sendVerificationEmail(req, res) {
     try {
-      const result = await userService.sendVerificationEmail(req.user.userId);
+      const result = await userService.sendEmailOtp(req.user.userId);
       res.status(200).json({ success: true, data: result });
     } catch (error) {
       res.status(400).json({ success: false, error: error.message });
@@ -196,8 +203,8 @@ class UserController {
 
   async verifyEmail(req, res) {
     try {
-      const { token } = req.body;
-      const result = await userService.verifyEmail(token);
+      const { otp } = req.body;
+      const result = await userService.verifyEmailOtp(req.user?.userId, otp);
       res.status(200).json({ success: true, data: result });
     } catch (error) {
       res.status(400).json({ success: false, error: error.message });

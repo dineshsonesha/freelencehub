@@ -78,6 +78,37 @@ class EmailService {
     });
   }
 
+  async sendEmailOtp(email, { name, otp, expiresInMinutes = 10 }) {
+    return this.sendMail({
+      to: email,
+      subject: 'Your FreelanceHub verification code',
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;">
+          <div style="text-align:center;margin-bottom:28px;">
+            <div style="display:inline-block;background:#4f46e5;border-radius:12px;padding:10px 18px;">
+              <span style="color:#fff;font-size:20px;font-weight:700;letter-spacing:0.5px;">FreelanceHub</span>
+            </div>
+          </div>
+          <h2 style="color:#1e293b;font-size:22px;margin-bottom:8px;">Verify your email address</h2>
+          <p style="color:#475569;font-size:15px;line-height:1.6;margin-bottom:24px;">
+            Hi ${name || 'there'}, use the 6-digit code below to verify your email.
+          </p>
+          <div style="text-align:center;margin:20px 0 28px;">
+            <div style="display:inline-block;letter-spacing:8px;font-size:32px;font-weight:700;color:#312e81;background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:14px 20px;">
+              ${String(otp || '').replace(/[^0-9]/g, '').slice(0, 6)}
+            </div>
+          </div>
+          <p style="color:#64748b;font-size:14px;margin-bottom:8px;">
+            This code expires in <strong>${expiresInMinutes} minutes</strong>.
+          </p>
+          <p style="color:#94a3b8;font-size:13px;">
+            If you didn&apos;t create a FreelanceHub account, you can safely ignore this email.
+          </p>
+        </div>
+      `,
+    });
+  }
+
   async sendWelcomeEmail(email, name) {
     return this.sendMail({
       to: email,

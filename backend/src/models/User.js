@@ -71,11 +71,11 @@ const userSchema = new mongoose.Schema({
     type: Boolean,
     default: true,
   },
-  phoneOtpHash: {
+  emailOtpHash: {
     type: String,
     select: false,
   },
-  phoneOtpExpiresAt: {
+  emailOtpExpiresAt: {
     type: Date,
     select: false,
   },

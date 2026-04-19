@@ -26,8 +26,6 @@ function RedirectLegacyDeveloperMessages() {
 import AuthPage           from './pages/auth/AuthPage';
 import AdminLogin         from './pages/auth/AdminLogin';
 import CompleteProfile    from './pages/auth/CompleteProfile';
-import VerifyEmailPending from './pages/auth/VerifyEmailPending';
-import VerifyEmail        from './pages/auth/VerifyEmail';
 
 import ClientLayout    from './layouts/ClientLayout';
 import DeveloperLayout from './layouts/DeveloperLayout';
@@ -89,15 +87,6 @@ export default function App() {
             <Routes>
               <Route path="/auth"        element={<ForceLight><AuthPage /></ForceLight>} />
               <Route path="/admin/login" element={<ForceLight><AdminLogin /></ForceLight>} />
-              <Route path="/verify-email" element={<ForceLight><VerifyEmail /></ForceLight>} />
-              <Route
-                path="/verify-email-pending"
-                element={
-                  <ProtectedRoute allowedRoles={['CLIENT', 'DEVELOPER']}>
-                    <ForceLight><VerifyEmailPending /></ForceLight>
-                  </ProtectedRoute>
-                }
-              />
               <Route
                 path="/complete-profile"
                 element={
