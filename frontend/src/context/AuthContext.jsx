@@ -65,7 +65,6 @@ export const AuthProvider = ({ children }) => {
           logout();
         }
       } catch (error) {
-        console.error("Auth context init error", error);
         logout();
       } finally {
         setLoading(false);

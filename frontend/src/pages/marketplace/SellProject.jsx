@@ -165,7 +165,6 @@ export default function SellProject() {
 
       swal.successToast('File uploaded successfully!');
     } catch (err) {
-      console.error(err);
       swal.error('Upload failed', 'Unable to upload file to cloud storage. Please try again.');
     } finally {
       setUploadingFile(false);

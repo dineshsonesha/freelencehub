@@ -60,7 +60,7 @@ export default function ClientWallet() {
       const response = await walletApi.get();
       setWallet(response.data);
     } catch (error) {
-      console.error("Failed to fetch wallet", error);
+      setWallet(null);
     }
   };
 
@@ -69,7 +69,7 @@ export default function ClientWallet() {
       const response = await walletApi.getTransactions();
       setTxns(response.data || []);
     } catch (error) {
-      console.error("Failed to fetch transactions", error);
+      setTxns([]);
     }
   };
 

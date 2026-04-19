@@ -34,7 +34,7 @@ function ProfileModal({ user, onClose }) {
     const fetch = user.role === 'CLIENT'
       ? usersApi.getClientPublicProfile(user._id)
       : usersApi.getDeveloperPublicProfile(user._id);
-    fetch.then(r => setProfile(r.data)).catch(console.error).finally(() => setLoading(false));
+    fetch.then(r => setProfile(r.data)).catch(() => {}).finally(() => setLoading(false));
   }, [user._id, user.role]);
 
   const rm = roleMeta(user.role);
@@ -161,8 +161,8 @@ export default function ManageUsers() {
   const [loading, setLoading] = useState(true);
   const [search,  setSearch]  = useState('');
   const [filter,  setFilter]  = useState('ALL');
-  const [blocking, setBlocking] = useState(null);  // id of user being toggled
-  const [viewUser, setViewUser] = useState(null);  // user object for profile modal
+  const [blocking, setBlocking] = useState(null);
+  const [viewUser, setViewUser] = useState(null);
 
   const { mode } = useAppTheme();
   const isDark = mode === 'dark';
@@ -172,7 +172,7 @@ export default function ManageUsers() {
       : { bg: 'bg-slate-100 text-slate-600 border-slate-200',        avatar: 'bg-slate-400', dot: 'bg-slate-400' });
 
   useEffect(() => {
-    usersApi.getAll().then(r => setUsers(r.data || [])).catch(console.error).finally(() => setLoading(false));
+    usersApi.getAll().then(r => setUsers(r.data || [])).catch(() => {}).finally(() => setLoading(false));
   }, []);
 
   const filtered = users.filter(u =>
@@ -187,8 +187,7 @@ export default function ManageUsers() {
     try {
       const res = await usersApi.toggleBlock(u._id);
       setUsers(prev => prev.map(x => x._id === u._id ? { ...x, isActive: res.data.isActive } : x));
-    } catch (e) {
-      console.error(e);
+    } catch {
     } finally {
       setBlocking(null);
     }

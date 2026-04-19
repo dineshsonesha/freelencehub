@@ -60,7 +60,7 @@ const LoginForm = () => {
 
       const res = await authApi.googleLogin({
         idToken: credentialResponse.credential,
-        role: 'CLIENT', // Default role for login, backend will use existing role if user exists
+        role: 'CLIENT',
       });
 
       if (!res.success || !res.data) throw new Error(res.error || 'Google authentication failed');
@@ -76,7 +76,6 @@ const LoginForm = () => {
         navigate(resolveDashboardPath(user.role), { replace: true });
       }
     } catch (error) {
-      console.error(error);
       swal.error('Google sign-in failed', error.message || 'Could not sign in with Google');
     }
   };

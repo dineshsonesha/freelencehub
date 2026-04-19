@@ -66,7 +66,6 @@ const AIFloatChat = ({ role = 'client' }) => {
         setMsgs([...newMsgs, { from: 'ai', text: "Sorry, I'm having trouble connecting to my brain right now." }]);
       }
     } catch (error) {
-      console.error("Chat error:", error);
       setMsgs([...newMsgs, { from: 'ai', text: "Error: Could not reach the server." }]);
     } finally {
       setLoading(false);

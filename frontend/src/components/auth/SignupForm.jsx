@@ -23,7 +23,7 @@ const resolveDashboardPath = (role) => {
 
 const SignupForm = () => {
   const [showPassword, setShowPassword] = useState(false);
-  const [userType, setUserType] = useState('client'); // 'client' or 'freelancer'
+  const [userType, setUserType] = useState('client');
   const [isLoading, setIsLoading] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -89,7 +89,6 @@ const SignupForm = () => {
         navigate(resolveDashboardPath(user.role), { replace: true });
       }
     } catch (error) {
-      console.error(error);
       swal.error('Google signup failed', error.message || 'Could not sign up with Google');
     }
   };
@@ -207,33 +206,6 @@ const SignupForm = () => {
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </Button>
             </div>
-            {/* Strength bar — uncomment to enable
-            {password.length > 0 && (
-              <div className="space-y-1">
-                <div className="flex gap-1">
-                  {[1,2,3,4,5].map(i => (
-                    <div
-                      key={i}
-                      className={`h-1 flex-1 rounded-full transition-all duration-300 ${
-                        i <= pwStrength.score ? pwStrength.color : 'bg-slate-200'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <p className={`text-[11px] font-medium ${
-                  pwStrength.score <= 2 ? 'text-red-500' :
-                  pwStrength.score === 3 ? 'text-yellow-600' : 'text-green-600'
-                }`}>
-                  {pwStrength.label}
-                  {pwStrength.score < 5 && (
-                    <span className="text-slate-400 font-normal ml-1">
-                      — {validatePasswordClient(password)}
-                    </span>
-                  )}
-                </p>
-              </div>
-            )}
-            */}
             <p className="text-[11px] text-slate-500">
                 Must be at least 8 characters long containing 1 number and 1 symbol.
             </p>

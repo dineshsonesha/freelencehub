@@ -21,6 +21,5 @@ cron.schedule('*/5 * * * *', async () => {
 
     }
   } catch (error) {
-    console.error('[CRON Error] autoSubmitTask:', error.message);
   }
 });

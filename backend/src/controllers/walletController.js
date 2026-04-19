@@ -138,7 +138,6 @@ class WalletController {
       const data = await walletService.createRazorpayOrder(req.user.userId, Number(amount));
       res.status(200).json({ success: true, data });
     } catch (error) {
-      console.error('[Razorpay] createOrder error:', error.message);
       res.status(400).json({ success: false, error: error.message });
     }
   }
@@ -148,7 +147,6 @@ class WalletController {
       const result = await walletService.verifyAndCreditWallet(req.user.userId, req.body);
       res.status(200).json({ success: true, data: result });
     } catch (error) {
-      console.error('[Razorpay] verifyPayment error:', error.message);
       res.status(400).json({ success: false, error: error.message });
     }
   }

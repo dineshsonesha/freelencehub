@@ -56,7 +56,7 @@ export default function MonitorTasks() {
   const STATUS_META = isDark ? STATUS_META_D : STATUS_META_L;
 
   const load = () =>
-    tasksApi.getAll().then(r => setTasks(r.data || [])).catch(console.error).finally(() => setLoading(false));
+    tasksApi.getAll().then(r => setTasks(r.data || [])).catch(() => {}).finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
 
   const adminRelease = async (task) => {

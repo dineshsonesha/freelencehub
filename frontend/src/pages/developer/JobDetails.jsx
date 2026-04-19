@@ -9,8 +9,6 @@ import {
 } from 'lucide-react';
 import swal from '../../utils/swal';
 
-// removed DURATION_OPTIONS
-
 const fmtCur = n => n ? `₹${Number(n).toLocaleString('en-IN')}` : '—';
 const fmt    = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 const fmtMon = d => d ? new Date(d).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : '—';
@@ -195,8 +193,8 @@ export default function JobDetails() {
     if (!id) return;
     setLoading(true);
     Promise.all([
-      tasksApi.getById(id).catch(err => { console.error('Task fetch error:', err); return null; }),
-      proposalsApi.getByTask(id).catch(err => { console.error('Proposal fetch error:', err); return null; })
+      tasksApi.getById(id).catch(() => null),
+      proposalsApi.getByTask(id).catch(() => null)
     ])
       .then(([taskRes, propRes]) => {
         if (taskRes?.data) setTask(taskRes.data);

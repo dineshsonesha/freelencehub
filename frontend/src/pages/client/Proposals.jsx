@@ -86,7 +86,7 @@ export default function Proposals() {
         setTask(t.data);
         setProposals(p.data || []);
       })
-      .catch(console.error);
+      .catch(() => {});
 
   useEffect(() => { reload().finally(() => setLoading(false)); }, [taskId]);
 

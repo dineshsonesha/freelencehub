@@ -263,7 +263,6 @@ class AdminController {
       });
 
     } catch (err) {
-      console.error('[AdminDashboard] Error:', err);
       res.status(500).json({ success: false, error: err.message });
     }
   }
@@ -355,7 +354,6 @@ class AdminController {
         },
       });
     } catch (err) {
-      console.error('[AdminCommissions] Error:', err);
       res.status(500).json({ success: false, error: err.message });
     }
   }

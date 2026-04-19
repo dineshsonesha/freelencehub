@@ -44,7 +44,7 @@ export default function FindJobs() {
     setLoading(true);
     tasksApi.getAll({ status: 'OPEN', techSkills: skill || undefined, excludeExpired: true })
       .then(r => setTasks(r.data || []))
-      .catch(console.error)
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, [skill]);
 

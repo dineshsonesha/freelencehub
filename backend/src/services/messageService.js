@@ -31,7 +31,6 @@ class MessageService {
     if (!task.developerId) {
       const err = new Error('Task has no assigned developer. Messaging is unavailable until a developer is assigned. An admin may need to repair this task.');
       err.statusCode = 422;
-      console.error(`[MessageService] INTEGRITY ERROR: task ${taskId} has no developerId. Silent heal is forbidden. Sender: ${senderId}`);
       throw err;
     }
 
@@ -71,7 +70,6 @@ class MessageService {
     if (!admin && !task.developerId) {
       const err = new Error('Task has no assigned developer. An admin may need to repair this task record.');
       err.statusCode = 422;
-      console.error(`[MessageService] INTEGRITY ERROR: task ${taskId} has no developerId on getMessages. userId: ${userId}`);
       throw err;
     }
 

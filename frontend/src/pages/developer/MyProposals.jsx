@@ -25,7 +25,7 @@ export default function MyProposals() {
   useEffect(() => {
     proposalsApi.getMine()
       .then(r => setProposals(r.data || []))
-      .catch(console.error)
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 

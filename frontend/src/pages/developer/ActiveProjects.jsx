@@ -31,7 +31,7 @@ export default function ActiveProjects() {
   const [sortBy, setSortBy] = useState('newest');
   const navigate = useNavigate();
 
-  const load = () => tasksApi.getMyAssigned().then(r=>setTasks(r.data||[])).catch(console.error).finally(()=>setLoading(false));
+  const load = () => tasksApi.getMyAssigned().then(r=>setTasks(r.data||[])).catch(() => {}).finally(()=>setLoading(false));
   useEffect(() => { load(); }, []);
 
   const submitWork = async (taskId) => {

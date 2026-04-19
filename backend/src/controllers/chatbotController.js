@@ -102,7 +102,6 @@ exports.chat = async (req, res, next) => {
       data: { reply: responseText }
     });
   } catch (error) {
-    console.error('Chatbot error:', error);
     next(error);
   }
 };

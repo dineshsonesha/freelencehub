@@ -107,9 +107,6 @@ io.on('connection', (socket) => {
 
 connectDB().catch(() => {});
 
-
-const appList = (process.env.CLIENT_URL || '').split(',').map(s => s.trim().replace(/\/$/, ''));
-
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
@@ -154,26 +151,6 @@ app.get('/', (req, res) => {
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', nodeEnv: process.env.NODE_ENV });
 });
-
-app.get('/api/debug-env', (req, res) => {
-  const mongoose = require('mongoose');
-  res.json({
-    nodeEnv: process.env.NODE_ENV || 'not set',
-    clientUrl: process.env.CLIENT_URL || 'not set',
-    mongoConnected: mongoose.connection.readyState === 1,
-  });
-});
-
-
-app.get('/error-test', (req, res, next) => {
-  try {
-    throw new Error('Backend Sentry Test');
-  } catch (err) {
-    Sentry.captureException(err);
-    next(err);
-  }
-});
-
 
 app.use('/api/users', userRoutes);
 app.use('/api/auth', userRoutes);
