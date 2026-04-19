@@ -105,11 +105,7 @@ io.on('connection', (socket) => {
 });
 
 
-connectDB().then(() => {
-  console.log('Connected to MongoDB');
-}).catch(err => {
-  console.error('MongoDB connection error:', err);
-});
+connectDB().catch(() => {});
 
 
 const appList = (process.env.CLIENT_URL || '').split(',').map(s => s.trim().replace(/\/$/, ''));
@@ -129,10 +125,6 @@ app.use(cors({
       if (isAllowed) {
         return callback(null, true);
       } else {
-        console.error(`[CORS MISMATCH]`);
-        console.error(`Received Origin: "${cleanOrigin}"`);
-        console.error(`Expected URLs: ${JSON.stringify(allowedList)}`);
-        console.warn(`Allowing anyway to prevent app crash. PLEASE FIX CLIENT_URL IN RENDER!`);
         return callback(null, true);
       }
     }
@@ -213,14 +205,11 @@ app.use(errorHandler);
 const PORT = process.env.PORT || 5000;
 server.on('error', (error) => {
   if (error?.code === 'EADDRINUSE') {
-    console.error(`[Server] Port ${PORT} is already in use. Stop the existing process or change PORT in backend/.env.`);
     process.exit(1);
   }
   throw error;
 });
 
-server.listen(PORT, () => {
-  console.log(`[Server] Running on port ${PORT}`);
-});
+server.listen(PORT);
 
 module.exports = { app, io };

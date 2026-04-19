@@ -53,10 +53,6 @@ export const authApi = {
   profile:  ()      => api.get('/users/profile'),
   sendEmailOtp: () => api.post('/users/send-email-otp', {}),
   verifyEmailOtp: (otp) => api.post('/users/verify-email-otp', { otp }),
-  addPhone: () => api.post('/users/send-email-otp', {}),
-  verifyPhone: (_phone, otp) => api.post('/users/verify-email-otp', { otp }),
-  sendVerificationEmail: () => api.post('/users/send-email-otp', {}),
-  verifyEmail: (otp)      => api.post('/users/verify-email', { otp }),
 };
 
 export const usersApi = {

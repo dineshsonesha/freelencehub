@@ -334,14 +334,6 @@ class UserService {
     };
   }
 
-  async addPhone(userId, phone) {
-    return this.sendEmailOtp(userId);
-  }
-
-  async verifyPhone(userId, phone, otp) {
-    return this.verifyEmailOtp(userId, otp);
-  }
-
   async updateProfile(userId, profileData) {
     const user = await User.findById(userId);
     if (!user) throw new Error('User not found');

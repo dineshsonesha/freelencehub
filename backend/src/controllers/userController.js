@@ -184,33 +184,6 @@ class UserController {
     }
   }
 
-  async addPhone(req, res) {
-    return this.sendEmailOtp(req, res);
-  }
-
-  async verifyPhone(req, res) {
-    return this.verifyEmailOtp(req, res);
-  }
-
-  async sendVerificationEmail(req, res) {
-    try {
-      const result = await userService.sendEmailOtp(req.user.userId);
-      res.status(200).json({ success: true, data: result });
-    } catch (error) {
-      res.status(400).json({ success: false, error: error.message });
-    }
-  }
-
-  async verifyEmail(req, res) {
-    try {
-      const { otp } = req.body;
-      const result = await userService.verifyEmailOtp(req.user?.userId, otp);
-      res.status(200).json({ success: true, data: result });
-    } catch (error) {
-      res.status(400).json({ success: false, error: error.message });
-    }
-  }
-
   async toggleBlock(req, res) {
     try {
       const User = require('../models/User');
