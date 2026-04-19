@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { marketplaceApi } from '../../lib/api';
 import { buildMediaCandidates, normalizeMediaUrl } from '../../utils/mediaUrl';
+import swal from '../../utils/swal';
 
 const fmtInr = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
@@ -154,7 +155,7 @@ export default function AdminMarketplaceDetail() {
       setProject(p => ({ ...p, status: action }));
       setUpdateModal(false);
     } catch (err) {
-      alert(err.message || 'Failed to update status');
+      swal.error('Action failed', err.message || 'Failed to update status');
     } finally { setSaving(false); }
   };
 
@@ -164,7 +165,7 @@ export default function AdminMarketplaceDetail() {
       await marketplaceApi.deleteProject(projectId);
       navigate('/admin/marketplace');
     } catch (err) {
-      alert(err.message || 'Failed to delete project');
+      swal.error('Action failed', err.message || 'Failed to delete project');
     }
   };
 

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { monitoringApi, disputesApi, messagesApi } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
+import swal from '../../utils/swal';
 
 const fmt     = d => d ? new Date(d).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : '—';
 const fmtLong = d => d ? new Date(d).toLocaleString('en-IN', { day:'numeric', month:'short', year:'2-digit', hour:'2-digit', minute:'2-digit' }) : '—';
@@ -117,7 +118,7 @@ export default function TaskMonitor() {
     try {
       await monitoringApi.respondToReport(taskId, rep._id, { decision:'ACCEPTED' });
       await silentRefresh();
-    } catch (e) { alert(e.message); }
+    } catch (e) { swal.error('Action failed', e.message); }
     finally     { setResponding(null); }
   };
 

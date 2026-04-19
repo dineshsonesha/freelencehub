@@ -7,6 +7,7 @@ import {
 import { marketplaceApi } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import { normalizeMediaUrl } from '../../utils/mediaUrl';
+import swal from '../../utils/swal';
 
 const COMMISSION_RATE = 10;
 const formatPrice = (v) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
@@ -81,7 +82,7 @@ export default function MyPurchases() {
     if (!window.confirm('Delete this project listing?')) return;
     setActioningId(projectId);
     try { await marketplaceApi.deleteProject(projectId); setListings(p => p.filter(i => i._id !== projectId)); }
-    catch (err) { alert(err.message || 'Failed to delete project'); }
+    catch (err) { swal.error('Action failed', err.message || 'Failed to delete project'); }
     finally { setActioningId(''); }
   };
 
@@ -90,7 +91,7 @@ export default function MyPurchases() {
     try {
       const res = await marketplaceApi.resubmitProject(projectId);
       setListings(p => p.map(i => i._id === projectId ? (res?.data || { ...i, status: 'PENDING_APPROVAL' }) : i));
-    } catch (err) { alert(err.message || 'Failed to resubmit project'); }
+    } catch (err) { swal.error('Action failed', err.message || 'Failed to resubmit project'); }
     finally { setActioningId(''); }
   };
 

@@ -19,7 +19,6 @@ cron.schedule('*/5 * * * *', async () => {
       task.completedAt = currentDate;
       await task.save();
 
-      console.log(`[CRON] Task ${task._id} specifically auto-submitted due to passed deadline.`);
     }
   } catch (error) {
     console.error('[CRON Error] autoSubmitTask:', error.message);

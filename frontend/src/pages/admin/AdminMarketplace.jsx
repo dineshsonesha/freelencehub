@@ -5,6 +5,7 @@ import {
   Store, DollarSign, TrendingUp, Clock, AlertTriangle,
   Search, ChevronDown, RefreshCw, X, Trash2, Eye, Pencil
 } from 'lucide-react';
+import swal from '../../utils/swal';
 
 const fmtInr  = (n) => `₹${(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : '—';
@@ -184,7 +185,7 @@ export default function AdminMarketplace() {
       await marketplaceApi.deleteProject(projectId);
       setProjects((prev) => prev.filter((p) => p._id !== projectId));
     } catch (err) {
-      alert(err.message || 'Failed to delete project');
+      swal.error('Action failed', err.message || 'Failed to delete project');
     }
   };
 

@@ -2,6 +2,7 @@
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { tasksApi, disputesApi, monitoringApi } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
+import swal from '../../utils/swal';
 
 const fmt = d =>
   d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
@@ -95,7 +96,7 @@ export default function ProjectReport() {
       const r = await tasksApi.getById(taskId);
       setTask(r.data);
     } catch (err) {
-      alert(err.message);
+      swal.error('Action failed', err.message);
     } finally {
       setDisputing(false);
     }
@@ -329,7 +330,7 @@ export default function ProjectReport() {
                   <button onClick={async () => {
                       if (!window.confirm('Submit task for client approval?')) return;
                       try { await tasksApi.submit(taskId); const r = await tasksApi.getById(taskId); setTask(r.data); }
-                      catch (err) { alert(err.message); }
+                      catch (err) { swal.error('Action failed', err.message); }
                     }}
                     className="flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>

@@ -8,6 +8,7 @@ import {
 import { marketplaceApi } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import { buildMediaCandidates, normalizeMediaUrl } from '../../utils/mediaUrl';
+import swal from '../../utils/swal';
 
 const COMMISSION_RATE = 10;
 const formatPrice = (v) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
@@ -475,7 +476,7 @@ export default function MarketplaceDetail() {
   const filteredReviews = useMemo(() => reviewFilter === 'ALL' ? reviews : reviews.filter(r => Math.round(Number(r?.rating || 0)) === Number(reviewFilter)), [reviews, reviewFilter]);
 
   const handleBuyNow = async () => {
-    if (!user) return alert('Please login to purchase.');
+    if (!user) return swal.error('Login required', 'Please login to purchase.');
     setBuying(true);
     try {
       const res = await marketplaceApi.createPurchaseOrder(projectId);
@@ -484,36 +485,36 @@ export default function MarketplaceDetail() {
         orderId, amount, currency, keyId, projectTitle: project?.title, userName: user?.name, userEmail: user?.email,
         onSuccess: async (response) => {
           try { await marketplaceApi.confirmPurchase(projectId, { razorpay_order_id: response.razorpay_order_id, razorpay_payment_id: response.razorpay_payment_id, razorpay_signature: response.razorpay_signature }); await loadData(); }
-          catch { alert(`Payment received but confirmation failed. Contact support with payment ID: ${response.razorpay_payment_id}`); }
+          catch { swal.error('Confirmation failed', `Payment received but confirmation failed. Contact support with payment ID: ${response.razorpay_payment_id}`); }
           finally { setBuying(false); }
         },
         onDismiss: () => setBuying(false),
       });
-    } catch (err) { alert(err.message || 'Failed to initiate payment'); setBuying(false); }
+    } catch (err) { swal.error('Payment failed', err.message || 'Failed to initiate payment'); setBuying(false); }
   };
 
   const onAddComment = async () => {
     const text = commentText.trim(); if (!text) return;
     try { await marketplaceApi.addComment(projectId, text); setCommentText(''); const r = await marketplaceApi.listComments(projectId, { limit: 50 }); setComments(r?.data?.items || []); }
-    catch { alert('Failed to add comment'); }
+    catch { swal.error('Action failed', 'Failed to add comment'); }
   };
   const onReplyToComment = async (commentId) => {
     const text = (commentReplyDrafts[commentId] || '').trim(); if (!text) return;
     setReplyingCommentId(commentId);
     try { await marketplaceApi.replyComment(projectId, commentId, text); setCommentReplyDrafts(p => ({ ...p, [commentId]: '' })); setActiveReplyCommentId(''); const r = await marketplaceApi.listComments(projectId, { limit: 50 }); setComments(r?.data?.items || []); }
-    catch { alert('Failed to reply'); } finally { setReplyingCommentId(''); }
+    catch { swal.error('Action failed', 'Failed to reply'); } finally { setReplyingCommentId(''); }
   };
   const submitReview = async () => {
     if (!reviewForm.reviewText.trim()) return;
     setSubmittingReview(true);
     try { await marketplaceApi.upsertReview(projectId, { rating: Number(reviewForm.rating), reviewText: reviewForm.reviewText.trim() }); setReviewForm({ rating: 5, reviewText: '' }); const r = await marketplaceApi.listReviews(projectId, { limit: 50 }); setReviews(r?.data?.items || []); }
-    catch (err) { alert(err.message || 'Only buyers can submit reviews'); } finally { setSubmittingReview(false); }
+    catch (err) { swal.error('Action failed', err.message || 'Only buyers can submit reviews'); } finally { setSubmittingReview(false); }
   };
   const submitReply = async (reviewId) => {
     const text = (replyDrafts[reviewId] || '').trim(); if (!text) return;
     setReplyingReviewId(reviewId);
     try { await marketplaceApi.replyReview(projectId, reviewId, text); setReplyDrafts(p => ({ ...p, [reviewId]: '' })); const r = await marketplaceApi.listReviews(projectId, { limit: 50 }); setReviews(r?.data?.items || []); }
-    catch (err) { alert(err.message || 'Failed to reply'); } finally { setReplyingReviewId(''); }
+    catch (err) { swal.error('Action failed', err.message || 'Failed to reply'); } finally { setReplyingReviewId(''); }
   };
 
   if (loading) return (

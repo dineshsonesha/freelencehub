@@ -85,7 +85,6 @@ exports.chat = async (req, res, next) => {
 
     const dynamicGenAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
     const dynamicModelName = 'gemini-2.5-flash';
-    console.log("Using model:", dynamicModelName);
     const dynamicModel = dynamicGenAI.getGenerativeModel({ model: dynamicModelName });
 
     const chat = dynamicModel.startChat({

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { tasksApi, messagesApi, monitoringApi, disputesApi } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
+import swal from '../../utils/swal';
 import {
   ChevronRight, CheckCircle2, Send, Loader2, AlertCircle, Calendar,
   IndianRupee, Clock, FileBarChart2, MessageCircle, ShieldAlert,
@@ -253,7 +254,7 @@ export default function ProjectDetail() {
   const handleMarkComplete = async () => {
     setMarkCompleteBusy(true);
     try { await tasksApi.submit(taskId); setMarkCompleteModal(false); loadData(); }
-    catch (err) { alert(err.message); }
+    catch (err) { swal.error('Action failed', err.message); }
     finally { setMarkCompleteBusy(false); }
   };
 

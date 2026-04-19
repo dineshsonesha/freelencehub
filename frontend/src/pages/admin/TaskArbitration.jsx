@@ -7,6 +7,7 @@ import {
   Scale, Send, Shield, FileText, MessageCircle, ChevronRight,
   Briefcase, Laptop
 } from 'lucide-react';
+import swal from '../../utils/swal';
 
 const fmtDate = d =>
   d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
@@ -158,13 +159,16 @@ export default function TaskArbitration() {
 
   const handleReview = async (e) => {
     e.preventDefault();
-    if (!reviewNote.trim() && reviewStatus === 'FLAGGED') return alert('Add a note when flagging.');
+    if (!reviewNote.trim() && reviewStatus === 'FLAGGED') {
+      swal.error('Validation error', 'Add a note when flagging.');
+      return;
+    }
     setReviewBusy(true);
     try {
       await monitoringApi.reviewReport(taskId, reviewing, { status: reviewStatus, adminNote: reviewNote });
       setReviewing(null); setReviewNote('');
       await silentRefresh();
-    } catch (e) { alert(e.message); }
+    } catch (e) { swal.error('Action failed', e.message); }
     finally { setReviewBusy(false); }
   };
 
@@ -195,7 +199,7 @@ export default function TaskArbitration() {
       await messagesApi.sendAdminReply(taskId, receiverId, content);
       setSupportMsg('');
       await fetchSupportMsgs();
-    } catch (e) { alert(e.message); }
+    } catch (e) { swal.error('Action failed', e.message); }
     finally { setSupportBusy(false); }
   };
 
