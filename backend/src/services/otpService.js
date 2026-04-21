@@ -10,8 +10,23 @@ class OtpService {
   }
 
   getOtpExpiry() {
-    const ttlMinutes = Number(process.env.EMAIL_OTP_TTL_MINUTES || 10);
+    const rawTtlMinutes = Number(process.env.EMAIL_OTP_TTL_MINUTES || 5);
+    const ttlMinutes = Number.isFinite(rawTtlMinutes)
+      ? Math.min(5, Math.max(2, rawTtlMinutes))
+      : 5;
     return new Date(Date.now() + ttlMinutes * 60 * 1000);
+  }
+
+  getOtpTtlMinutes() {
+    const rawTtlMinutes = Number(process.env.EMAIL_OTP_TTL_MINUTES || 5);
+    if (!Number.isFinite(rawTtlMinutes)) return 5;
+    return Math.min(5, Math.max(2, rawTtlMinutes));
+  }
+
+  getMaxAttempts() {
+    const rawMaxAttempts = Number(process.env.EMAIL_OTP_MAX_ATTEMPTS || 5);
+    if (!Number.isFinite(rawMaxAttempts)) return 5;
+    return Math.min(10, Math.max(1, Math.floor(rawMaxAttempts)));
   }
 
   verifyStoredOtp({ otp, storedHash, expiresAt }) {

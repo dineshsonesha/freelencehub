@@ -139,16 +139,17 @@ class UserService {
     };
   }
   async sendEmailOtp(userId) {
-    const user = await User.findById(userId).select('+emailOtpHash +emailOtpExpiresAt');
+    const user = await User.findById(userId).select('+emailOtpHash +emailOtpExpiresAt +emailOtpAttempts');
     if (!user) throw new Error('User not found');
     if (user.emailVerified) throw new Error('Email is already verified');
 
     const otp = otpService.generateOtp();
     user.emailOtpHash = otpService.hashOtp(otp);
     user.emailOtpExpiresAt = otpService.getOtpExpiry();
+    user.emailOtpAttempts = 0;
     await user.save();
 
-    const expiresInMinutes = Number(process.env.EMAIL_OTP_TTL_MINUTES || 10);
+    const expiresInMinutes = otpService.getOtpTtlMinutes();
     const result = await emailService.sendEmailOtp(user.email, {
       name: user.name,
       otp,
@@ -156,6 +157,7 @@ class UserService {
     });
 
     if (result?.skipped) {
+      throw new Error(result.reason || 'Email provider not configured');
     }
 
     return {
@@ -168,9 +170,15 @@ class UserService {
   async verifyEmailOtp(userId, otp) {
     if (!otp) throw new Error('OTP is required');
 
-    const user = await User.findById(userId).select('+emailOtpHash +emailOtpExpiresAt');
+    const user = await User.findById(userId).select('+emailOtpHash +emailOtpExpiresAt +emailOtpAttempts');
 
     if (!user) throw new Error('User not found');
+
+    const maxAttempts = otpService.getMaxAttempts();
+    const attempts = Number(user.emailOtpAttempts || 0);
+    if (attempts >= maxAttempts) {
+      throw new Error('Too many invalid attempts. Please request a new OTP.');
+    }
 
     const approved = otpService.verifyStoredOtp({
       otp,
@@ -178,11 +186,16 @@ class UserService {
       expiresAt: user.emailOtpExpiresAt,
     });
 
-    if (!approved) throw new Error('Invalid or expired OTP');
+    if (!approved) {
+      user.emailOtpAttempts = attempts + 1;
+      await user.save();
+      throw new Error('Invalid or expired OTP');
+    }
 
     user.emailVerified = true;
     user.emailOtpHash = undefined;
     user.emailOtpExpiresAt = undefined;
+    user.emailOtpAttempts = undefined;
     await user.save();
 
     return this.buildAuthResponse(user, this.generateToken(user._id, user.role, user.email));

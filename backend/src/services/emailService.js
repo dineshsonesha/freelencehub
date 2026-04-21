@@ -1,8 +1,22 @@
 ﻿const nodemailer = require('nodemailer');
+const SibApiV3Sdk = require('sib-api-v3-sdk');
 
 class EmailService {
   constructor() {
     this.transporter = null;
+    this.brevoApi = null;
+  }
+
+  getBrevoApi() {
+    if (this.brevoApi) return this.brevoApi;
+
+    const apiKey = process.env.BREVO_API_KEY;
+    if (!apiKey) return null;
+
+    const client = SibApiV3Sdk.ApiClient.instance;
+    client.authentications['api-key'].apiKey = apiKey;
+    this.brevoApi = new SibApiV3Sdk.TransactionalEmailsApi();
+    return this.brevoApi;
   }
 
   getTransporter() {
@@ -28,6 +42,42 @@ class EmailService {
   }
 
   async sendMail({ to, subject, html }) {
+    const recipient = String(to || '').trim().toLowerCase();
+    if (!recipient) {
+      throw new Error('Recipient email is required');
+    }
+
+    const brevoApi = this.getBrevoApi();
+    const senderEmail = process.env.EMAIL_FROM || process.env.BREVO_SENDER_EMAIL;
+    const senderName = process.env.BREVO_SENDER_NAME || 'FreelanceHub';
+
+    if (brevoApi && senderEmail) {
+      try {
+        await brevoApi.sendTransacEmail({
+          sender: { email: senderEmail, name: senderName },
+          to: [{ email: recipient }],
+          subject,
+          htmlContent: html,
+        });
+        return { sent: true, provider: 'brevo' };
+      } catch (error) {
+        const transporter = this.getTransporter();
+        if (!transporter) {
+          const raw = String(error?.message || error?.response?.text || '').toLowerCase();
+          if (raw.includes('sender') || raw.includes('from')) {
+            throw new Error('Brevo rejected sender email. Verify BREVO_SENDER_EMAIL in Brevo sender settings and use a validated sender.');
+          }
+          if (raw.includes('unauthorized') || raw.includes('api key')) {
+            throw new Error('Brevo API key is invalid or unauthorized. Please verify BREVO_API_KEY.');
+          }
+          if (raw.includes('recipient')) {
+            throw new Error('Brevo rejected recipient email. Check email format and Brevo account restrictions.');
+          }
+          throw new Error('Failed to send email via Brevo. Please verify Brevo sender/domain and API permissions.');
+        }
+      }
+    }
+
     const transporter = this.getTransporter();
     if (!transporter) {
       return { skipped: true, reason: 'Email provider not configured' };
@@ -35,7 +85,7 @@ class EmailService {
 
     await transporter.sendMail({
       from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
-      to,
+      to: recipient,
       subject,
       html,
     });

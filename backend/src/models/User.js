@@ -79,6 +79,12 @@ const userSchema = new mongoose.Schema({
     type: Date,
     select: false,
   },
+  emailOtpAttempts: {
+    type: Number,
+    default: 0,
+    min: 0,
+    select: false,
+  },
   emailVerificationToken: {
     type: String,
     select: false,
