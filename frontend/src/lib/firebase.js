@@ -2,13 +2,13 @@ import { initializeApp } from "firebase/app";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyA7QLyJ1BoFlebJQKVm_AJZ6pvk9v_XR9Y",
-  authDomain: "freelancehub-34561.firebaseapp.com",
-  projectId: "freelancehub-34561",
-  storageBucket: "freelancehub-34561.firebasestorage.app",
-  messagingSenderId: "1094863434037",
-  appId: "1:1094863434037:web:e6a7a7b1fa63f2d6d41c7c",
-  measurementId: "G-X9N9E0L72Z"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
 const app = initializeApp(firebaseConfig);

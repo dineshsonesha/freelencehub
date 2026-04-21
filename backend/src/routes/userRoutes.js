@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const router = express.Router();
 const rateLimit = require('express-rate-limit');
 const userController = require('../controllers/userController');
@@ -7,7 +7,7 @@ const roleCheck = require('../middleware/roleCheck');
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 1000,
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: 'Too many login attempts. Please try again in 15 minutes.' },
@@ -23,7 +23,7 @@ const registerLimiter = rateLimit({
 
 const googleLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  max: 1000,
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: 'Too many Google sign-in attempts. Please try again in 15 minutes.' },

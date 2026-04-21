@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-
 import { useEffect } from 'react';
 import ScrollToTop from './components/ScrollToTop';
 import AnalyticsTracker from './components/AnalyticsTracker';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { ThemeProvider, useAppTheme } from './context/ThemeContext';
 import { LayoutProvider } from './context/LayoutContext';
@@ -76,6 +76,15 @@ import SellProject             from './pages/marketplace/SellProject';
 import MyPurchases             from './pages/marketplace/MyPurchases';
 
 export default function App() {
+  function DashboardRedirect() {
+    const { user, loading } = useAuth();
+    if (loading) return null;
+    if (!user) return <Navigate to="/auth" replace />;
+    if (user.role === 'ADMIN') return <Navigate to="/admin/dashboard" replace />;
+    if (user.role === 'DEVELOPER') return <Navigate to="/developer/dashboard" replace />;
+    return <Navigate to="/client/dashboard" replace />;
+  }
+
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <ScrollToTop />
@@ -86,6 +95,7 @@ export default function App() {
             <NotificationProvider>
             <Routes>
               <Route path="/auth"        element={<ForceLight><AuthPage /></ForceLight>} />
+              <Route path="/login"       element={<Navigate to="/auth" replace />} />
               <Route path="/admin/login" element={<ForceLight><AdminLogin /></ForceLight>} />
               <Route
                 path="/complete-profile"
@@ -97,6 +107,7 @@ export default function App() {
               />
 
               <Route path="/" element={<Landing />} />
+              <Route path="/dashboard"            element={<DashboardRedirect />} />
               <Route path="/dashboard/client"     element={<Navigate to="/client/dashboard"    replace />} />
               <Route path="/dashboard/freelancer" element={<Navigate to="/developer/dashboard" replace />} />
               <Route path="/dashboard/admin"      element={<Navigate to="/admin/dashboard"     replace />} />

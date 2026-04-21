@@ -1,6 +1,6 @@
 import ReactGA from 'react-ga4';
 
-const GA_MEASUREMENT_ID = import.meta.env.VITE_GA_ID || 'G-X9N9E0L72Z';
+const GA_MEASUREMENT_ID = import.meta.env.VITE_GA_ID;
 let isInitialized = false;
 
 export const initGA = () => {

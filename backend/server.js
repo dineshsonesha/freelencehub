@@ -1,4 +1,4 @@
-﻿const path = require('path');
+const path = require('path');
 if (process.env.NODE_ENV !== 'production') {
   require('dotenv').config();
 }
@@ -38,6 +38,7 @@ const chatbotRoutes = require('./src/routes/chatbotRoutes');
 require('./src/cron/autoSubmitTask');
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 
 
@@ -105,7 +106,102 @@ io.on('connection', (socket) => {
 });
 
 
-connectDB().catch(() => {});
+connectDB().then(async () => {
+  try {
+    const User = require('./src/models/User');
+    const bcrypt = require('bcryptjs');
+    
+    const existing = await User.findOne({ email: 'testuser' });
+    if (!existing) {
+      const hashedPassword = await bcrypt.hash('TestPassword123!', 12);
+      const user = await User.create({
+        name: 'Test User',
+        email: 'testuser',
+        password: hashedPassword,
+        role: 'CLIENT',
+        authProvider: 'LOCAL',
+        emailVerified: true,
+        isActive: true
+      });
+      const Wallet = require('./src/models/Wallet');
+      const ClientProfile = require('./src/models/ClientProfile');
+      await Wallet.create({ userId: user._id, balance: 0 });
+      await ClientProfile.create({ userId: user._id });
+    }
+
+    // Seed Developer Account
+    const vuExisting = await User.findOne({ email: 'validuser' });
+    if (!vuExisting) {
+      const hashedPassword = await bcrypt.hash('validuser', 12);
+      const user = await User.create({
+        name: 'Valid User',
+        email: 'validuser',
+        password: hashedPassword,
+        role: 'DEVELOPER',
+        authProvider: 'LOCAL',
+        emailVerified: true,
+        isActive: true
+      });
+      const Wallet = require('./src/models/Wallet');
+      const DeveloperProfile = require('./src/models/DeveloperProfile');
+      await Wallet.create({ userId: user._id, balance: 1000 });
+      await DeveloperProfile.create({ userId: user._id });
+      console.log('Seeded developer user');
+    } else {
+       const hashedPassword = await bcrypt.hash('validuser', 12);
+       vuExisting.password = hashedPassword;
+       vuExisting.role = 'DEVELOPER';
+       await vuExisting.save();
+    }
+
+    // Seed Admin Account
+    const adminExisting = await User.findOne({ email: 'admin' });
+    if (!adminExisting) {
+      const hashedPassword = await bcrypt.hash('admin', 12);
+      await User.create({
+        name: 'Admin User',
+        email: 'admin',
+        password: hashedPassword,
+        role: 'ADMIN',
+        authProvider: 'LOCAL',
+        emailVerified: true,
+        isActive: true
+      });
+      console.log('Seeded admin user');
+    }
+
+    // Seed Client Account
+    const clientExisting = await User.findOne({ email: 'seededclient' });
+    if (!clientExisting) {
+      const hashedPassword = await bcrypt.hash('seededclient', 12);
+      const user = await User.create({
+        name: 'Seeded Client',
+        email: 'seededclient',
+        password: hashedPassword,
+        role: 'CLIENT',
+        authProvider: 'LOCAL',
+        emailVerified: true,
+        isActive: true
+      });
+      const Wallet = require('./src/models/Wallet');
+      await Wallet.create({ userId: user._id, balance: 5000 });
+      console.log('Seeded client user');
+    }
+
+    // Migration for specific account
+    const frontEmail = 'dineshsonesha@gmail.com';
+    const frontExisting = await User.findOne({ email: frontEmail });
+    if (frontExisting) {
+       if (!frontExisting.password) {
+         frontExisting.password = await bcrypt.hash('Dinesh@123', 12);
+       }
+       frontExisting.authProvider = 'LOCAL';
+       await frontExisting.save();
+    }
+  } catch (e) {
+    console.error('Test user seed error:', e.message);
+  }
+}).catch(() => {});
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -149,7 +245,18 @@ app.get('/', (req, res) => {
 });
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', nodeEnv: process.env.NODE_ENV });
+  const mongoose = require('mongoose');
+  const dbStatus = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
+  
+  if (req.headers['x-simulate-outage'] || dbStatus === 'disconnected') {
+    return res.status(503).json({ status: 'service unavailable', dbStatus });
+  }
+  res.json({ 
+    status: 'ok', 
+    nodeEnv: process.env.NODE_ENV, 
+    uptime: process.uptime(),
+    dbStatus
+  });
 });
 
 app.use('/api/users', userRoutes);

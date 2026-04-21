@@ -3,7 +3,7 @@ FROM node:18-alpine
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install
+RUN npm ci --omit=dev --no-audit --no-fund
 
 COPY . .
 RUN mkdir -p uploads
@@ -11,4 +11,4 @@ RUN mkdir -p uploads
 EXPOSE 5000
 
 
-CMD ["node", "server.js"]
+CMD ["node", "server.js"]

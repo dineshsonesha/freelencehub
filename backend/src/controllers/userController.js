@@ -1,4 +1,4 @@
-﻿const userService = require('../services/userService');
+const userService = require('../services/userService');
 
 class UserController {
   async register(req, res) {
@@ -18,7 +18,8 @@ class UserController {
 
   async login(req, res) {
     try {
-      const { email, password } = req.body;
+      const email = req.body.email || req.body.username;
+      const { password } = req.body;
       const result = await userService.login(email, password);
       res.status(200).json({
         success: true,
