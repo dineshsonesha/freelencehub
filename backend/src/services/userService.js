@@ -294,7 +294,16 @@ class UserService {
     }
 
     if (user && user.authProvider === 'LOCAL') {
-      throw new Error('This account was registered with email and password. Please sign in using your email and password instead.');
+      // Link a verified Google identity to an existing local account with the same email.
+      // This avoids hard failure for users who originally signed up with password.
+      if (!emailVerified) {
+        throw new Error('Google account email is not verified. Please verify your Google email and try again.');
+      }
+      user.authProvider = 'GOOGLE';
+      if (!user.googleId) user.googleId = googleId;
+      if (!user.emailVerified) user.emailVerified = true;
+      if (!user.profilePicture && profilePicture) user.profilePicture = profilePicture;
+      await user.save();
     }
 
     if (user && user.googleId && user.googleId !== googleId) {

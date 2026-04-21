@@ -24,6 +24,9 @@ const QUICK_PROMPTS = [
 
 let aiIdx = 0;
 
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '');
+const CHATBOT_URL = `${API_BASE}/chatbot`;
+
 const AIFloatChat = ({ role = 'client' }) => {
   const [open, setOpen]       = useState(false);
   const [msgs, setMsgs]       = useState([
@@ -50,7 +53,7 @@ const AIFloatChat = ({ role = 'client' }) => {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:5000/api/chatbot', {
+      const response = await fetch(CHATBOT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -58,15 +61,22 @@ const AIFloatChat = ({ role = 'client' }) => {
           history: msgs.slice(1) // send previous messages (excluding the first greeting)
         }),
       });
-      
-      const data = await response.json();
-      if (data.success) {
+
+      let data = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+
+      if (response.ok && data?.success) {
         setMsgs([...newMsgs, { from: 'ai', text: data.data.reply }]);
       } else {
-        setMsgs([...newMsgs, { from: 'ai', text: "Sorry, I'm having trouble connecting to my brain right now." }]);
+        const serverError = data?.error || data?.message;
+        setMsgs([...newMsgs, { from: 'ai', text: serverError || "AI service is temporarily unavailable. Please try again in a moment." }]);
       }
     } catch (error) {
-      setMsgs([...newMsgs, { from: 'ai', text: "Error: Could not reach the server." }]);
+      setMsgs([...newMsgs, { from: 'ai', text: "Backend is offline or unreachable. Please start the server and try again." }]);
     } finally {
       setLoading(false);
     }
