@@ -107,16 +107,20 @@ io.on('connection', (socket) => {
 
 
 connectDB().then(async () => {
+  if (process.env.NODE_ENV === 'production') {
+    return;
+  }
+
   try {
     const User = require('./src/models/User');
     const bcrypt = require('bcryptjs');
     
-    const existing = await User.findOne({ email: 'testuser' });
+    const existing = await User.findOne({ email: 'testuser@local.dev' });
     if (!existing) {
       const hashedPassword = await bcrypt.hash('TestPassword123!', 12);
       const user = await User.create({
         name: 'Test User',
-        email: 'testuser',
+        email: 'testuser@local.dev',
         password: hashedPassword,
         role: 'CLIENT',
         authProvider: 'LOCAL',
@@ -130,12 +134,12 @@ connectDB().then(async () => {
     }
 
     // Seed Developer Account
-    const vuExisting = await User.findOne({ email: 'validuser' });
+    const vuExisting = await User.findOne({ email: 'validuser@local.dev' });
     if (!vuExisting) {
       const hashedPassword = await bcrypt.hash('validuser', 12);
       const user = await User.create({
         name: 'Valid User',
-        email: 'validuser',
+        email: 'validuser@local.dev',
         password: hashedPassword,
         role: 'DEVELOPER',
         authProvider: 'LOCAL',
@@ -155,12 +159,12 @@ connectDB().then(async () => {
     }
 
     // Seed Admin Account
-    const adminExisting = await User.findOne({ email: 'admin' });
+    const adminExisting = await User.findOne({ email: 'admin@local.dev' });
     if (!adminExisting) {
       const hashedPassword = await bcrypt.hash('admin', 12);
       await User.create({
         name: 'Admin User',
-        email: 'admin',
+        email: 'admin@local.dev',
         password: hashedPassword,
         role: 'ADMIN',
         authProvider: 'LOCAL',
@@ -171,12 +175,12 @@ connectDB().then(async () => {
     }
 
     // Seed Client Account
-    const clientExisting = await User.findOne({ email: 'seededclient' });
+    const clientExisting = await User.findOne({ email: 'seededclient@local.dev' });
     if (!clientExisting) {
       const hashedPassword = await bcrypt.hash('seededclient', 12);
       const user = await User.create({
         name: 'Seeded Client',
-        email: 'seededclient',
+        email: 'seededclient@local.dev',
         password: hashedPassword,
         role: 'CLIENT',
         authProvider: 'LOCAL',
@@ -188,16 +192,6 @@ connectDB().then(async () => {
       console.log('Seeded client user');
     }
 
-    // Migration for specific account
-    const frontEmail = 'dineshsonesha@gmail.com';
-    const frontExisting = await User.findOne({ email: frontEmail });
-    if (frontExisting) {
-       if (!frontExisting.password) {
-         frontExisting.password = await bcrypt.hash('Dinesh@123', 12);
-       }
-       frontExisting.authProvider = 'LOCAL';
-       await frontExisting.save();
-    }
   } catch (e) {
     console.error('Test user seed error:', e.message);
   }
