@@ -4,6 +4,8 @@ import { FileText, Loader2, X } from 'lucide-react';
 import { marketplaceApi } from '../../lib/api';
 import { TECH_TAGS } from '../../constants/techTags';
 import swal from '../../utils/swal';
+import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { ensureFirebaseStorageAuth, storage, useFirebaseAnonymousUploadAuth } from '../../lib/firebase';
 
 const CATEGORIES = [
   'E-commerce',
@@ -21,8 +23,51 @@ const MAX_BYTES_BY_KIND = {
   zip: 100 * 1024 * 1024,
 };
 
-import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import { storage } from "../../lib/firebase";
+const makeStoragePath = (kind, file) => {
+  const safeName = String(file?.name || 'file')
+    .replace(/\s+/g, '_')
+    .replace(/[^a-zA-Z0-9._-]/g, '');
+  return `market_uploads/${kind}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safeName}`;
+};
+
+const uploadToFirebase = async (kind, file) => {
+  const fileRef = ref(storage, makeStoragePath(kind, file));
+
+  try {
+    await uploadBytes(fileRef, file, { contentType: file?.type || undefined });
+    return await getDownloadURL(fileRef);
+  } catch (error) {
+    const code = String(error?.code || '');
+    const message = String(error?.message || '');
+    const unauthorized = code.includes('storage/unauthorized') || message.includes('403');
+
+    if (!unauthorized || !useFirebaseAnonymousUploadAuth) throw error;
+
+    await ensureFirebaseStorageAuth();
+    await uploadBytes(fileRef, file, { contentType: file?.type || undefined });
+    return await getDownloadURL(fileRef);
+  }
+};
+
+const deleteFirebaseFileByUrl = async (url) => {
+  const value = String(url || '').trim();
+  if (!value) return;
+
+  // Only attempt deletion for Firebase Storage URLs/paths.
+  const looksFirebaseStorage =
+    value.startsWith('gs://') ||
+    value.includes('firebasestorage.googleapis.com') ||
+    value.includes('storage.googleapis.com');
+
+  if (!looksFirebaseStorage) return;
+
+  try {
+    const fileRef = ref(storage, value);
+    await deleteObject(fileRef);
+  } catch {
+    // Best-effort cleanup; ignore delete failures.
+  }
+};
 
 export default function SellProject() {
   const navigate = useNavigate();
@@ -141,12 +186,20 @@ export default function SellProject() {
     try {
       setUploadingFile(true);
 
-      const fileExt = file.name.split('.').pop() || 'bin';
-      const fileName = `${kind}_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const storageRef = ref(storage, `market_uploads/${fileName}`);
-      
-      const snapshot = await uploadBytesResumable(storageRef, file);
-      const downloadUrl = await getDownloadURL(snapshot.ref);
+      const prevByKind = {
+        thumbnail: { url: form.thumbnailUrl, nameKey: 'thumbnailName', fieldKey: 'thumbnailUrl' },
+        video: { url: form.demoVideoUrl, nameKey: 'demoVideoName', fieldKey: 'demoVideoUrl' },
+        zip: { url: form.filesBundleUrl, nameKey: 'zipName', fieldKey: 'filesBundleUrl' },
+      };
+
+      const previous = prevByKind[kind];
+
+      // Clear old preview label while new upload is in progress for this field.
+      if (previous?.nameKey) {
+        setUploadMeta((prev) => ({ ...prev, [previous.nameKey]: '' }));
+      }
+
+      const downloadUrl = await uploadToFirebase(kind, file);
 
       if (kind === 'thumbnail') {
         setForm((prev) => ({ ...prev, thumbnailUrl: downloadUrl }));
@@ -163,9 +216,36 @@ export default function SellProject() {
         setUploadMeta((prev) => ({ ...prev, zipName: file.name }));
       }
 
+      if (previous?.url && previous.url !== downloadUrl) {
+        await deleteFirebaseFileByUrl(previous.url);
+      }
+
       swal.successToast('File uploaded successfully!');
     } catch (err) {
-      swal.error('Upload failed', 'Unable to upload file to cloud storage. Please try again.');
+      const code = String(err?.code || '');
+      const message = String(err?.message || '');
+      const isStorageDenied = code.includes('storage/unauthorized') || message.includes('403');
+      const isAnonDisabledByConfig = code.includes('auth/anonymous-disabled-by-config');
+      const isAnonDisabled = code.includes('auth/admin-restricted-operation') || message.toLowerCase().includes('anonymous');
+
+      if (isAnonDisabledByConfig) {
+        swal.error(
+          'Upload failed',
+          'Firebase Storage denied upload (403). Set Storage Rules for market_uploads/* or enable VITE_FIREBASE_USE_ANON_AUTH=true if your rules require authenticated writes.'
+        );
+      } else if (isAnonDisabled) {
+        swal.error(
+          'Upload failed',
+          'Firebase anonymous sign-in is disabled. Enable Anonymous provider in Firebase Authentication, or relax Storage rules for your upload path.'
+        );
+      } else if (isStorageDenied) {
+        swal.error(
+          'Upload failed',
+          'Firebase Storage denied this upload. Check Storage Rules for market_uploads/* and ensure this origin is allowed.'
+        );
+      } else {
+        swal.error('Upload failed', 'Unable to upload file to Firebase Storage. Please try again.');
+      }
     } finally {
       setUploadingFile(false);
     }

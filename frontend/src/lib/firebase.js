@@ -1,4 +1,5 @@
 import { initializeApp } from "firebase/app";
+import { getAuth, signInAnonymously } from "firebase/auth";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
@@ -13,3 +14,27 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const storage = getStorage(app);
+const auth = getAuth(app);
+export const useFirebaseAnonymousUploadAuth = String(import.meta.env.VITE_FIREBASE_USE_ANON_AUTH || 'false').toLowerCase() === 'true';
+
+let anonymousSignInPromise = null;
+
+export async function ensureFirebaseStorageAuth() {
+  if (!useFirebaseAnonymousUploadAuth) {
+    const error = new Error('Firebase anonymous upload auth is disabled by config');
+    error.code = 'auth/anonymous-disabled-by-config';
+    throw error;
+  }
+
+  if (auth.currentUser) return auth.currentUser;
+
+  if (!anonymousSignInPromise) {
+    anonymousSignInPromise = signInAnonymously(auth)
+      .then((cred) => cred.user)
+      .finally(() => {
+        anonymousSignInPromise = null;
+      });
+  }
+
+  return anonymousSignInPromise;
+}
