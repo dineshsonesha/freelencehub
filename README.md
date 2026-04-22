@@ -6,5 +6,4 @@ Primary documentation has been moved to [docs/README.md](docs/README.md).
 
 - [backend](backend)
 - [frontend](frontend)
-- [tests](tests)
 - [docs](docs)
